@@ -1,0 +1,69 @@
+# Runs every check on every push to any branch. Needs no secrets.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, so gitleaks can scan every commit.
+          fetch-depth: 0
+
+      # Secrets first, before anything is installed, so a leak fails the run straight away.
+      - name: Install gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSLO "$release/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$release/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+          sudo install gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Scan the files for secrets
+        run: gitleaks dir . --no-banner --redact
+
+      - name: Scan the git history for secrets
+        run: gitleaks git . --no-banner --redact
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # setup-uv has no major version tags, so it's pinned to a full release.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest
+
+      - name: Install the libraries
+        run: |
+          npm ci --no-audit --no-fund
+          uv sync --frozen
+
+      # The browser tests use the Google Chrome that comes with GitHub's runner.
+      - name: Check
+        run: npm run check
+
+      - name: Upload the test and Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: |
+            test-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

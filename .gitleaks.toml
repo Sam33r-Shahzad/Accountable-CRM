@@ -1,0 +1,14 @@
+# gitleaks: the default rules, run over the whole repo and its history by `npm run check`.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The local .env, which git ignores, and folders of installed or generated files"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''^\.git/''',
+  '''^(test-report|test-results|playwright-report)/''',
+  '''(^|/)(__pycache__|\.pytest_cache|\.ruff_cache)/''',
+]

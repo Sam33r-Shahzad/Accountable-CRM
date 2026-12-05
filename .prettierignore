@@ -1,0 +1,19 @@
+# Prettier formats the frontend, the browser tests and the scripts. Everything else is left alone.
+*
+!frontend/
+!frontend/src/
+!frontend/src/**
+!frontend/*.ts
+!frontend/*.json
+!e2e/
+!e2e/**
+!scripts/
+!scripts/**
+!.claude/
+!.claude/hooks/
+!.claude/hooks/**
+!.claude/settings.json
+!playwright.config.ts
+!eslint.config.js
+!package.json
+!.prettierrc.json

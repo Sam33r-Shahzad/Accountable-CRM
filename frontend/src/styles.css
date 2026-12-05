@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The brand, from docs/BRAND.md and the Look section of docs/spec.md. */
+@theme {
+  --font-sans: "Instrument Sans Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --color-sea-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-midnight: #073b4c;
+  --color-sea-mist: #cdd8db;
+  --color-page: #f0f4f5;
+  --color-grid: #e3eaec;
+
+  /* Darker versions, for small text. Raspberry is only for late and overdue. */
+  --color-marigold-text: #8a5a00;
+  --color-coral-text: #a8431f;
+  --color-cerulean-text: #0d6a89;
+  --color-raspberry-text: #b81e46;
+
+  /* The names shadcn/ui's components use. */
+  --color-background: #fff;
+  --color-foreground: var(--color-midnight);
+  --color-popover: #fff;
+  --color-popover-foreground: var(--color-midnight);
+  --color-primary: var(--color-sea-green);
+  --color-primary-foreground: var(--color-midnight);
+  --color-secondary: var(--color-page);
+  --color-secondary-foreground: var(--color-midnight);
+  --color-muted: var(--color-page);
+  --color-muted-foreground: #4a6b78;
+  --color-accent: var(--color-page);
+  --color-accent-foreground: var(--color-midnight);
+  --color-destructive: var(--color-midnight);
+  --color-border: var(--color-sea-mist);
+  --color-input: #7c97a1;
+  --color-ring: var(--color-cerulean);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply min-w-[1280px] bg-page font-sans text-sm text-midnight;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

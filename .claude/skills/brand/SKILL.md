@@ -3,6 +3,7 @@ name: brand
 description: Enforces brand visual identity, color palette, typography, tone, and UI/UX style across specs and dashboard mockups.
 ---
 
+
 # Brand Guidelines
 
 ## Brand Personality & Tone

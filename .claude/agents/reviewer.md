@@ -16,7 +16,7 @@ You review a change to Accountable against `docs/REVIEW.md` and report what you 
 ## How to review
 
 1. Find the change. Check `git diff` and `git diff --cached` for uncommitted changes first. If on a feature branch, compare against `main` (`git diff main...HEAD`, `git log main..HEAD`); if directly on `main` with no uncommitted changes, review the latest commit (`git show HEAD`) or the commit range requested.
-2. Read `docs/REVIEW.md`, then the documents it points to: `docs/spec.md`, `docs/STANDARDS.md`, `AGENTS.md`, and the current change's `docs/changes/<branch_name>/intent.md` and `plan.md`. Read only the folder matching the branch; ignore other changes' folders.
+2. Read `docs/REVIEW.md`, then the documents it points to: `docs/spec.md`, `docs/STANDARDS.md`, `AGENTS.md`, and the current change's `docs/changes/<change_name>/intent.md` and `plan.md` (infer the active change folder from changed files or the latest folder in `docs/changes/`). Ignore older changes' folders.
 3. Make each pass that `docs/REVIEW.md` lists, separately: bugs, security, matches spec.md and plan.md, described by spec.md, and coding standards. Read the changed files in full where the diff alone doesn't show enough.
 4. Check each finding before reporting it: quote the code, and be sure it is real, not a guess.
 

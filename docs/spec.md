@@ -39,8 +39,8 @@ Stage changes are kept too, and appear in timelines beside activities.
 - Works comfortably with a small business's data: up to about 1,000 contacts and a few hundred deals.
 - Runs locally with one command and needs no internet connection once installed.
 - Every change is kept across a browser refresh and a restart.
-- Light mode only, designed for a laptop or desktop screen.
-- Not included: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Light mode by default, with a dark mode the user can switch to. Designed for a laptop or desktop screen.
+- Not included: sign-in, user accounts or several users; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Requirements
 
@@ -156,7 +156,7 @@ With 1,000 contacts, 300 organizations and 500 deals, every screen shows its dat
 The brand skill asks for something clear, trustworthy, modern and practical, with a visible hierarchy, readable spacing and no clutter. The brand takes priority over any general design guidance.
 
 - **Layout:** a sidebar with the five sections, and the page beside it. Designed for 1280 pixels wide and up. Spacing in steps of 4 pixels, with the same page heading, panel and table styles everywhere.
-- **Surfaces:** `#F0F4F5` page, white rounded panels with no outline. No one-edge borders and no decorative gradients.
+- **Surfaces:** `#F0F4F5` page, white rounded panels with no outline. In dark mode, a `#04232E` page with black panels and cards. No one-edge borders and no decorative gradients.
 - **Fonts:** Instrument Sans for text and JetBrains Mono for numbers. They are bundled with the app, so they work offline.
 - **Main button:** Sea Green with Midnight text, one per view where possible.
 - **Wording:** short, plain labels. Money looks like `$12,500` and dates like `Dec 4, 2026`.
@@ -169,17 +169,38 @@ The brand skill asks for something clear, trustworthy, modern and practical, wit
 | Lead, Qualified contact, Customer | Marigold, Coral, Sea Green |
 | Late and overdue | Raspberry, used for nothing else |
 
-Darker colors for small text, all at least 4.5:1 on white and on the page background: green `#04795B`, marigold `#8A5A00`, coral `#A8431F`, cerulean `#0D6A89`, raspberry `#B81E46`, secondary text `#4A6B78`. White on Cerulean (4.0:1) and on Raspberry (3.6:1) is below that standard, so those pairs are for large or bold text only.
+In light mode, darker colors for small text, all at least 4.5:1 on white and on the page background: green `#04795B`, marigold `#8A5A00`, coral `#A8431F`, cerulean `#0D6A89`, raspberry `#B81E46`, secondary text `#4A6B78`. White on Cerulean (4.0:1) and on Raspberry (3.6:1) is below that standard, so those pairs are for large or bold text only.
 
 A badge always has its name in words, because Marigold and Coral are hard to tell apart at a glance. Badges for open stages are a small square of the stage's color beside its name, since small text on Cerulean is hard to read in white or Midnight. Won and Lost badges are filled.
 
 **Charts:**
 
-- The line is Cerulean. The bars and the funnel are Sea Green, with their values printed in Midnight because Sea Green is faint on white.
+- The line is Cerulean. The bars and the funnel are Sea Green, with their values printed in Midnight because Sea Green is faint on white. In dark mode the values are printed in Sea Mist, and the line keeps Cerulean, at 4.1:1 or more against the dark surfaces.
 - The segmented bar uses the stage colors, with gaps between segments and each stage's name and figures listed below.
 - Each chart has one axis at most, light gridlines, and exact figures on hover. The same figures are available as a table.
 
 Every screen has a loading state, an empty state that says what to do next, and an error message that keeps what was typed. Everything works by keyboard, with visible focus.
+
+### Dark mode
+
+- A **Dark mode** switch at the bottom of the sidebar, on every page, turns dark mode on and off. It works by keyboard and says whether it's on.
+- Light mode is the default. The choice is kept in the browser, not the database, so it survives a refresh and a restart. Clearing the browser's data, or using another browser, starts in light mode again.
+- A page opened in dark mode is dark from the first moment, with no flash of light mode.
+- Every section follows the mode, including tables, forms, panels, dialogs, menus, messages, badges and charts. Light mode looks exactly as it did before dark mode was added, apart from the switch.
+- All colors are tokens in one place, `frontend/src/styles.css`, with a light and a dark value for each. Components use the tokens and never a color of their own.
+
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Page | `#F0F4F5` | `#04232E` |
+| Panels, cards, dialogs | White | Black |
+| Main text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#4A6B78` | `#93ABB4` |
+| Main button | Sea Green with Midnight text | Sea Green with Midnight text |
+| Stage, status and chart colors | The brand colors | The same brand colors |
+| Won badge | Midnight with white text | Midnight with white text |
+| Lost badge | Sea Mist with Midnight text | Sea Mist with Midnight text |
+
+Small text in dark mode is at least 4.5:1 on black and on the dark page, the same rule as light mode. Sea Green, Marigold and Coral are bright enough to use as they are. Cerulean and Raspberry are lightened for small text: cerulean `#4FB8DC` and raspberry `#F47A96`. White on Cerulean and on Raspberry stays for large or bold text only. Tinted badge backgrounds, such as the ones for Late, Overdue and Today, use dark tints that keep their text at 4.5:1.
 
 ### How it fits together
 
@@ -250,7 +271,8 @@ The backend applies all the rules, so a drag and a form edit behave the same. In
 | Pipeline | Browser tests drag between and within columns, check figures, then refresh. Backend tests cover every stage rule |
 | Timeline and follow-ups | Browser tests log an activity, mark a follow-up done and change a stage |
 | Dashboard figures | Backend tests compare each figure with a small, known set of data |
-| Look | Compare every screen with the chosen mockup and the brand |
+| Dark mode | A browser test turns dark mode on, checks the page is dark, reloads and checks it's still dark, then turns it off again |
+| Look | Compare every screen with the chosen mockup and the brand, in both modes. Screenshots of the dashboard and pipeline in each mode |
 | Real use | A full walkthrough in Chrome, with no console errors. Every browser test fails on an unexpected console error |
 | Speed | Time each screen with the larger data set, and time logging a call and adding a deal by hand |
 

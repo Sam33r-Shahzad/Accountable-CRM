@@ -107,7 +107,7 @@ export function DataTable<T extends { id: number; name: string }>({
   });
 
   return (
-    <section className="rounded-2xl bg-white pt-5 pb-3">
+    <section className="rounded-2xl bg-panel pt-5 pb-3">
       <div className="flex items-center gap-4 px-6 pb-4">
         <div className="relative w-80">
           <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden />
@@ -137,8 +137,8 @@ export function DataTable<T extends { id: number; name: string }>({
                   <button
                     type="button"
                     className={cn(
-                      "-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-1 whitespace-nowrap text-muted-foreground hover:text-midnight",
-                      order && "text-midnight",
+                      "-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-1 whitespace-nowrap text-muted-foreground hover:text-ink",
+                      order && "text-ink",
                       column.columnDef.meta?.number && "number flex-row-reverse",
                     )}
                     onClick={() => address.set("sort", order === "ascending" ? `-${id}` : id)}

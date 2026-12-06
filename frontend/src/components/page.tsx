@@ -17,7 +17,7 @@ export function PageHead({ title, children }: { title: string; children?: ReactN
 
 export function Panel({ title, className, children }: { title?: string; className?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className={cn("min-w-0 rounded-2xl bg-white px-6 pt-5 pb-6", className)}>
+    <section aria-label={title} className={cn("min-w-0 rounded-2xl bg-panel px-6 pt-5 pb-6", className)}>
       {title && <h2 className="mb-4 text-base font-semibold">{title}</h2>}
       {children}
     </section>
@@ -44,7 +44,7 @@ export function BackLink({ to, children }: { to: string; children: ReactNode }) 
   return (
     <Link
       to={to + (state?.from === to ? state.search : "")}
-      className="mb-2 inline-flex items-center gap-1 text-muted-foreground hover:text-midnight"
+      className="mb-2 inline-flex items-center gap-1 text-muted-foreground hover:text-ink"
     >
       <ChevronLeft className="size-4" aria-hidden />
       {children}

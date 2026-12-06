@@ -2,8 +2,8 @@ import { cn } from "cn";
 import { followUpState } from "@/lib/dates";
 
 const COLORS = {
-  Overdue: "bg-[#fde8ed] text-raspberry-text",
-  Today: "bg-[#e0f0f5] text-cerulean-text",
+  Overdue: "bg-late-tint text-raspberry-text",
+  Today: "bg-today-tint text-cerulean-text",
   Upcoming: "bg-page text-muted-foreground",
 };
 

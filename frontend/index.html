@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/icon.svg" />
     <title>Accountable</title>
+    <script>
+      // Runs before the styles load, so a page opened in dark mode never shows light first. The key is MODE_KEY in src/lib/mode.ts.
+      try {
+        if (localStorage.getItem("accountable-mode") === "dark") document.documentElement.classList.add("dark");
+      } catch {
+        // Storage is blocked, so the page stays light.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

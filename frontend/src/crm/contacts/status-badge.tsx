@@ -8,5 +8,5 @@ export const STATUSES: Record<Status, { name: string; color: string }> = {
 };
 
 export const StatusBadge = ({ status }: { status: Status }) => (
-  <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold", STATUSES[status].color)}>{STATUSES[status].name}</span>
+  <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold text-midnight", STATUSES[status].color)}>{STATUSES[status].name}</span>
 );

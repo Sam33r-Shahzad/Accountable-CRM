@@ -20,7 +20,7 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
   }
   return (
     // Hidden at first, so it doesn't flash when the data arrives quickly.
-    <div role="status" className="animate-in rounded-2xl bg-white p-6 text-muted-foreground delay-300 duration-200 fill-mode-both fade-in">
+    <div role="status" className="animate-in rounded-2xl bg-panel p-6 text-muted-foreground delay-300 duration-200 fill-mode-both fade-in">
       Loading
     </div>
   );

@@ -64,7 +64,7 @@ export function ActivityForm({
             key={value}
             className={cn(
               "cursor-pointer rounded-md px-3 py-1 font-medium text-muted-foreground has-focus-visible:outline-2 has-focus-visible:outline-cerulean",
-              type === value && "bg-white text-midnight",
+              type === value && "bg-panel text-ink",
             )}
           >
             <input type="radio" className="sr-only" checked={type === value} onChange={() => setType(value as ActivityType)} />

@@ -23,23 +23,68 @@
   --color-cerulean-text: #0d6a89;
   --color-raspberry-text: #b81e46;
 
+  /* Surfaces and ink, which change with the mode. Fixed brand colors are for what looks the same in both. */
+  --color-panel: #fff;
+  --color-ink: var(--color-midnight);
+  --color-overlay: color-mix(in oklab, var(--color-midnight) 40%, transparent);
+  /* Toasts and chart tooltips, which sit on top of the page. */
+  --color-callout: var(--color-midnight);
+  --color-callout-foreground: #fff;
+  --color-late-tint: #fde8ed;
+  --color-today-tint: #e0f0f5;
+
   /* The names shadcn/ui's components use. */
-  --color-background: #fff;
-  --color-foreground: var(--color-midnight);
-  --color-popover: #fff;
-  --color-popover-foreground: var(--color-midnight);
+  --color-background: var(--color-panel);
+  --color-foreground: var(--color-ink);
+  --color-popover: var(--color-panel);
+  --color-popover-foreground: var(--color-ink);
   --color-primary: var(--color-sea-green);
   --color-primary-foreground: var(--color-midnight);
   --color-secondary: var(--color-page);
-  --color-secondary-foreground: var(--color-midnight);
+  --color-secondary-foreground: var(--color-ink);
   --color-muted: var(--color-page);
   --color-muted-foreground: #4a6b78;
   --color-accent: var(--color-page);
-  --color-accent-foreground: var(--color-midnight);
+  --color-accent-foreground: var(--color-ink);
   --color-destructive: var(--color-midnight);
+  --color-destructive-foreground: #fff;
   --color-border: var(--color-sea-mist);
   --color-input: #7c97a1;
   --color-ring: var(--color-cerulean);
+}
+
+/*
+ * Dark mode, set by the "dark" class on <html>. Only the tokens that change are here.
+ * Brand fills, the sidebar and the main button look the same in both modes.
+ * Small text stays at 4.5:1 or more on the page and on panels, checked by src/lib/contrast.test.ts.
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-grid: #0b3341;
+  --color-panel: #000;
+  --color-ink: var(--color-sea-mist);
+  /* The page's own color, so a black dialog stands out from the dimmed page the way a panel does. */
+  --color-overlay: rgb(4 35 46 / 85%);
+  --color-callout: var(--color-sea-mist);
+  --color-callout-foreground: var(--color-midnight);
+  --color-late-tint: #3a1220;
+  --color-today-tint: #083545;
+
+  /* Sea Green, Marigold and Coral are bright enough on dark as they are. Cerulean and Raspberry are lightened. */
+  --color-marigold-text: var(--color-marigold);
+  --color-coral-text: var(--color-coral);
+  --color-cerulean-text: #4fb8dc;
+  --color-raspberry-text: #f47a96;
+
+  /* Menus float over black panels, where a shadow doesn't show, so they are a step lighter. */
+  --color-popover: var(--color-grid);
+  --color-muted-foreground: #93abb4;
+  --color-destructive: var(--color-sea-mist);
+  --color-destructive-foreground: var(--color-midnight);
+  --color-border: #24434f;
+  --color-input: #5f7f8b;
 }
 
 @layer base {
@@ -47,7 +92,7 @@
     @apply border-border;
   }
   body {
-    @apply min-w-[1280px] bg-page font-sans text-sm text-midnight;
+    @apply min-w-[1280px] bg-page font-sans text-sm text-ink;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

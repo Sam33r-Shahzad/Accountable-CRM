@@ -18,7 +18,7 @@ import { total } from "@/lib/money";
 
 const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" });
 const figure = { fontFamily: "var(--font-mono)", fontSize: 12, fill: "var(--color-muted-foreground)" };
-const value = { ...figure, fontWeight: 600, fill: "var(--color-midnight)" };
+const value = { ...figure, fontWeight: 600, fill: "var(--color-ink)" };
 // The same on both charts, so their months line up.
 const AXIS_WIDTH = 52;
 const MARGIN = { top: 12, right: 8, bottom: 0, left: 0 };
@@ -73,7 +73,7 @@ export function MonthsChart({ months }: { months: Month[] }) {
             strokeWidth={2.5}
             fill="var(--color-cerulean)"
             fillOpacity={0.1}
-            activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={{ r: 5, stroke: "var(--color-panel)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
           {best.revenue_cents > 0 && (
@@ -82,7 +82,7 @@ export function MonthsChart({ months }: { months: Month[] }) {
               y={best.revenue_cents}
               r={5}
               fill="var(--color-cerulean)"
-              stroke="#fff"
+              stroke="var(--color-panel)"
               strokeWidth={2}
               label={{ value: total(best.revenue_cents), position: "top", style: value }}
             />
@@ -113,7 +113,11 @@ export function MonthsChart({ months }: { months: Month[] }) {
           {/* The line's tooltip already shows both figures. */}
           <Tooltip content={() => null} cursor={<MonthLine />} />
           <Bar dataKey="deals_won" fill="var(--color-sea-green)" barSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-            <LabelList dataKey="deals_won" position="top" style={{ ...value, stroke: "#fff", strokeWidth: 8, paintOrder: "stroke" }} />
+            <LabelList
+              dataKey="deals_won"
+              position="top"
+              style={{ ...value, stroke: "var(--color-panel)", strokeWidth: 8, paintOrder: "stroke" }}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

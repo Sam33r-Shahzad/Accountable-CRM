@@ -1,12 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router";
+import { ModeSwitch } from "@/components/mode-switch";
 
 export type Section = { name: string; path: string; icon: LucideIcon };
 
+// The sidebar is Midnight in both modes, so its colors are fixed.
 export function Sidebar({ sections }: { sections: Section[] }) {
   return (
     <aside className="min-h-screen bg-midnight px-4 text-sea-mist">
-      <div className="sticky top-0 py-7">
+      <div className="sticky top-0 flex h-screen flex-col py-7">
         <p className="mb-7 px-3 text-xl font-bold tracking-tight text-white">Accountable</p>
         <nav aria-label="Sections" className="grid gap-1">
           {sections.map(({ name, path, icon: Icon }) => (
@@ -21,6 +23,9 @@ export function Sidebar({ sections }: { sections: Section[] }) {
             </NavLink>
           ))}
         </nav>
+        <div className="mt-auto">
+          <ModeSwitch />
+        </div>
       </div>
     </aside>
   );

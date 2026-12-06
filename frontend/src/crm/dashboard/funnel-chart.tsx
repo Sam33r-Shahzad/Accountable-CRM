@@ -21,7 +21,7 @@ export function FunnelChart({ funnel }: { funnel: Dashboard["funnel"] }) {
             tickLine={false}
             axisLine={false}
             tick={({ y, payload }) => (
-              <text x={0} y={Number(y) + 5} fontSize={14} fill="var(--color-midnight)">
+              <text x={0} y={Number(y) + 5} fontSize={14} fill="var(--color-ink)">
                 {payload.value}
               </text>
             )}
@@ -40,7 +40,7 @@ export function FunnelChart({ funnel }: { funnel: Dashboard["funnel"] }) {
               position="right"
               offset={10}
               formatter={(cents) => total(Number(cents))}
-              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 600, fill: "var(--color-midnight)" }}
+              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 600, fill: "var(--color-ink)" }}
             />
           </Bar>
         </BarChart>

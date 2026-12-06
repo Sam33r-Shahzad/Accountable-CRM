@@ -29,6 +29,8 @@ Use Sea Green, Marigold and Coral when three things sit side by side, such as pi
 
 Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body copy on light backgrounds and lighten them on dark ones.
 
+On dark backgrounds, Sea Green, Marigold and Coral are readable as small text as they are. Cerulean and Raspberry are too dark for small text there, so use the lighter versions: cerulean `#4FB8DC` and raspberry `#F47A96`.
+
 ## Avoid
 
 Avoid borders on one edge of panels, or single-line borders at top of page.

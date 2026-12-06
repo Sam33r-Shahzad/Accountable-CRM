@@ -2,6 +2,8 @@
 
 The MVP in `docs/spec.md` is built, following `docs/changes/mvp/plan.md`: the dashboard, organizations, contacts, deals and the pipeline.
 
+Dark mode is built, following `docs/changes/dark-mode/plan.md`: a switch at the bottom of the sidebar, remembered in the browser. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+
 ## How to use it
 
 You need Node.js 24 or later and uv (see `course/SETUP.md`). `npm run check` also needs gitleaks: `brew install gitleaks` on a Mac, or see https://github.com/gitleaks/gitleaks#installing. Run these from the repo's folder:
@@ -35,4 +37,6 @@ Your data is in `data/accountable.db`, which is never committed. After changing 
 - Claude Code's hooks are in `.claude/settings.json`, with their scripts in `.claude/hooks/`. When Claude finishes a turn, `npm run check:quick` runs, and a failure is sent back to it to fix, once. Claude can't edit `.env` with its file tools, or with common shell commands such as `>`, `tee`, `sed -i`, `cp` or `rm`. The shell check is a best effort, so `.env` is still only as safe as what Claude is allowed to run.
 
 - Any change to the database's tables needs a way to upgrade existing data first, because tables are only created when the database is new.
+- Colors live only in `frontend/src/styles.css`. A new color needs a token with a light and a dark value, and its text pairs added to `frontend/src/lib/contrast.test.ts`. `.dark` overrides only the tokens that change.
+- The script at the top of `frontend/index.html` reads the same storage key as `frontend/src/lib/mode.ts`. A unit test runs that script, so changing one without the other fails.
 - Totals on the dashboard and pipeline are in whole dollars. A deal's own value shows cents when there are some.

@@ -7,7 +7,7 @@ export const Checkbox = (props: ComponentProps<"input">) => (
   <input
     type="checkbox"
     style={{ backgroundImage: props.checked ? TICK : undefined }}
-    className="size-5 shrink-0 cursor-pointer appearance-none rounded-md bg-white inset-ring-[1.5px] inset-ring-input checked:bg-sea-green checked:inset-ring-0 hover:bg-sea-green"
+    className="size-5 shrink-0 cursor-pointer appearance-none rounded-md bg-panel inset-ring-[1.5px] inset-ring-input checked:bg-sea-green checked:inset-ring-0 hover:bg-sea-green"
     {...props}
   />
 );

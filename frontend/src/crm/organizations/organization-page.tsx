@@ -28,7 +28,7 @@ export function OrganizationPage() {
               <Button variant="ghost" onClick={() => setOpen("delete")}>
                 Delete
               </Button>
-              <Button variant="secondary" className="bg-white" onClick={() => setOpen("edit")}>
+              <Button variant="secondary" className="bg-panel" onClick={() => setOpen("edit")}>
                 Edit
               </Button>
             </PageHead>

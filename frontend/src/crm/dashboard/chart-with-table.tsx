@@ -21,7 +21,7 @@ export function ChartWithTable({
         <button
           type="button"
           aria-label={`${title}: ${action.toLowerCase()}`}
-          className="-mr-2 rounded-lg px-2 py-1 text-[13px] text-muted-foreground hover:bg-page hover:text-midnight"
+          className="-mr-2 rounded-lg px-2 py-1 text-[13px] text-muted-foreground hover:bg-page hover:text-ink"
           onClick={() => setTable(!table)}
         >
           {action}
@@ -60,7 +60,7 @@ export function ChartWithTable({
 
 /** What charts show on hover: exact figures, each with what it is. */
 export const ChartTip = ({ rows }: { rows: [figure: string, label: string][] }) => (
-  <div className="rounded-lg bg-midnight px-3 py-2 text-[13px] whitespace-nowrap text-white">
+  <div className="rounded-lg bg-callout px-3 py-2 text-[13px] whitespace-nowrap text-callout-foreground">
     {rows.map(([figure, label]) => (
       <p key={label}>
         <span className="font-mono font-semibold">{figure}</span> {label}

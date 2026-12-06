@@ -6,7 +6,7 @@ Builds what `intent.md` asks for, as described in the Dark mode section of `docs
 
 - Dark mode is a `dark` class on `<html>`. `frontend/src/styles.css` keeps every color token in `@theme` with its light value, as today, and a `.dark` block gives the dark value of each token that changes. Tailwind 4's utilities read the tokens as CSS variables, so components need no `dark:` variants and there are no scattered overrides.
 - Components stop using fixed colors for surfaces and ink, such as `bg-white`, `text-midnight` and `#fff`. They use named tokens instead. A fixed brand color stays only where it is the same in both modes: the Midnight sidebar, Sea Green buttons with Midnight text, stage and status fills, and the Won and Lost badges.
-- The choice is kept in `localStorage` under one key, `accountable-mode`, set to `dark` or `light`. Anything else, or storage that can't be read, means light.
+- The choice is kept in `localStorage` under one key, `accountable-mode`, set to `dark` or `light`. Anything else, or storage that can't be read, means light. If storage can't be written, the mode still changes and a message says it can't be remembered (added after review: failing quietly broke `docs/STANDARDS.md`).
 - A small inline script at the top of `index.html` reads the key and adds the class before the stylesheet paints, so a dark page never flashes light. The app's own code reads and writes the same key through `frontend/src/lib/mode.ts`.
 - `.dark` also sets `color-scheme: dark`, so the browser's own parts, such as scrollbars, date pickers and select lists, go dark too.
 - No new dependencies. The toggle is a button with `role="switch"` and `aria-checked`, which needs no library. The toaster already comes from `sonner`, and it is styled through tokens.
@@ -19,13 +19,13 @@ New tokens, with the same light value as the fixed color they replace, so light 
 |---|---|---|---|
 | `panel` | `#fff` | `#000` | `bg-white` on panels, cards, tables, forms, checkboxes, and `#fff` halos in charts |
 | `ink` | Midnight | Sea Mist | `text-midnight` and `var(--color-midnight)` where it means body text or chart figures |
-| `overlay` | Midnight at 40% | Black at 60% | `bg-midnight/40` behind dialogs and side panels |
-| `toast` / `toast-foreground` | Midnight / white | Sea Mist / Midnight | `#fff` and Midnight in `sonner.tsx` |
+| `overlay` | Midnight at 40% | The page color at 85% | `bg-midnight/40` behind dialogs and side panels. Planned as black at 60%, but on screen a black dialog had no visible edge |
+| `callout` / `callout-foreground` | Midnight / white | Sea Mist / Midnight | `#fff` and Midnight in `sonner.tsx`, and the chart tooltip. Planned as `toast`, renamed because tooltips share it |
 | `destructive-foreground` | White | Midnight | `text-white` on the destructive button |
-| `late-tint` | `#FDE8ED` | A dark raspberry tint | `bg-[#fde8ed]` on Late and Overdue |
-| `today-tint` | `#E0F0F5` | A dark cerulean tint | `bg-[#e0f0f5]` on Today |
+| `late-tint` | `#FDE8ED` | `#3A1220` | `bg-[#fde8ed]` on Late and Overdue |
+| `today-tint` | `#E0F0F5` | `#083545` | `bg-[#e0f0f5]` on Today |
 
-Existing tokens that get a dark value: `page`, `grid`, `background`, `foreground`, `popover`, `popover-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground` (`#93ABB4`), `accent`, `accent-foreground`, `destructive` (Sea Mist), `border`, `input`, `cerulean-text` (`#4FB8DC`), `raspberry-text` (`#F47A96`). In dark mode, `marigold-text` and `coral-text` use the brand Marigold and Coral, which pass on dark surfaces. The two tints are chosen in phase 2 so their text is at least 4.5:1.
+Existing tokens that get a dark value: `page`, `grid` (`#0B3341`), `background`, `foreground`, `popover` (`#0B3341`, added on screen: a black menu had no visible edge on a black side panel), `popover-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground` (`#93ABB4`), `accent`, `accent-foreground`, `destructive` (Sea Mist), `border`, `input`, `cerulean-text` (`#4FB8DC`), `raspberry-text` (`#F47A96`). In dark mode, `marigold-text` and `coral-text` use the brand Marigold and Coral, which pass on dark surfaces.
 
 ## Files that change
 
@@ -36,22 +36,24 @@ Existing tokens that get a dark value: `page`, `grid`, `background`, `foreground
 | `frontend/src/lib/mode.ts` (new) | Reads, saves and applies the mode. The storage key is defined once here |
 | `frontend/src/lib/mode.test.ts` (new) | Unit tests for `mode.ts` |
 | `frontend/src/lib/contrast.test.ts` (new) | Reads `styles.css` and checks each text and background pair in both modes |
-| `frontend/src/components/mode-switch.tsx` (new) | The "Dark mode" switch |
+| `frontend/src/components/mode-switch.tsx` (new) | The "Dark mode" switch, and the message when the choice can't be saved |
 | `frontend/src/components/sidebar.tsx` | Puts the switch at the bottom of the sidebar |
 | `frontend/src/components/ui/sonner.tsx` | Toast colors from tokens |
 | `frontend/src/components/ui/button.tsx` | Destructive text from `destructive-foreground` |
 | `frontend/src/components/ui/sheet.tsx`, `alert-dialog.tsx` | Overlay from `overlay` |
-| `frontend/src/components/page.tsx`, `loaded.tsx`, `data-table.tsx`, `checkbox.tsx`, `side-panel.tsx` | `panel` and `ink` in place of white and Midnight |
+| `frontend/src/components/page.tsx`, `loaded.tsx`, `data-table.tsx`, `checkbox.tsx` | `panel` and `ink` in place of white and Midnight |
 | `frontend/src/crm/activities/activity-form.tsx`, `follow-up-badge.tsx`, `entry-icon.tsx` | Tokens and tints in place of fixed colors |
 | `frontend/src/crm/deals/stage-badge.tsx`, `deal-page.tsx` | `late-tint` and `panel` |
-| `frontend/src/crm/contacts/contact-page.tsx`, `organizations/organization-page.tsx`, `pipeline/card.tsx`, `pipeline/column.tsx` | `panel` in place of `bg-white` |
+| `frontend/src/crm/contacts/contact-page.tsx`, `organizations/organization-page.tsx`, `pipeline/card.tsx` | `panel` in place of `bg-white` |
+| `frontend/src/crm/contacts/status-badge.tsx` | Midnight text on the brand fills, which would otherwise take the light ink in dark mode |
 | `frontend/src/crm/dashboard/months-chart.tsx`, `funnel-chart.tsx`, `chart-with-table.tsx` | Halos from `panel`, figures and values from `ink` |
 | `e2e/dark-mode.spec.ts` (new) | The end-to-end test |
 | `docs/changes/dark-mode/*.png` (new) | Screenshots of the dashboard and pipeline in both modes |
 | `docs/BRAND.md` | Adds the lighter cerulean and raspberry used for small text on dark |
 | `docs/STATUS.md` | Records the change |
+| `docs/spec.md` | Matches what was built, including behaviors found while building |
 
-The backend and the database don't change.
+The backend and the database don't change. `side-panel.tsx` and `pipeline/column.tsx` were planned to change, but they already used tokens.
 
 ## Order of work
 
@@ -110,7 +112,7 @@ The backend and the database don't change.
 - With nothing stored, the mode is light.
 - After saving dark, reading gives dark. After saving light, reading gives light.
 - A stored value that isn't `dark` or `light` reads as light.
-- Storage that throws when read or written gives light and doesn't throw.
+- Storage that throws when read gives light and doesn't throw. Saving says whether the choice was kept.
 - Applying dark adds the `dark` class to `<html>`, and applying light removes it.
 - `index.html`'s inline script uses the same key and values as `mode.ts`.
 
@@ -134,6 +136,7 @@ Both files are `.ts`, so they count towards the 80% coverage.
 - **Everything follows:** in dark mode, a delete dialog and a side panel have black surfaces and Sea Mist text, and chart figures use the dark ink.
 - **Keyboard:** the switch can be reached with Tab and toggled with Space, and it says whether it's on.
 - **Turns off:** switching it off brings back light mode, and that is remembered after a reload too.
+- **Blocked storage:** with storage blocked, the switch still turns dark mode on, a message says it can't be remembered, and a reload is light again.
 
 The existing end-to-end tests run unchanged in light mode. Their console-error check also covers dark mode, because the new test uses the same fixtures.
 

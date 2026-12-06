@@ -22,6 +22,8 @@ Hooks run some of this for you. A git pre-commit hook (`lefthook.yml`) formats t
 Each change has its own folder, `docs/changes/<branch_name>/`, named after its git branch, holding its `intent.md` (what the change is for) and `plan.md` (how it's built).
 
 - Read only the current change's folder, the one matching the current branch. Ignore the folders of other changes: they're history, and `docs/spec.md` already describes what they built.
+- When the build departs from `plan.md`, such as a renamed file or token or a value changed after seeing it on screen, update `plan.md` in the same step and say why.
+- Describe in `docs/spec.md` everything a user could notice, as you build it, not only what the intent asked for: what happens when something fails or is blocked, several tabs open at once, things that stay on screen while scrolling, and the parts the browser draws itself.
 - When a change is done, update `docs/spec.md` so it describes the product as it now stands.
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 

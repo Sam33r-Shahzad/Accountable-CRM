@@ -3,13 +3,15 @@
 // continuing because of this hook (stop_hook_active), it lets it stop, so it can never loop.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 if (input.stop_hook_active) process.exit(0);
 
 const run = spawnSync("npm", ["run", "check:quick"], {
-  cwd: input.cwd || process.cwd(),
+  // The repo root, not the session's folder: a `cd frontend` earlier in the turn would find no check:quick there.
+  cwd: join(import.meta.dirname, "..", ".."),
   encoding: "utf8",
   shell: process.platform === "win32",
   maxBuffer: 64 * 1024 * 1024,

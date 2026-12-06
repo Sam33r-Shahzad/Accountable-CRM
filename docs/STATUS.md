@@ -23,6 +23,7 @@ Your data is in `data/accountable.db`, which is never committed. After changing 
 
 - Windows and Linux. It has only been run on a Mac.
 - How long a person takes to log a call or add a deal. The steps are few, but nobody has timed them by hand.
+- Error toasts in dark mode. The toaster is still set to sonner's light theme. Its colors come from tokens, and the "Follow-up marked done" toast looks right, but an error toast hasn't been seen in dark mode.
 
 - One browser test once failed because the first page never finished loading. It hasn't happened again in over 200 fresh starts, and the cause isn't known. If a page hangs, refresh it.
 
@@ -34,7 +35,7 @@ Your data is in `data/accountable.db`, which is never committed. After changing 
 - `.gitleaks.toml` lets the git-ignored `.env` hold secrets, and skips installed and generated folders.
 - `git commit` runs a pre-commit hook from `lefthook.yml`, which `npm install` sets up. It formats the staged files and re-stages them, then runs ESLint, ruff check, tsc, ty and gitleaks. It skips the tests to stay quick, so run `npm run check` too. `LEFTHOOK=0 git commit` skips it in an emergency.
 - GitHub Actions runs `.github/workflows/ci.yml` on every push to any branch. One job, `check`, scans the files and history with gitleaks first, so a leaked secret fails it at once. Then it runs `npm run check` with the runner's own Google Chrome. If anything fails, the test report and Playwright's failure screenshots are attached to the run as `test-report`. It needs no secrets. It hasn't run on GitHub yet.
-- Claude Code's hooks are in `.claude/settings.json`, with their scripts in `.claude/hooks/`. When Claude finishes a turn, `npm run check:quick` runs, and a failure is sent back to it to fix, once. Claude can't edit `.env` with its file tools, or with common shell commands such as `>`, `tee`, `sed -i`, `cp` or `rm`. The shell check is a best effort, so `.env` is still only as safe as what Claude is allowed to run.
+- Claude Code's hooks are in `.claude/settings.json`, with their scripts in `.claude/hooks/`. When Claude finishes a turn, `npm run check:quick` runs from the repo's folder, wherever Claude's shell has moved to, and a failure is sent back to it to fix, once. Claude can't edit `.env` with its file tools, or with common shell commands such as `>`, `tee`, `sed -i`, `cp` or `rm`. The shell check is a best effort, so `.env` is still only as safe as what Claude is allowed to run.
 
 - Any change to the database's tables needs a way to upgrade existing data first, because tables are only created when the database is new.
 - Colors live only in `frontend/src/styles.css`. A new color needs a token with a light and a dark value, and its text pairs added to `frontend/src/lib/contrast.test.ts`. `.dark` overrides only the tokens that change.

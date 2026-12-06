@@ -17,7 +17,7 @@ You check the running Accountable app in a browser and report anything off-brand
 1. From `docs/spec.md`, list every page and the main states the user can reach (empty, filled, error, dialogs or menus open).
 2. For each page:
    - Open it and wait for it to load.
-   - Take a screenshot with a bare filename such as `contacts-light.png`, so it is saved in `.playwright-mcp/`, which git ignores. Never save a screenshot anywhere else.
+   - Take a screenshot with a filename that starts with `.playwright-mcp/`, such as `.playwright-mcp/contacts-light.png`, which git ignores. A bare filename lands in the repo root, so always include the folder. Never save a screenshot anywhere else.
    - Take an accessibility snapshot to check text, labels and structure.
    - Read the console messages and failed network requests.
    - Compare what you see against the brand skill (colors, type, spacing, tone of the copy) and against what `docs/spec.md` says the page does.

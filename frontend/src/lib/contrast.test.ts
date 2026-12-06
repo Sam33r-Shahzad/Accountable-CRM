@@ -5,14 +5,26 @@ import { describe, expect, test } from "vitest";
 // Reads the color tokens from the stylesheet itself, so the test checks what the app really uses.
 const css = readFileSync(join(import.meta.dirname, "..", "styles.css"), "utf8");
 
+/** The text inside a block such as "@theme {", up to its own closing brace, nested blocks included. */
+function block(opening: string) {
+  const start = css.indexOf(opening);
+  if (start === -1) throw new Error(`No ${opening} block in styles.css`);
+  let depth = 0;
+  for (let index = start + opening.length - 1; index < css.length; index++) {
+    if (css[index] === "{") depth++;
+    if (css[index] === "}" && --depth === 0) return css.slice(start + opening.length, index);
+  }
+  throw new Error(`The ${opening} block in styles.css isn't closed`);
+}
+
 function tokens(block: string) {
   const found = new Map<string, string>();
   for (const [, name, value] of block.matchAll(/--color-([a-z-]+):\s*([^;]+);/g)) found.set(name, value.trim());
   return found;
 }
 
-const light = tokens(css.match(/@theme \{([^}]*)\}/)![1]);
-const dark = new Map([...light, ...tokens(css.match(/\.dark \{([^}]*)\}/)![1])]);
+const light = tokens(block("@theme {"));
+const dark = new Map([...light, ...tokens(block(".dark {"))]);
 
 /** The token's color as a six-digit hex, following var() references. */
 function hex(mode: Map<string, string>, name: string): string {

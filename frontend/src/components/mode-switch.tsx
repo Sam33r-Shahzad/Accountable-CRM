@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Moon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { applyMode, readMode, saveMode } from "@/lib/mode";
 
 /** Turns dark mode on and off, for the sidebar, which is Midnight in both modes. */
@@ -10,8 +11,8 @@ export function ModeSwitch() {
 
   function toggle() {
     const next = dark ? "light" : "dark";
-    saveMode(next);
     applyMode(next);
+    if (!saveMode(next)) toast(`${dark ? "Light" : "Dark"} mode is on, but it can't be remembered because this browser blocks storage.`);
     setMode(next);
   }
 

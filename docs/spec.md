@@ -183,10 +183,12 @@ Every screen has a loading state, an empty state that says what to do next, and 
 
 ### Dark mode
 
-- A **Dark mode** switch at the bottom of the sidebar, on every page, turns dark mode on and off. It works by keyboard and says whether it's on.
+- A **Dark mode** switch at the bottom of the sidebar, on every page, turns dark mode on and off. It works by keyboard and says whether it's on. It stays at the bottom of the window while the page scrolls.
 - Light mode is the default. The choice is kept in the browser, not the database, so it survives a refresh and a restart. Clearing the browser's data, or using another browser, starts in light mode again.
+- If the browser blocks storage, the switch still works until the page is closed, and a message says the choice can't be remembered. A refresh then starts in light mode.
+- Each open tab keeps the mode it had until it's refreshed, so switching in one tab doesn't change the others.
 - A page opened in dark mode is dark from the first moment, with no flash of light mode.
-- Every section follows the mode, including tables, forms, panels, dialogs, menus, messages, badges and charts. Light mode looks exactly as it did before dark mode was added, apart from the switch.
+- Every section follows the mode, including tables, forms, panels, dialogs, menus, messages, badges and charts. So do the parts the browser draws itself, such as date pickers, scrollbars and its own form warnings. Light mode looks exactly as it did before dark mode was added, apart from the switch.
 - All colors are tokens in one place, `frontend/src/styles.css`. Each token that changes has a light value and a dark value. Components use the tokens. A fixed brand color is used only where it looks the same in both modes: the Midnight sidebar, the main button, and stage and status fills.
 
 | Use | Light mode | Dark mode |
@@ -275,7 +277,7 @@ The backend applies all the rules, so a drag and a form edit behave the same. In
 | Pipeline | Browser tests drag between and within columns, check figures, then refresh. Backend tests cover every stage rule |
 | Timeline and follow-ups | Browser tests log an activity, mark a follow-up done and change a stage |
 | Dashboard figures | Backend tests compare each figure with a small, known set of data |
-| Dark mode | A browser test turns dark mode on, checks the page is dark, reloads and checks it's still dark, then turns it off again |
+| Dark mode | A browser test turns dark mode on, checks the page is dark, reloads and checks it's still dark, then turns it off again. Another blocks storage and checks the message |
 | Look | Compare every screen with the chosen mockup and the brand, in both modes. Screenshots of the dashboard and pipeline in each mode |
 | Real use | A full walkthrough in Chrome, with no console errors. Every browser test fails on an unexpected console error |
 | Speed | Time each screen with the larger data set, and time logging a call and adding a deal by hand |

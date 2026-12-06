@@ -12,11 +12,13 @@ export function readMode(storage: Storage = localStorage): Mode {
   }
 }
 
-export function saveMode(mode: Mode, storage: Storage = localStorage) {
+/** Keeps the choice for next time. False when the browser blocks storage, so the caller can say so. */
+export function saveMode(mode: Mode, storage: Storage = localStorage): boolean {
   try {
     storage.setItem(MODE_KEY, mode);
+    return true;
   } catch {
-    // Storage is blocked: the mode still applies until the page is closed, it just can't be remembered.
+    return false;
   }
 }
 

@@ -43,8 +43,9 @@ describe("reading the mode", () => {
   });
 });
 
-test("saving when storage can't be written doesn't throw", () => {
-  expect(() => saveMode("dark", blocked)).not.toThrow();
+test("saving says whether the choice was kept", () => {
+  expect(saveMode("dark")).toBe(true);
+  expect(saveMode("dark", blocked)).toBe(false);
 });
 
 test("applying the mode sets or clears the dark class on the page", () => {

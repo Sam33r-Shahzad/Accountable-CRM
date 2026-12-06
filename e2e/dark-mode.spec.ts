@@ -53,7 +53,8 @@ test("a page opened in dark mode is dark before the app starts", async ({ page, 
   await page.goto("/");
   await modeSwitch(page).click();
   // With the app's own code blocked, only the script in index.html can make the page dark.
-  expectedErrors.push(/Failed to load resource/);
+  // Only the error a blocked request gives. Chrome leaves the file out of it, and a 404 or a server error reads differently.
+  expectedErrors.push(/^Failed to load resource: net::ERR_FAILED$/);
   await page.route("**/src/main.tsx", (route) => route.abort());
   await page.reload();
   expect(await isDark(page)).toBe(true);
@@ -81,6 +82,23 @@ test("dialogs, side panels and charts follow the mode", async ({ page }) => {
   const panel = page.getByRole("dialog", { name: "Add deal" });
   expect(await style(panel, "backgroundColor")).toBe(DARK.panel);
   expect(await style(panel, "color")).toBe(DARK.ink);
+});
+
+test("when the browser blocks storage, dark mode still works and says it can't be remembered", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage is blocked", "SecurityError");
+    };
+  });
+  await page.goto("/");
+  await modeSwitch(page).click();
+  await expect(modeSwitch(page)).toHaveAttribute("aria-checked", "true");
+  await expectColors(page, DARK);
+  await expect(page.getByText("Dark mode is on, but it can't be remembered because this browser blocks storage.")).toBeVisible();
+
+  await page.reload();
+  await expect(modeSwitch(page)).toHaveAttribute("aria-checked", "false");
+  await expectColors(page, LIGHT);
 });
 
 test("the switch works by keyboard", async ({ page }) => {

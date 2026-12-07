@@ -70,7 +70,7 @@ Each file belongs to exactly one part, so each part can go to a different agent.
 | `scripts/start.mjs` | New. Loads `.env` and runs `uvicorn` as Render does, on `127.0.0.1:8000` |
 | `scripts/seed.mjs` | Names the database's host in its question, since it replaces everyone's data |
 | `package.json` | Scripts `build` (the frontend into `frontend/dist`) and `start` |
-| `render.yaml` | New. One free web service. Build: `pip install uv && uv sync --frozen && npm ci && npm run build`. Start: `uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'`. Health check `/`. `PYTHON_VERSION` and `NODE_VERSION` in the file, and the three settings with `sync: false`, so Render asks for them |
+| `render.yaml` | New. One free web service. Build: `pip install uv && uv sync --frozen --no-dev && npm ci && npm run build`. Start: `uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'`. Health check `/`. `PYTHON_VERSION` and `NODE_VERSION` in the file, and the three settings with `sync: false`, so Render asks for them |
 | `docs/specs/running.md` | `.env`, `--test`, build and start, Render, the free plan's sleep |
 
 **Shell, phase 1**
@@ -170,6 +170,8 @@ One agent built every part, in the order above, so the contracts were used as wr
 - **The sign-out tests are in phase 3**, with the menu, as there's no way to sign out before it.
 - **New test helpers:** `backend/tests/tokens.py`, the test key and tokens, kept out of `conftest.py`, which would otherwise be imported twice with two keys; and `scripts/fake-auth.d.mts`, types for the end-to-end tests.
 - **`frontend/dist/` makes gitleaks fail**, because the built page holds the publishable key on purpose. Adding it to `.gitleaks.toml`'s allowlist is the user's decision, so for now the build is deleted after use.
+- **Render's build uses `uv sync --frozen --no-dev`**, not `uv sync --frozen`. The server only needs the app's own dependencies, not pytest, ruff and ty, so the build is smaller and faster.
+- **A second migration, `0002_row_level_security.py`, turns row level security on for every table on Postgres.** The spec said it was on, but nothing in the code did it: the project only had it from a trigger Supabase set up before Accountable. A fresh project would have shown every row, emails included, to anyone with the publishable key. `test_migrations.py` checks every table is in its list. It uses `op.execute`, the one place with SQL written out, as SQLAlchemy has no operation for it.
 
 ## Risks
 
@@ -196,7 +198,7 @@ Backend (pytest):
 
 - `test_auth.py`: every route under `/api` refuses with no token, an expired one, one signed by another key, and one for another audience. A valid token works. The user comes from the token even when the body names someone else. A name falls back from `full_name` to `name` to nothing.
 - `test_database.py`: the tests use SQLite, whatever the environment says. Ignoring case works on accented letters.
-- `test_migrations.py`: every migration on a fresh SQLite file gives exactly the tables in `tables.py`.
+- `test_migrations.py`: every migration on a fresh SQLite file gives exactly the tables in `tables.py`. Every table gets row level security on Postgres, and none is turned on for SQLite.
 - `test_sample_data.py`: the sample data has no authors, and isn't added again after every record is deleted.
 - `test_authors.py`: adding sets who added and who last changed. Editing, moving, the knock-on customer change and marking a follow-up done each set who last changed. A renamed user shows their new name. A stage change records who moved it.
 - `test_search.py`: finds each kind by part of a name in any case and with accents. `%` and `_` match themselves. At most 5 of each kind. Empty `q` returns nothing. Signed out is refused.

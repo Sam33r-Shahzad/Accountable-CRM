@@ -45,7 +45,7 @@ Code is grouped by business area. The CRM lives in `backend/crm/` and `frontend/
 - The data is in Postgres on Supabase, used through SQLAlchemy Core with no raw SQL. The tests use SQLite files of their own, and so does `npm run dev -- --test`. A test database always wins over `DATABASE_URL`, so a test can't reach Supabase. With neither, the backend stops and says `DATABASE_URL` is needed.
 - `users` keeps everyone who has changed something, with the name and email Supabase last gave for them, updated each time they change something. So a person's name stays on what they did, even after they're removed from Supabase. The name is `full_name` from their user metadata in Supabase, else `name`, else none, and the app then shows the email.
 - `created_by`, `updated_by` and `changed_by` link to `users`, and are empty for the sample data. Deleting a user empties them.
-- Supabase's tables have row level security on with no policies, so the publishable key can't read them through Supabase's own API. Only the backend, with `DATABASE_URL`, can.
+- A migration turns row level security on, with no policies, for every table, `alembic_version` included, so the publishable key can't read or change them through Supabase's own API. Only the backend, with `DATABASE_URL`, can, as the tables' owner. On SQLite the migration does nothing.
 
 - The app shows one close date: `closed_date` for a won or lost deal, otherwise `expected_close_date`.
 - `last_open_stage` starts as the deal's stage (New for one created closed) and follows the stage while it's open. The funnel uses it for lost deals.

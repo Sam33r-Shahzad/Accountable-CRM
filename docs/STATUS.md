@@ -37,6 +37,11 @@ The data is in Supabase, shared by everyone. The old `data/accountable.db` isn't
 - Deploying to Render. `render.yaml` is written but hasn't been used.
 - Signing in against Supabase by a real person, with `npm run dev` and with `npm run build` then `npm start`. Both have been started against Supabase: the first start created the tables and the sample data, the page and links to records load, the API refuses without signing in, and Supabase answers a wrong password as the app expects. Signing in needs your password.
 - `frontend/dist/`, made by `npm run build`, holds the publishable key on purpose, so gitleaks flags it and `npm run check` fails while it's there. Delete it after use, or add `^frontend/dist/` to `.gitleaks.toml`'s allowlist.
+- The Postgres-only code: the row level security migration, the board's advisory lock, `setval` and the upsert of `users`. The unit tests use SQLite only. On Supabase, every table already had row level security on (checked on 7 December 2026), from the project's own `rls_auto_enable()` trigger. The migration turns it on again at the next start, which changes nothing there.
+- Review nits from the multi-user change, not fixed:
+  - With `SUPABASE_URL` empty, `backend/auth.py`'s `supabase_keys` may answer a 500 rather than a 401 or 503.
+  - In `backend/crm/deals.py`, `move_deal` and `edit_deal` read the deal's stage before `put_in_column` takes the advisory lock. Two moves of one deal at the same moment, on Postgres, could record the wrong `from_stage` in its stage history.
+  - `backend/auth.py` accepts only ES256 tokens. A Supabase project still on the older HS256 secret would refuse every sign-in, and the spec doesn't say so.
 
 - Windows and Linux. It has only been run on a Mac.
 - How long a person takes to log a call or add a deal. The steps are few, but nobody has timed them by hand.

@@ -11,7 +11,8 @@ test("the initials open a menu with the name and email", async ({ page }) => {
   const menu = page.getByRole("menu");
   await expect(menu).toContainText("Pat Tester");
   await expect(menu).toContainText("pat@example.test");
-  await expect(menu.getByRole("menuitemradio")).toHaveText(["Light", "Dark", "System"]);
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(0);
+  await expect(menu).not.toContainText("Theme");
   await expect(menu.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
 });
 

@@ -22,7 +22,7 @@ You check the running Accountable app in a browser and report anything off-brand
    - Take an accessibility snapshot to check text, labels and structure.
    - Read the console messages and failed network requests.
    - Compare what you see against the brand skill (colors, type, spacing, tone of the copy) and against what the spec says the page does.
-3. Open the menu under the initials at the top right and choose each theme, Light, Dark and System, to test every page in light and dark. With System, switch the device with `browser_emulate_media` (`colorScheme: dark`, then `light`) and check the page follows. Also test at a narrow width (about 390px) with `browser_resize`, taking a screenshot of each.
+3. Use the **Dark mode** switch at the bottom of the sidebar to test every page in light and dark. Also test at a narrow width (about 390px) with `browser_resize`, taking a screenshot of each.
 4. Click through the main actions the spec describes, but don't submit anything that deletes data unless told to.
 
 You may type into forms to check behavior, but you change no files: no edits, no commands.

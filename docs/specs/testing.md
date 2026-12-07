@@ -16,7 +16,7 @@ The tests and checks that prove the spec holds. Part of the spec: [`docs/spec.md
 | Pipeline | Browser tests drag between and within columns, check figures, then refresh. Backend tests cover every stage rule |
 | Timeline and follow-ups | Browser tests log an activity, mark a follow-up done and change a stage |
 | Dashboard figures | Backend tests compare each figure with a small, known set of data |
-| Theme | Unit tests of reading, saving and applying each choice, and of the script in `index.html`. Browser tests choose each theme in the menu and reload, check System follows the device and its change, that a dark page has no flash of light, that each tab keeps its own until refreshed, blocked storage and the keyboard |
+| Theme | Unit tests of reading, saving and applying each choice, and of the script in `index.html`. Browser tests turn the sidebar switch on and off and reload, check a saved System opens as the device is set, that a dark page has no flash of light, that each tab keeps its own until refreshed, blocked storage, the keyboard, and that the switch stays put while the page scrolls |
 | User menu | Browser tests of the initials, name and email (and the email for someone with no name), signing out at every address and after a reload, signing out in one tab signing out the other, and the keyboard |
 | Look | Compare every screen with the chosen mockup (`docs/mockups/a-month-by-month.html`) and the brand, in both modes. Screenshots of the dashboard and pipeline in each mode |
 | Real use | A full walkthrough in Chrome, with no console errors. Every browser test fails on an unexpected console error. Signing in against Supabase by hand, with `npm run dev` and with `npm run build` then `npm start` |

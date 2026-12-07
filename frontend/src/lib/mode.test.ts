@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { applyMode, chooseMode, currentMode, followDevice, looksDark, MODE_KEY, onDeviceChange, readMode, saveMode } from "./mode";
+import { applyMode, chooseMode, currentMode, MODE_KEY, readMode, saveMode } from "./mode";
 
 const html = document.documentElement;
 
@@ -16,37 +16,34 @@ const blocked = {
   },
 } as unknown as Storage;
 
-/** A device set to light or dark, which can be switched while the page is open, as jsdom has no matchMedia. */
-const device = { dark: false, listeners: new Set<() => void>() };
-function switchDevice(dark: boolean) {
-  device.dark = dark;
-  for (const listener of device.listeners) listener();
-}
-vi.stubGlobal("matchMedia", (query: string) => ({
-  get matches() {
-    return query === "(prefers-color-scheme: dark)" && device.dark;
-  },
-  addEventListener: (_type: string, listener: () => void) => device.listeners.add(listener),
-  removeEventListener: (_type: string, listener: () => void) => device.listeners.delete(listener),
-}));
+/** A device set to light or dark, as jsdom has no matchMedia. */
+const device = { dark: false };
+vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-color-scheme: dark)" && device.dark }));
 
 beforeEach(() => {
   localStorage.clear();
   html.className = "";
   device.dark = false;
-  device.listeners.clear();
 });
 
 describe("reading the choice", () => {
-  test("is light with nothing stored", () => {
+  test("is light with nothing stored, even on a dark device", () => {
+    device.dark = true;
     expect(readMode()).toBe("light");
   });
 
-  test("gives back what was saved, including dark saved before System existed", () => {
-    for (const mode of ["dark", "system", "light"] as const) {
+  test("gives back what was saved", () => {
+    for (const mode of ["dark", "light"] as const) {
       saveMode(mode);
       expect(readMode()).toBe(mode);
     }
+  });
+
+  test("turns System, saved when the menu offered it, into the device's setting", () => {
+    localStorage.setItem(MODE_KEY, "system");
+    expect(readMode()).toBe("light");
+    device.dark = true;
+    expect(readMode()).toBe("dark");
   });
 
   test("is light for a value it doesn't know", () => {
@@ -61,34 +58,15 @@ describe("reading the choice", () => {
 
 test("saving says whether the choice was kept", () => {
   expect(saveMode("dark")).toBe(true);
-  expect(saveMode("system", blocked)).toBe(false);
+  expect(saveMode("light", blocked)).toBe(false);
 });
 
-test("light and dark ignore the device, and System follows it", () => {
+test("applying the choice sets or clears the dark class on the page, whatever the device", () => {
   device.dark = true;
-  expect([looksDark("light"), looksDark("dark"), looksDark("system")]).toEqual([false, true, true]);
-  device.dark = false;
-  expect([looksDark("light"), looksDark("dark"), looksDark("system")]).toEqual([false, true, false]);
-});
-
-test("applying the choice sets or clears the dark class on the page", () => {
   applyMode("dark");
   expect(html.classList.contains("dark")).toBe(true);
   applyMode("light");
   expect(html.classList.contains("dark")).toBe(false);
-  device.dark = true;
-  applyMode("system");
-  expect(html.classList.contains("dark")).toBe(true);
-});
-
-test("hears the device switch until told to stop", () => {
-  const heard = vi.fn();
-  const stop = onDeviceChange(heard);
-  switchDevice(true);
-  expect(heard).toHaveBeenCalledOnce();
-  stop();
-  switchDevice(false);
-  expect(heard).toHaveBeenCalledOnce();
 });
 
 describe("the script in index.html, which runs before the app", () => {
@@ -106,13 +84,14 @@ describe("the script in index.html, which runs before the app", () => {
     expect(html.classList.contains("dark")).toBe(true);
   });
 
-  test("with System, follows the device", () => {
-    saveMode("system");
+  test("with System saved, opens as the device is set, as readMode does", () => {
+    localStorage.setItem(MODE_KEY, "system");
     run();
     expect(html.classList.contains("dark")).toBe(false);
     device.dark = true;
     run();
     expect(html.classList.contains("dark")).toBe(true);
+    expect(readMode()).toBe("dark");
   });
 
   test("leaves the page light when light was saved, or nothing was, even on a dark device", () => {
@@ -136,18 +115,14 @@ describe("the script in index.html, which runs before the app", () => {
   });
 });
 
-test("choosing switches at once and keeps the choice, and System then follows the device", () => {
-  const stop = followDevice();
-  expect(chooseMode("system")).toBe(true);
-  expect(currentMode()).toBe("system");
-  expect(readMode()).toBe("system");
-  switchDevice(true);
+test("choosing switches at once and keeps the choice", () => {
+  expect(chooseMode("dark")).toBe(true);
+  expect(currentMode()).toBe("dark");
+  expect(readMode()).toBe("dark");
   expect(html.classList.contains("dark")).toBe(true);
   chooseMode("light");
-  switchDevice(false);
-  switchDevice(true);
   expect(html.classList.contains("dark")).toBe(false);
-  stop();
+  expect(readMode()).toBe("light");
 });
 
 test("choosing with storage blocked still switches, and says it can't be kept", () => {

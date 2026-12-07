@@ -12,14 +12,14 @@ The technology is in `docs/TECH_STACK.md`. The look follows the brand skill (`.c
 |---|---|
 | [Signing in](specs/sign-in.md) | Who can sign in, the sign-in screen, staying signed in, and what happens when it fails. |
 | [Search](specs/search.md) | The search box in the top bar, which finds any organization, contact or deal by part of its name. |
-| [User menu](specs/user-menu.md) | The menu under your initials in the top bar: who you are, the theme, and signing out. |
+| [User menu](specs/user-menu.md) | The menu under your initials in the top bar: who you are, and signing out. |
 | [Records: organizations, contacts and deals](specs/records.md) | The rules every record follows, who added and changed each one, the Organizations, Contacts and Deals tables, each record's page, and deleting. |
 | [Deals: stages, late deals and expected revenue](specs/deals.md) | What happens when a deal's stage changes, and when a deal counts as late. |
 | [Dashboard](specs/dashboard.md) | The landing page and how each figure is worked out. |
 | [Timeline](specs/timeline.md) | Activities and stage changes on a contact's or deal's page. |
 | [Pipeline](specs/pipeline.md) | The board of deal cards, one column per stage. |
 | [Look](specs/look.md) | Layout, surfaces, fonts, colors, badges and charts. |
-| [Theme](specs/theme.md) | Light, dark or system, chosen in the user menu, how the choice is kept, and the dark colors. |
+| [Theme](specs/theme.md) | Light or dark, switched at the bottom of the sidebar, how the choice is kept, and the dark colors. |
 | [Architecture: how it fits together, data and API](specs/architecture.md) | The servers, the libraries, the tables and the API. |
 | [Starting and resetting](specs/running.md) | Starting the app, the sample data and resetting it. |
 | [How we know it works](specs/testing.md) | The tests and checks that prove the spec holds. |
@@ -60,7 +60,7 @@ Stage changes are kept too, and appear in timelines beside activities.
 - Works comfortably with a small business's data: up to about 1,000 contacts and a few hundred deals.
 - Runs on Render's free plan, at its `onrender.com` address, and needs an internet connection. On this computer, it runs with one command, against the same Supabase.
 - Every change is kept across a browser refresh and a restart.
-- Light by default, with dark, or the device's own setting, chosen in the user menu. Designed for a laptop or desktop screen.
+- Light by default, with dark turned on by the **Dark mode** switch at the bottom of the sidebar. Designed for a laptop or desktop screen.
 - Not included: roles and permissions; signing up, signing in with Google or a magic link, or resetting a password; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ### Speed

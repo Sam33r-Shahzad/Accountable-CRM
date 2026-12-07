@@ -6,7 +6,9 @@ Dark mode is built, following `docs/changes/dark-mode/plan.md`: a switch at the 
 
 The spec is split by product area: `docs/spec.md` is a short summary with an index, and the detail is in one file per area in `docs/specs/`. What it says didn't change.
 
-Sign-in, search and a user menu are built, following `docs/changes/multi-user/plan.md`, with what changed while building listed there. Accountable is now for a small team: the data is in Postgres on Supabase, everyone signs in with Supabase Auth, every record shows who added it, a search box in the top bar finds any record, and the menu under your initials holds the theme (light, dark or system) and signing out. Screenshots of the sign-in screen, the menu and search in both themes are in `docs/changes/multi-user/`. It hasn't been deployed to Render yet.
+Sign-in, search and a user menu are built, following `docs/changes/multi-user/plan.md`, with what changed while building listed there. Accountable is now for a small team: the data is in Postgres on Supabase, everyone signs in with Supabase Auth, every record shows who added it, a search box in the top bar finds any record, and the menu under your initials holds signing out. Screenshots of the sign-in screen, the menu and search in both themes are in `docs/changes/multi-user/`. It hasn't been deployed to Render yet.
+
+The **Dark mode** switch is back at the bottom of the sidebar, following `docs/changes/sidebar-theme-switch/plan.md`, and the theme has left the user menu. There are two themes again, light and dark. A browser that chose System opens as the device is set, until the switch is used. Screenshots of the sidebar in both modes are in `docs/changes/sidebar-theme-switch/`.
 
 ## Setting it up
 
@@ -66,5 +68,5 @@ The data is in Supabase, shared by everyone. The old `data/accountable.db` isn't
 - The fake sign-in in `scripts/fake-auth.mjs` answers only what auth-js uses. `@supabase/auth-js` is pinned to an exact version, so an upgrade is a choice: after one, sign in against Supabase by hand as well as running the tests.
 - Supabase's security advisor warns about `public.rls_auto_enable()`, a function the project already had, which signed-out visitors can run. It wasn't added by Accountable and was left alone. It also suggests turning on leaked password protection, under Authentication.
 - Colors live only in `frontend/src/styles.css`. A new color needs a token with a light and a dark value, and its text pairs added to `frontend/src/lib/contrast.test.ts`. `.dark` overrides only the tokens that change.
-- The script at the top of `frontend/index.html` reads the same storage key and the same choices (light, dark, system) as `frontend/src/lib/mode.ts`. A unit test runs that script, so changing one without the other fails.
+- The script at the top of `frontend/index.html` reads the same storage key and the same values (light, dark, and system saved before the switch came back) as `frontend/src/lib/mode.ts`. A unit test runs that script, so changing one without the other fails.
 - Totals on the dashboard and pipeline are in whole dollars. A deal's own value shows cents when there are some.

@@ -19,7 +19,6 @@ import { OrganizationsPage } from "@/crm/organizations/organizations-page";
 import { PipelinePage } from "@/crm/pipeline/pipeline-page";
 import { SearchBox } from "@/crm/search/search-box";
 import { useSignIn } from "@/lib/auth";
-import { followDevice } from "@/lib/mode";
 import "@/styles.css";
 
 const sections: Section[] = [
@@ -32,9 +31,6 @@ const sections: Section[] = [
 
 // "always", so a lost connection shows its message rather than waiting quietly for the connection to return.
 const client = new QueryClient({ defaultOptions: { queries: { networkMode: "always", retry: 1 } } });
-
-// While System is chosen, the page follows the device's light or dark setting as it changes.
-followDevice();
 
 function SignedInMenu() {
   const signedIn = useSignIn();

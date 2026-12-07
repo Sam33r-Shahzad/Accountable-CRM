@@ -5,7 +5,6 @@ export type Stage = "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "
 export type Status = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 
-/** Who added a record and who last changed it, by name, else email. Null for the sample data. */
 export type Authors = { created_by_name: string | null; updated_by_name: string | null };
 
 export type Organization = Authors & {
@@ -49,7 +48,6 @@ export type Deal = Authors & {
   stage_change_count: number;
 };
 
-/** An activity or a stage change. */
 export type Entry = {
   kind: "activity" | "stage_change";
   id: number;
@@ -59,13 +57,10 @@ export type Entry = {
   contact_name: string | null;
   deal_id: number | null;
   deal_name: string | null;
-  /** Who added the activity or made the stage change. Null for the sample data. */
   by_name: string | null;
-  // Activities only
   type?: ActivityType;
   follow_up_date?: string | null;
   done?: boolean;
-  // Stage changes only
   to_stage?: Stage;
 };
 
@@ -82,7 +77,6 @@ export const useContact = (id: string) => usePage<Contact & { deals: Deal[]; tim
 export const useDeal = (id: string) => usePage<Deal & { timeline: Entry[] }>("deals", id);
 
 export type Dashboard = {
-  /** The last 12 months, such as "2026-12", oldest first. */
   months: { month: string; revenue_cents: number; deals_won: number }[];
   open_value_cents: number;
   open_expected_cents: number;

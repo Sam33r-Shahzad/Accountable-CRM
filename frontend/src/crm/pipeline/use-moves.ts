@@ -5,10 +5,6 @@ import type { Deal, Stage } from "@/crm/api";
 import { moveDeal } from "@/crm/pipeline/board";
 import { request } from "@/lib/api";
 
-/**
- * Shows each move at once, and saves them one at a time in the order they were made.
- * The board shows what the server has only after the last one, so cards don't jump in between.
- */
 export function useMoves(saved: Deal[]) {
   const client = useQueryClient();
   const [unsaved, setUnsaved] = useState<Deal[]>();

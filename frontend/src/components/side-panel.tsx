@@ -2,7 +2,6 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
-/** A form in a panel over the page. If saving fails, it stays open and keeps what was typed. */
 export function SidePanel({
   title,
   onSave,
@@ -31,12 +30,7 @@ export function SidePanel({
 
   return (
     <Sheet open onOpenChange={onClose}>
-      <SheetContent
-        className="w-full gap-0 sm:max-w-md"
-        aria-describedby={undefined}
-        // A stray click outside mustn't lose what was typed.
-        onInteractOutside={(event) => event.preventDefault()}
-      >
+      <SheetContent className="w-full gap-0 sm:max-w-md" aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
         <form
           className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {

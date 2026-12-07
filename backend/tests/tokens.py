@@ -8,7 +8,6 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from backend import auth
 from backend.auth import User
 
-# One key for the whole run, as making one takes a moment.
 KEY = ec.generate_private_key(ec.SECP256R1())
 
 

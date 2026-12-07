@@ -6,19 +6,14 @@ import { join } from "node:path";
 import { FAKE_USERS } from "../scripts/fake-auth.mjs";
 
 const PYTHON = join(".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
-export const SESSION_KEY = "accountable-session"; // SESSION_KEY in frontend/src/lib/auth.ts
+export const SESSION_KEY = "accountable-session";
 
-/** The environment without Supabase's settings, so nothing a test starts can reach it. */
 export function withoutSupabase(extra: Record<string, string> = {}) {
   const env = { ...process.env, ...extra };
   for (const name of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]) delete env[name];
   return env;
 }
 
-/**
- * Starts the app as a user would, with its fake sign-in, on its own ports and with its own database.
- * The fake makes a new key each time it starts, so a restart signs everyone out.
- */
 export async function startApp(port: number, database: string) {
   const authPort = port + 2000;
   const child = spawn(process.execPath, ["scripts/dev.mjs", "--test"], {
@@ -39,7 +34,6 @@ export async function startApp(port: number, database: string) {
     url: `http://localhost:${port}`,
     authUrl: `http://localhost:${authPort}`,
     async stop() {
-      // Windows ends only the one process, so it needs telling to end the backend too.
       if (process.platform === "win32") execFileSync("taskkill", ["/pid", `${child.pid}`, "/T", "/F"]);
       else child.kill();
       await exited;
@@ -55,7 +49,6 @@ export function newDatabase() {
 export type Person = "pat" | "lee";
 export const person = (who: Person) => FAKE_USERS.find((user) => user.email.startsWith(who))!;
 
-/** Signs in with the fake, as the screen would, and returns the session the browser keeps. */
 export async function sessionFor(authUrl: string, who: Person) {
   const { email, password } = person(who);
   const response = await fetch(`${authUrl}/auth/v1/token?grant_type=password`, {
@@ -66,12 +59,10 @@ export async function sessionFor(authUrl: string, who: Person) {
   return response.json();
 }
 
-/** What a browser signed in as this person has stored. */
 export function storedSession(url: string, session: unknown) {
   return { cookies: [], origins: [{ origin: url, localStorage: [{ name: SESSION_KEY, value: JSON.stringify(session) }] }] };
 }
 
-/** Signs in through the sign-in screen. */
 export async function signInOnScreen(page: Page, who: Person) {
   const { email, password } = person(who);
   await page.getByLabel("Email").fill(email);
@@ -85,18 +76,13 @@ type App = { url: string; authUrl: string; database: string };
 
 export const test = base.extend<
   {
-    /** Console errors a test causes on purpose. */
     expectedErrors: RegExp[];
     watch: void;
-    /** What the test starts with. */
     data: "sample" | "empty" | "large";
     fill: void;
-    /** Who the test starts signed in as, or nobody. */
     signedInAs: Person | null;
     session: { access_token: string } | null;
-    /** Adds a record without going through the screens, as whoever the test is signed in as. */
     add: (kind: string, values: Values) => Promise<{ id: number; name: string }>;
-    /** A new browser window, signed in as someone else. */
     pageAs: (who: Person) => Promise<Page>;
   },
   { app: App }
@@ -177,11 +163,10 @@ export function watchForProblems(page: Page, expectedErrors: RegExp[] = []) {
   return problems;
 }
 
-/** A date some days from today, as 2026-12-04. */
 export function day(fromToday: number) {
   const date = new Date();
   date.setDate(date.getDate() + fromToday);
-  return date.toLocaleDateString("sv"); // Swedish dates are written this way
+  return date.toLocaleDateString("sv");
 }
 
 export { expect };

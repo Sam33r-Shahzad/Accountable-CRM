@@ -12,7 +12,6 @@ const rect = (left: number, top: number, width = 100, height = 40): ClientRect =
   bottom: top + height,
 });
 
-// Three columns side by side. New has two cards, Qualified one, and Proposal none.
 const board: [string, Place, ClientRect][] = [
   ["column-New", { stage: "New", column: true }, rect(0, 0, 100, 400)],
   ["column-Qualified", { stage: "Qualified", column: true }, rect(120, 0, 100, 400)],
@@ -37,7 +36,6 @@ const landsOn = (pointer: { x: number; y: number }) =>
 test("a card lands on the closest card in the column under the pointer", () => {
   expect(landsOn({ x: 50, y: 80 })).toBe("b");
   expect(landsOn({ x: 50, y: 25 })).toBe("a");
-  // Lower in Qualified than its only card, but still in Qualified, not on a card in New.
   expect(landsOn({ x: 170, y: 300 })).toBe("c");
 });
 
@@ -56,7 +54,6 @@ test("without a pointer, as with the keyboard, the dragged card's middle decides
   expect(found[0].id).toBe("column-Proposal");
 });
 
-/** Presses a key while the card being moved is over `overId`, and returns where it goes and whether the key was used. */
 function press(code: string, overId: string | null, at = { x: 50, y: 30 }) {
   const event = { code, preventDefault: vi.fn() } as unknown as KeyboardEvent;
   const over = overId ? { id: overId, data: byId(overId).data } : null;
@@ -70,7 +67,6 @@ function press(code: string, overId: string | null, at = { x: 50, y: 30 }) {
   return { goesTo, used: vi.mocked(event.preventDefault).mock.calls.length > 0 };
 }
 
-// Positions are the card's top-left corner, and a card is as wide as a column.
 test("right and left move a card into the next column, even an empty one", () => {
   expect(press(KeyboardCode.Right, "a").goesTo).toEqual({ x: 120, y: 30 });
   expect(press(KeyboardCode.Right, "c", { x: 170, y: 30 }).goesTo).toEqual({ x: 240, y: 30 });

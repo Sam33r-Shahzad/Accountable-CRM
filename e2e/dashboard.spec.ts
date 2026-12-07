@@ -54,7 +54,6 @@ test("mark a follow-up done, then undo it", async ({ page }) => {
 });
 
 test("the dashboard and the pipeline agree", async ({ page, add }) => {
-  // Awkward amounts, which would disagree if each was rounded before adding up.
   for (let i = 0; i < 7; i++)
     await add("deals", { name: `Odd ${i}`, stage: "New", value_cents: 33_333 + i, probability: 33, close_date: day(9) });
   await page.goto("/");

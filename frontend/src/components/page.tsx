@@ -24,7 +24,6 @@ export function Panel({ title, className, children }: { title?: string; classNam
   );
 }
 
-/** Opens a record. The record's page can then go back to this one as it was, with its search and sorting. */
 export function RecordLink({ to, main, children }: { to: string; main?: boolean; children: ReactNode }) {
   const { pathname, search } = useLocation();
   return (
@@ -38,7 +37,6 @@ export function RecordLink({ to, main, children }: { to: string; main?: boolean;
   );
 }
 
-/** Goes back to the list, with its search and sorting if that's where the record was opened from. */
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   const { state } = useLocation();
   return (

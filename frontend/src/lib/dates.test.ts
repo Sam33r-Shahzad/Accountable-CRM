@@ -3,7 +3,6 @@ import { followUpState, fromTimeInput, showDate, showDay, showTime, timeInput, t
 
 afterEach(() => void vi.useRealTimers());
 
-// Far ahead of and behind UTC.
 describe.each([
   ["Pacific/Auckland", "2026-12-05", "Dec 5, 2026", "9:30 AM"],
   ["America/Los_Angeles", "2026-12-04", "Dec 4, 2026", "12:30 PM"],

@@ -1,4 +1,3 @@
-/** Opens only web addresses, so nothing else typed here can run. */
 export function Website({ address }: { address: string }) {
   if (!/^https?:\/\//i.test(address)) return address;
   return (

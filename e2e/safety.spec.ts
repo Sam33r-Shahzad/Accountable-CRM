@@ -28,7 +28,6 @@ test("if the backend stops answering, the screen says so and can try again", asy
 });
 
 test("works when the browser says it's offline but can still reach the app", async ({ page }) => {
-  // The browser reports no connection, though it can still reach the app, as with a flaky network.
   await page.addInitScript(() => Object.defineProperty(navigator, "onLine", { get: () => false }));
   await page.goto("/contacts");
   await expect(page.locator("tbody tr").first()).toBeVisible();

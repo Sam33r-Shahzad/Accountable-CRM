@@ -10,7 +10,6 @@ import { showDate } from "@/lib/dates";
 
 export function FollowUps({ followUps }: { followUps: FollowUp[] }) {
   const save = useSave();
-  // A ticked follow-up goes at once, and comes back if saving fails.
   const [shown, hide] = useOptimistic(followUps, (list, id: number) => list.filter((followUp) => followUp.id !== id));
 
   const setDone = (id: number, done: boolean) => save("PATCH", `activities/${id}`, { done });

@@ -7,7 +7,6 @@ import { useContact, useContacts, useDashboard, useDeal, useDeals, useOrganizati
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** Loads one of the CRM's queries, and returns the address it asked for and what it got. */
 async function load(useQuery: () => { data?: unknown; isSuccess: boolean }) {
   const fetch = vi.fn().mockResolvedValue(new Response('{"loaded":true}', { status: 200 }));
   vi.stubGlobal("fetch", fetch);

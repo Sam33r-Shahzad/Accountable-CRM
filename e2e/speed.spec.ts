@@ -13,7 +13,7 @@ test("every screen shows its data within a second, with 1,000 contacts, 300 orga
     ["/contacts/5", "dl"],
     ["/deals/5", "dl"],
   ];
-  await page.goto("/"); // the very first page also gets the app itself ready
+  await page.goto("/");
   await page.locator("main .recharts-surface").first().waitFor();
   for (const [path, shown] of screens) {
     const start = Date.now();
@@ -24,7 +24,6 @@ test("every screen shows its data within a second, with 1,000 contacts, 300 orga
     expect(taken, path).toBeLessThan(1000);
   }
 
-  // Choosing from 1,000 contacts shows only the closest matches.
   await page.goto("/deals");
   await page.getByRole("button", { name: "Add deal" }).click();
   await page.getByLabel("Main contact").click();

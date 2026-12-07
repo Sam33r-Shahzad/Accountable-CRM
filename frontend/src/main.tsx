@@ -29,7 +29,6 @@ const sections: Section[] = [
   { name: "Pipeline", path: "/pipeline", icon: SquareKanban },
 ];
 
-// "always", so a lost connection shows its message rather than waiting quietly for the connection to return.
 const client = new QueryClient({ defaultOptions: { queries: { networkMode: "always", retry: 1 } } });
 
 function SignedInMenu() {
@@ -37,7 +36,6 @@ function SignedInMenu() {
   return signedIn.state === "signed-in" && <UserMenu user={signedIn.user} />;
 }
 
-/** Opens each new page at its top. The browser itself handles going back. */
 function StartAtTop() {
   const { pathname } = useLocation();
   const going = useNavigationType();
@@ -60,7 +58,6 @@ function NotFound() {
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
-    {/* Without transitions, the search box keeps up with typing while the web address holds its text. */}
     <BrowserRouter useTransitions={false}>
       <SignedIn>
         <StartAtTop />

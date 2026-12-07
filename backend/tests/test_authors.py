@@ -25,7 +25,6 @@ def test_adding_records_who_added_and_who_changed(api, add, kind):
 def test_editing_records_who_last_changed(lee, add, kind, changes):
     record = add(kind)
     edited = lee.patch(f"/api/{kind}/{record['id']}", json=changes).json()
-    # Someone with no name shows as their email.
     assert (edited["created_by_name"], edited["updated_by_name"]) == ("Pat Tester", "lee@example.test")
 
 

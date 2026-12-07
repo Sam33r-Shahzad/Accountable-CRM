@@ -2,10 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-// Reads the color tokens from the stylesheet itself, so the test checks what the app really uses.
 const css = readFileSync(join(import.meta.dirname, "..", "styles.css"), "utf8");
 
-/** The text inside a block such as "@theme {", up to its own closing brace, nested blocks included. */
 function block(opening: string) {
   const start = css.indexOf(opening);
   if (start === -1) throw new Error(`No ${opening} block in styles.css`);
@@ -26,7 +24,6 @@ function tokens(block: string) {
 const light = tokens(block("@theme {"));
 const dark = new Map([...light, ...tokens(block(".dark {"))]);
 
-/** The token's color as a six-digit hex, following var() references. */
 function hex(mode: Map<string, string>, name: string): string {
   const value = mode.get(name);
   if (!value) throw new Error(`No --color-${name}`);
@@ -53,7 +50,6 @@ function contrast(first: string, second: string) {
 const SMALL_TEXT = ["ink", "muted-foreground", "marigold-text", "coral-text", "cerulean-text", "raspberry-text"];
 const SURFACES = ["panel", "page", "grid", "popover"];
 
-// Text on a fill, where both come from tokens.
 const PAIRS = [
   ["raspberry-text", "late-tint"],
   ["cerulean-text", "today-tint"],
@@ -65,7 +61,6 @@ const PAIRS = [
   ["accent-foreground", "accent"],
   ["destructive-foreground", "destructive"],
   ["callout-foreground", "callout"],
-  // Brand fills, the same in both modes: badges, and the Won badge's white text.
   ["midnight", "sea-mist"],
   ["midnight", "sea-green"],
   ["midnight", "marigold"],

@@ -11,7 +11,6 @@ import { Card } from "@/crm/pipeline/card";
 import type { Place } from "@/crm/pipeline/drag";
 import { plural, total } from "@/lib/money";
 
-/** A card being dragged shows in `deals` at once, but is only `counted` here once it's dropped. */
 export function Column({ stage, deals, counted, onAdd }: { stage: Stage; deals: Deal[]; counted: Deal[]; onAdd: (stage: Stage) => void }) {
   const { setNodeRef } = useDroppable({ id: stage, data: { stage, column: true } satisfies Place });
   const ids = useMemo(() => deals.map((deal) => deal.id), [deals]);

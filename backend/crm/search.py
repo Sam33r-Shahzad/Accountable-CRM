@@ -10,14 +10,12 @@ from backend.database import engine
 
 router = APIRouter(prefix="/api/search")
 
-# The most of each kind, enough to pick from while typing.
 LIMIT = 5
 
 
 def find(db: Connection, table: Table, words: str) -> list[dict]:
     query = select(table.c.id, table.c.name).where(func.lower(table.c.name).contains(words.lower(), autoescape=True))
     if table is not organizations:
-        # The organization tells apart people and deals with the same name.
         query = query.add_columns(organizations.c.name.label("organization_name")).outerjoin(
             organizations, table.c.organization_id == organizations.c.id
         )

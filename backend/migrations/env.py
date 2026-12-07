@@ -8,7 +8,6 @@ from backend.database import engine, metadata
 
 
 def run(db) -> None:
-    # Batch mode lets SQLite, which can't alter most things in place, take the same migrations as Postgres.
     context.configure(connection=db, target_metadata=metadata, render_as_batch=True)
     with context.begin_transaction():
         context.run_migrations()

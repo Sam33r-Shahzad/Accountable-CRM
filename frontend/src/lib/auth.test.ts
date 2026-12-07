@@ -3,7 +3,6 @@ import { AuthApiError, AuthRetryableFetchError, type Session } from "@supabase/a
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
-// A stand-in for Supabase's client, which keeps whoever it's told is signed in.
 const supabase = vi.hoisted(() => {
   const state = { listener: undefined as undefined | ((event: string, session: unknown) => void), session: null as unknown };
   return {

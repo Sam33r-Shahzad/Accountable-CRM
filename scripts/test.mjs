@@ -1,6 +1,3 @@
-// Runs every test: backend, frontend, end-to-end, then speed. Each runs even if an earlier one fails.
-// The backend and frontend unit tests fail if their coverage is under 80%, set in pyproject.toml and frontend/vite.config.ts.
-// `--quick` leaves out the end-to-end and speed tests. Writes test-report/index.html, and fails if anything failed.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,7 +51,6 @@ const suites = [
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-/** Reads the results each test tool writes in the same format, JUnit XML. Its text is already safe to put in HTML. */
 function readTests(file) {
   if (!file || !existsSync(file)) return [];
   const xml = readFileSync(file, "utf8").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, text) => escape(text));
@@ -71,7 +67,6 @@ function readTests(file) {
   });
 }
 
-// No test may reach Supabase, whatever the shell has set.
 const withoutSupabase = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"].includes(name)),
 );
@@ -90,7 +85,6 @@ for (const suite of suites) {
   if (run.error) console.error(run.error.message);
   suite.seconds = (Date.now() - start) / 1000;
   suite.tests = readTests(suite.file);
-  // A suite that should have results but has none didn't really run.
   suite.passed = run.status === 0 && (!suite.file || suite.tests.length > 0);
 }
 

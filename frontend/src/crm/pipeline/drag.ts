@@ -7,12 +7,10 @@ import {
 } from "@dnd-kit/core";
 import type { Stage } from "@/crm/api";
 
-/** What each card and column on the board tells dnd-kit about itself. */
 export type Place = { stage: Stage; column?: boolean };
 
 const placeOf = (container: DroppableContainer) => container.data.current as Place;
 
-/** Finds the column first, by how far across the board the card is, then the closest card in it. */
 export const closestInColumn: CollisionDetection = (args) => {
   const { pointerCoordinates, collisionRect, droppableContainers, droppableRects } = args;
   const x = pointerCoordinates?.x ?? collisionRect.left + collisionRect.width / 2;
@@ -26,7 +24,6 @@ export const closestInColumn: CollisionDetection = (args) => {
   return closestCenter({ ...args, droppableContainers: cards.length ? cards : [column] });
 };
 
-/** Left and right move a card to the next column, even an empty one. Up and down move it past the next card. */
 export const moveByKeyboard: KeyboardCoordinateGetter = (event, { currentCoordinates, context }) => {
   const { over, collisionRect, droppableContainers, droppableRects } = context;
   const step = { [KeyboardCode.Left]: -1, [KeyboardCode.Right]: 1, [KeyboardCode.Up]: -1, [KeyboardCode.Down]: 1 }[event.code];

@@ -18,7 +18,7 @@ def test_this_app_is_accepted(api):
         ({"host": "localhost:5173", "origin": "https://evil.example"}, 403),
         ({"host": "localhost:5173", "origin": "http://localhost:3000"}, 403),
         ({"host": "localhost:5173", "origin": "null"}, 403),
-        ({"host": "localhost:5173", "content-type": "text/plain"}, 415),  # what a plain HTML form can send
+        ({"host": "localhost:5173", "content-type": "text/plain"}, 415),
     ],
 )
 def test_others_are_refused(api, headers, status):

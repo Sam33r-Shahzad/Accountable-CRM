@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** A record's fields. Empty ones say so, which shows what could be filled in. */
 export function Details({ rows }: { rows: Record<string, ReactNode> }) {
   return (
     <dl className="grid gap-4">

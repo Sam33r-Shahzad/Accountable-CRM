@@ -14,7 +14,6 @@ from backend.database import engine
 
 router = APIRouter(prefix="/api/deals")
 
-# Each stage's usual probability of close, in pipeline order.
 STAGES = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 CLOSED = ("Won", "Lost")
 
@@ -40,14 +39,13 @@ class NewDeal(DealChanges):
 
 class Move(BaseModel, extra="forbid"):
     stage: Stage
-    place: Annotated[int, Field(ge=0)]  # 0 is the top of the column
+    place: Annotated[int, Field(ge=0)]
 
 
 def list_deals(db: Connection, *where) -> list[dict]:
     query = (
         select(
             deals,
-            # The one close date the app shows.
             func.coalesce(deals.c.closed_date, deals.c.expected_close_date).label("close_date"),
             organizations.c.name.label("organization_name"),
             contacts.c.name.label("contact_name"),
@@ -79,7 +77,6 @@ def get_deal(db: Connection, id: int) -> dict:
     return found[0]
 
 
-# Any number, the same everywhere, naming the lock that moves on the board take turns with.
 BOARD = 4217
 
 
@@ -110,7 +107,6 @@ def change_stage(db: Connection, deal: dict, stage: str, by: str) -> dict:
     changes = {"stage": stage, "probability": STAGES[stage], "updated_by": by}
     if stage in CLOSED:
         return changes | {"closed_date": date.today()}
-    # With no closed date, the expected one shows again.
     return changes | {"closed_date": None, "last_open_stage": stage}
 
 
@@ -155,7 +151,6 @@ def add_deal(new: NewDeal, user: SignedIn):
     check_closed_date(new.stage, close_date)
     with engine.begin() as db:
         by = values["created_by"] = values["updated_by"] = remember(db, user)
-        # Leaving the organization out fills it in. Sending null keeps it empty.
         values.setdefault("organization_id", organization_of(db, new.contact_id))
         id = db.execute(deals.insert().values(values).returning(deals.c.id)).scalar_one()
         put_in_column(db, id, new.stage, 0)
@@ -174,7 +169,6 @@ def edit_deal(id: int, changes: DealChanges, user: SignedIn):
         moved = stage != deal["stage"]
         values = change_stage(db, deal, stage, by) if moved else {}
 
-        # Figures sent with a new stage replace the automatic ones.
         if "close_date" in sent:
             values["closed_date" if stage in CLOSED else "expected_close_date"] = sent.pop("close_date")
         if stage in CLOSED:

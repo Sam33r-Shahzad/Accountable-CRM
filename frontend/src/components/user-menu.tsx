@@ -10,7 +10,6 @@ import {
 import { signOut } from "@/lib/auth";
 import { initials, type Person, shownName } from "@/lib/people";
 
-/** The signed-in person's initials, opening a menu with who they are and signing out. */
 export function UserMenu({ user }: { user: Person }) {
   return (
     <DropdownMenu>

@@ -5,18 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SESSION_ENDED, signIn, useSignIn } from "@/lib/auth";
 
-/** Shows the app to someone signed in, and the sign-in screen to everyone else, at the address they asked for. */
 export function SignedIn({ children }: { children: ReactNode }) {
   const signedIn = useSignIn();
   const client = useQueryClient();
   const signedOut = signedIn.state === "signed-out";
 
   useEffect(() => {
-    // Nothing loaded for the last person stays in memory for the next.
     if (signedOut) client.clear();
   }, [signedOut, client]);
 
-  if (signedIn.state === "checking") return null; // a moment, while the stored session is read
+  if (signedIn.state === "checking") return null;
   if (signedIn.state === "signed-out") return <SignInScreen ended={signedIn.ended} />;
   return children;
 }
@@ -35,7 +33,6 @@ function SignInScreen({ ended }: { ended: boolean }) {
     event.preventDefault();
     setWaiting(true);
     const failed = await signIn(email, password);
-    // Once signed in, this screen is gone, so there's nothing more to do.
     if (failed) {
       setProblem(failed);
       setPassword("");

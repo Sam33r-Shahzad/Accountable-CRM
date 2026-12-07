@@ -9,7 +9,6 @@ const deal = (id: number, stage: Stage, value_cents = 100, probability = 10) =>
 const ids = (deals: Deal[], stage: Stage) => columnsOf(deals)[stage].map((deal) => deal.id);
 
 test("totals round only once everything is added up", () => {
-  // 0.4 cents of expected revenue each
   expect(totals([1, 2, 3, 4].map((id) => deal(id, "New", 4)))).toEqual({ value: 16, expected: 2 });
   expect(totals([])).toEqual({ value: 0, expected: 0 });
 });

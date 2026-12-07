@@ -9,7 +9,6 @@ const style = (locator: Locator, property: "backgroundColor" | "color" | "fill")
 const isDark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("dark"));
 const modeSwitch = (page: Page) => page.getByRole("switch", { name: "Dark mode" });
 
-/** The page, its text, and the dashboard's first panel. */
 async function expectColors(page: Page, colors: typeof LIGHT) {
   await expect.poll(() => style(page.locator("body"), "backgroundColor")).toBe(colors.page);
   expect(await style(page.locator("body"), "color")).toBe(colors.ink);
@@ -72,8 +71,6 @@ test("System, saved when the menu offered it, opens as the device is set, and th
 test("a page opened in dark mode is dark before the app starts", async ({ page, expectedErrors }) => {
   await page.goto("/");
   await modeSwitch(page).click();
-  // With the app's own code blocked, only the script in index.html can make the page dark.
-  // Only the error a blocked request gives. Chrome leaves the file out of it, and a 404 or a server error reads differently.
   expectedErrors.push(/^Failed to load resource: net::ERR_FAILED$/);
   await page.route("**/src/main.tsx", (route) => route.abort());
   await page.reload();
@@ -115,7 +112,6 @@ test("when the browser blocks storage, dark mode still works and says it can't b
     };
   });
   await page.goto("/");
-  // Without storage, the session isn't kept either, so signing in lasts until the page is reloaded.
   await signInOnScreen(page, "pat");
   await modeSwitch(page).click();
   await expect(modeSwitch(page)).toHaveAttribute("aria-checked", "true");
@@ -162,6 +158,5 @@ test("the switch stays at the bottom of the window while the page scrolls", asyn
   expect(before).toBeGreaterThan(400);
   await page.mouse.wheel(0, 2000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  // Within a pixel: the browser rounds a sticky element's place differently once scrolled.
   expect(await top()).toBeCloseTo(before, 0);
 });

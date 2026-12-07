@@ -136,7 +136,6 @@ def test_a_timeline_is_newest_first_and_a_contacts_includes_their_deals(api, add
     contact = add("contacts")
     deal = add("deals", contact_id=contact["id"])
     add("activities", deal_id=deal["id"], description="1", happened_at="2026-01-01T10:00:00Z")
-    # 09:30 in New York is 14:30 in UTC, so this one is later.
     add("activities", contact_id=contact["id"], description="2", happened_at="2026-01-01T09:30:00-05:00")
     add("activities", deal_id=add("deals")["id"], description="Another deal")
     api.patch(f"/api/deals/{deal['id']}", json={"stage": "Proposal"})
@@ -166,7 +165,6 @@ def test_activities(api, add):
     assert edit(done=True)["done"] is True
     assert edit(done=False)["done"] is False
     assert edit(done=True, description="Edited")["description"] == "Edited"
-    # Only a follow-up can be done.
     assert edit(follow_up_date=None)["done"] is False
     assert edit(done=True)["done"] is False
     assert api.patch(f"/api/activities/{activity['id']}", json={"contact_id": None}).status_code == 422

@@ -5,7 +5,6 @@ import { isLate } from "@/crm/deals/stages";
 import { showDate } from "@/lib/dates";
 import { money } from "@/lib/money";
 
-/** The deals linked to an organization or a contact. */
 export function DealList({ deals, empty }: { deals: Deal[]; empty: string }) {
   if (!deals.length) return <p className="text-muted-foreground">{empty}</p>;
   return (

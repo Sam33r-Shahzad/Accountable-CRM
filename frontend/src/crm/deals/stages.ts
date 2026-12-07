@@ -1,7 +1,6 @@
 import type { Deal, Stage } from "@/crm/api";
 import { today } from "@/lib/dates";
 
-/** In pipeline order, each with its usual probability of close. The backend applies them when a stage changes. */
 export const STAGES: Record<Stage, { probability: number; color: string }> = {
   New: { probability: 10, color: "var(--color-sea-green)" },
   Qualified: { probability: 25, color: "var(--color-marigold)" },
@@ -15,5 +14,4 @@ export const STAGE_NAMES = Object.keys(STAGES) as Stage[];
 
 export const isClosed = (stage: Stage) => stage === "Won" || stage === "Lost";
 
-/** Still open after its expected close date. */
 export const isLate = (deal: Pick<Deal, "stage" | "close_date">, now = today()) => !isClosed(deal.stage) && deal.close_date < now;

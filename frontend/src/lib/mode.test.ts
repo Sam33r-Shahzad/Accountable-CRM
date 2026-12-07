@@ -6,7 +6,6 @@ import { applyMode, chooseMode, currentMode, MODE_KEY, readMode, saveMode } from
 
 const html = document.documentElement;
 
-/** Storage that refuses every read and write, as a browser can when storage is blocked. */
 const blocked = {
   getItem: () => {
     throw new Error("blocked");
@@ -16,7 +15,6 @@ const blocked = {
   },
 } as unknown as Storage;
 
-/** A device set to light or dark, as jsdom has no matchMedia. */
 const device = { dark: false };
 vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-color-scheme: dark)" && device.dark }));
 

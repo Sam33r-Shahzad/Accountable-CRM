@@ -3,7 +3,6 @@ import type { Dashboard } from "@/crm/api";
 import { ChartTip, ChartWithTable } from "@/crm/dashboard/chart-with-table";
 import { total } from "@/lib/money";
 
-/** The value that reached each stage, from New to Won. */
 export function FunnelChart({ funnel }: { funnel: Dashboard["funnel"] }) {
   return (
     <ChartWithTable

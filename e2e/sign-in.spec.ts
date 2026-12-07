@@ -50,7 +50,7 @@ test.describe("signed out", () => {
   test("a session the server no longer accepts ends, and says why", async ({ page, app, expectedErrors }) => {
     expectedErrors.push(/status of 401/);
     const session = await sessionFor(app.authUrl, "pat");
-    session.access_token = session.access_token.slice(0, -4) + "AAAA"; // its signature no longer matches
+    session.access_token = session.access_token.slice(0, -4) + "AAAA";
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [SESSION_KEY, JSON.stringify(session)]);
     await page.goto("/deals");
     await expect(page.getByRole("alert")).toHaveText("Your session has ended. Sign in again.");

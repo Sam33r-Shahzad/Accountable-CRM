@@ -39,7 +39,6 @@ def sales_figures(db: Connection, today: date) -> dict:
     recently_closed = [row for row in rows if month_of.get(row.id) in months]
     won = [row for row in recently_closed if row.stage == "Won"]
 
-    # A deal counts at its furthest stage and every one before it. Lost deals got as far as their last open stage.
     reached = OPEN_STAGES + ["Won"]
     furthest = {
         row.id: reached.index("Won" if row.stage == "Won" else row.last_open_stage)

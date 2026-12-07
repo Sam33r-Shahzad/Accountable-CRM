@@ -4,7 +4,6 @@ import { StageBadge } from "@/crm/deals/stage-badge";
 import { STAGES } from "@/crm/deals/stages";
 import { total } from "@/lib/money";
 
-/** Value and expected revenue at each open stage. The figures are listed, so it needs no separate table. */
 export function OpenPipeline({ stages }: { stages: Dashboard["stages"] }) {
   return (
     <Panel title="Open pipeline">

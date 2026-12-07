@@ -21,7 +21,7 @@ test("add, find, edit and delete a deal", async ({ page, add }) => {
   await expect(row).toContainText("$12,500.50");
   await expect(row).toContainText("10%");
   await page.reload();
-  await expect(page.getByRole("row")).toHaveCount(2); // the headings, and this deal
+  await expect(page.getByRole("row")).toHaveCount(2);
 
   await page.getByRole("button", { name: "Edit Print room benches" }).click();
   await page.getByLabel("Stage").click();
@@ -62,7 +62,7 @@ test("sort by every column, with stages in pipeline order", async ({ page, add }
     await page.getByRole("button", { name: heading, exact: true }).click();
     await expect.poll(async () => (await order()).map((name) => name.at(-1)).join("")).toBe(expected);
   };
-  await expect.poll(async () => (await order()).map((name) => name.at(-1)).join("")).toBe("aCB"); // pipeline order
+  await expect.poll(async () => (await order()).map((name) => name.at(-1)).join("")).toBe("aCB");
   await sorted("Name", "aBC");
   await sorted("Name", "CBa");
   await sorted("Stage", "aCB");

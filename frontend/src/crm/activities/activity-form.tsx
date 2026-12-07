@@ -10,7 +10,6 @@ import { fromTimeInput, timeInput } from "@/lib/dates";
 
 const TYPES: Record<ActivityType, string> = { note: "Note", call: "Call", email: "Email" };
 
-/** Logs an activity on a contact or deal, or edits one. */
 export function ActivityForm({
   activity,
   on,
@@ -23,7 +22,6 @@ export function ActivityForm({
   const save = useSave();
   const [type, setType] = useState<ActivityType>(activity?.type ?? "note");
   const [description, setDescription] = useState(activity?.description ?? "");
-  // Only sent if it's changed. Otherwise a new activity happened at the moment it's saved.
   const [happened, setHappened] = useState<string>();
   const [followUp, setFollowUp] = useState(activity?.follow_up_date ?? "");
   const [saving, setSaving] = useState(false);

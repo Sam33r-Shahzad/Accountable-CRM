@@ -61,9 +61,9 @@ deals = Table(
     Column("value_cents", Integer, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("expected_close_date", Date, nullable=False),
-    Column("closed_date", Date),  # only for a won or lost deal
+    Column("closed_date", Date),
     Column("last_open_stage", String, nullable=False),
-    Column("position", Integer, nullable=False),  # the deal's place in its column
+    Column("position", Integer, nullable=False),
     person("created_by"),
     person("updated_by"),
 )

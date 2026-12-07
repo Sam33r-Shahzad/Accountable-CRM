@@ -15,7 +15,6 @@ import { shownBy } from "@/lib/people";
 
 function FollowUp({ entry, date }: { entry: Entry; date: string }) {
   const save = useSave();
-  // Ticks at once, and goes back if saving fails.
   const [done, showDone] = useOptimistic(entry.done);
 
   const setDone = (done: boolean) =>
@@ -38,12 +37,10 @@ function FollowUp({ entry, date }: { entry: Entry; date: string }) {
   );
 }
 
-/** Everything that has happened with a contact or deal, newest first, with a form for adding to it. */
 export function Timeline({ entries, on }: { entries: Entry[]; on: { contact_id: number } | { deal_id: number } }) {
   const save = useSave();
   const [editing, setEditing] = useState<number>();
   const [deleting, setDeleting] = useState<Entry>();
-  // On a contact's timeline, entries from their deals say which deal.
   const showDeal = "contact_id" in on;
 
   return (

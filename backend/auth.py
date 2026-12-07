@@ -15,11 +15,10 @@ from backend.database import metadata
 
 SIGN_IN = "Sign in to continue."
 
-# Everyone who has changed something, as Supabase last described them, so their name stays on what they did.
 users = Table(
     "users",
     metadata,
-    Column("id", String, primary_key=True),  # Supabase's id for the user
+    Column("id", String, primary_key=True),
     Column("name", String, nullable=False, default=""),
     Column("email", String, nullable=False, default=""),
 )
@@ -47,7 +46,6 @@ def supabase_signing_key(token: str) -> Any:
     return supabase_keys().get_signing_key_from_jwt(token)
 
 
-# The tests replace this with a key of their own.
 signing_key: Callable[[str], Any] = supabase_signing_key
 
 

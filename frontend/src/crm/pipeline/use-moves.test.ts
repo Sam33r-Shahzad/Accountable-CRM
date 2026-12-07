@@ -15,7 +15,6 @@ const deal = (id: number, stage: Stage, position: number) =>
 const saved = [deal(1, "New", 0), deal(2, "New", 1), deal(3, "Proposal", 0)];
 const stageOf = (deals: Deal[], id: number) => deals.find((deal) => deal.id === id)?.stage;
 
-/** A reply from the server that arrives only when the test says so. */
 function later() {
   let reply!: (response: Response) => void;
   const response = new Promise<Response>((resolve) => (reply = resolve));
@@ -63,7 +62,6 @@ test("moves are saved one at a time, in the order they were made", async () => {
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
   expect(fetch.mock.calls[1][0]).toBe("/api/deals/2/move");
   expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ stage: "Won", place: 0 });
-  // The board doesn't jump back to the server's version between the two moves.
   expect(stageOf(result.current.deals, 2)).toBe("Won");
 
   await act(async () => second.reply(saved));

@@ -73,7 +73,6 @@ def edit_activity(id: int, changes: ActivityChanges, user: SignedIn):
         del values["happened_at"]
     with engine.begin() as db:
         edited = {column: value for column, value in get_activity(db, id).items() if column in activities.c} | values
-        # Only a follow-up can be done.
         edited["done"] = edited["done"] and edited["follow_up_date"] is not None
         edited["updated_by"] = remember(db, user)
         db.execute(activities.update().where(activities.c.id == id).values(edited))

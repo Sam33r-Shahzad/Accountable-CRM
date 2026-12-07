@@ -1,5 +1,3 @@
-// Runs the built app the way Render does: FastAPI serves the page and the API together, on one port.
-// Reads .env, as Render reads the settings entered there. Run `npm run build` first.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";

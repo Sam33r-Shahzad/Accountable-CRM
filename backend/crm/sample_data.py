@@ -14,7 +14,6 @@ from backend.crm.deals import CLOSED, STAGES
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.database import engine, metadata, migrate
 
-# Name, industry, website, then the deals we've had with them.
 ORGANIZATIONS = [
     ("Harborview Clinic", "Healthcare", "harborview-clinic", ["Clinic reception desks", "Waiting room seating", "Exam room storage", "Pharmacy shelving"]),
     ("Northwind Logistics", "Logistics", "northwind-logistics", ["Warehouse lighting upgrade", "Loading bay doors", "Pallet racking", "Forklift charging points"]),
@@ -65,7 +64,6 @@ JOB_TITLES = [
     "Purchasing Manager",
 ]
 
-# Deals won in each of the last 12 months, oldest first, and their average value.
 WON = [(2, 10_500), (3, 11_000), (3, 10_000), (2, 13_000), (4, 12_000), (3, 13_000)]
 WON += [(4, 13_000), (3, 14_000), (5, 12_500), (4, 14_000), (5, 14_500), (2, 12_500)]
 OPEN = ["New"] * 8 + ["Qualified"] * 7 + ["Proposal"] * 6 + ["Negotiation"] * 5
@@ -86,7 +84,6 @@ HISTORY = [
     ("note", "Comparing us with one other supplier"),
 ]
 
-# Days from today, the type, and what needs doing.
 FOLLOW_UPS = [
     (-4, "email", "Send the revised quote"),
     (-3, "call", "Call back about the delivery schedule"),
@@ -101,7 +98,7 @@ FOLLOW_UPS = [
 
 
 def add_sample_data(db: Connection) -> None:
-    pick = random.Random(7)  # the same data every time, apart from its dates
+    pick = random.Random(7)
     today, now = date.today(), datetime.now().astimezone()
 
     def during(day: date) -> datetime:
@@ -133,7 +130,6 @@ def add_sample_data(db: Connection) -> None:
             }
         )
 
-    # Each deal's stage, when it closed or should close, its value, and the last open stage it was in.
     plans = []
     for months_ago, (count, average) in zip(range(11, -1, -1), WON):
         month = (today.replace(day=15) - timedelta(days=round(months_ago * 30.4))).replace(day=1)
@@ -144,10 +140,9 @@ def add_sample_data(db: Connection) -> None:
     for stage in LOST:
         plans.append(("Lost", today - timedelta(days=pick.randint(3, 320)), pick.uniform(4_000, 18_000), stage))
     for number, stage in enumerate(OPEN):
-        days = -pick.randint(2, 12) if number % 6 == 5 else pick.randint(6, 100)  # a few are late
+        days = -pick.randint(2, 12) if number % 6 == 5 else pick.randint(6, 100)
         plans.append((stage, today + timedelta(days=days), pick.uniform(5_000, 20_000), stage))
 
-    # Closed deals go to the organizations we've known longest, so some are still only leads.
     names = [(id, name) for id, row in enumerate(ORGANIZATIONS, 1) for name in row[3]]
     closed = [plan for plan in plans if plan[0] in CLOSED]
     still_open = [plan for plan in plans if plan[0] not in CLOSED]
@@ -173,11 +168,10 @@ def add_sample_data(db: Connection) -> None:
                 "expected_close_date": close_date,
                 "closed_date": close_date if stage in CLOSED else None,
                 "last_open_stage": last_open_stage,
-                "position": abs((close_date - today).days),  # latest closed first, or soonest to close
+                "position": abs((close_date - today).days),
             }
         )
 
-        # Work backwards from the latest move, about a week or two between each.
         path = list(STAGES)[: list(STAGES).index(last_open_stage) + 1]
         path += [stage] if stage in CLOSED else []
         day = close_date if stage in CLOSED else today - timedelta(days=pick.randint(0, 20))
@@ -202,7 +196,6 @@ def add_sample_data(db: Connection) -> None:
             | {"type": type, "description": description, "happened_at": happened_at, "follow_up_date": follow_up_date}
         )
 
-    # The last few days are busy, so the dashboard has recent activity of every type.
     for days, (type, description), deal in zip((0, 0, 1, 1, 2), pick.sample(HISTORY, 5), pick.sample(open_deals, 5)):
         happened_at = during(today - timedelta(days=days))
         logged.append({"deal_id": deal["id"], "type": type, "description": description, "happened_at": happened_at})

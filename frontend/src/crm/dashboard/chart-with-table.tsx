@@ -1,6 +1,5 @@
 import { type ReactNode, useState } from "react";
 
-/** A chart, or the same figures as a table. */
 export function ChartWithTable({
   title,
   headings,
@@ -58,7 +57,6 @@ export function ChartWithTable({
   );
 }
 
-/** What charts show on hover: exact figures, each with what it is. */
 export const ChartTip = ({ rows }: { rows: [figure: string, label: string][] }) => (
   <div className="rounded-lg bg-callout px-3 py-2 text-[13px] whitespace-nowrap text-callout-foreground">
     {rows.map(([figure, label]) => (

@@ -30,13 +30,11 @@ export type Columns<T extends object> = ColumnDef<typeof features, T, unknown>[]
 
 const words = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-/** Numbers by size and text alphabetically. */
 function compare<T extends RowData>(a: Row<typeof features, T>, b: Row<typeof features, T>, column: string) {
   const [x, y] = [a.getValue(column), b.getValue(column)];
   return typeof x === "number" && typeof y === "number" ? x - y : words.compare(String(x), String(y));
 }
 
-/** The search, sorting, filters and page number, kept in the web address so they're still there on coming back. */
 export function useTableAddress() {
   const [params, setParams] = useSearchParams();
   return {
@@ -65,14 +63,10 @@ export function DataTable<T extends { id: number; name: string }>({
 }: {
   rows: T[];
   columns: Columns<T>;
-  /** The parts of a row the search covers. Must not change between renders. */
   searchText: (row: T) => (string | null)[];
-  /** What the records are called, such as "deals". */
   kind: string;
   defaultSort?: string;
-  /** A filter that works together with the search. `keep` must change only when the filter's setting does. */
   filter?: { keep: (row: T) => boolean; control: ReactNode };
-  /** What to do next, when there are no records at all. */
   empty: string;
   onEdit: (row: T) => void;
   onDelete: (row: T) => void;

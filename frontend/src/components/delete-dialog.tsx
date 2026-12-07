@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-/** Asks before deleting, and says what happens to the linked records. */
 export function DeleteDialog({
   name,
   effects,

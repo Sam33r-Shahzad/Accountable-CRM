@@ -8,9 +8,8 @@ from backend.crm.dashboard import last_12_months, sales_figures
 from backend.crm.tables import deals
 from backend.database import engine
 
-TODAY = date(2026, 3, 15)  # so the last 12 months are April 2025 to March 2026
+TODAY = date(2026, 3, 15)
 
-# Stage, value in dollars, probability, closed date, last open stage.
 DEALS = [
     ("New", 1_000, 10, None, "New"),
     ("Proposal", 2_000, 50, None, "Proposal"),
@@ -18,11 +17,11 @@ DEALS = [
     ("Negotiation", 4_000, 75, None, "Negotiation"),
     ("Won", 10_000, 100, date(2026, 3, 1), "Negotiation"),
     ("Won", 20_000, 100, date(2026, 3, 15), "New"),
-    ("Won", 40_000, 100, date(2025, 4, 1), "Negotiation"),  # the first day that counts
-    ("Won", 80_000, 100, date(2025, 3, 31), "Negotiation"),  # a day too early
+    ("Won", 40_000, 100, date(2025, 4, 1), "Negotiation"),
+    ("Won", 80_000, 100, date(2025, 3, 31), "Negotiation"),
     ("Lost", 100, 0, date(2026, 2, 28), "New"),
     ("Lost", 200, 0, date(2025, 4, 1), "Proposal"),
-    ("Lost", 800_000, 0, date(2025, 3, 31), "Negotiation"),  # a day too early
+    ("Lost", 800_000, 0, date(2025, 3, 31), "Negotiation"),
 ]
 
 
@@ -63,7 +62,6 @@ def test_which_months_count():
 
 def test_open_pipeline(figures):
     assert figures["open_value_cents"] == 740_000
-    # 100 + 1,000 + 132 + 3,000 dollars
     assert figures["open_expected_cents"] == 423_200
     assert [tuple(row.values()) for row in figures["stages"]] == [
         ("New", 100_000, 10_000),
@@ -86,7 +84,7 @@ def test_funnel(figures):
 
 def test_expected_revenue_is_rounded_only_once(api, add):
     for _ in range(4):
-        add("deals", value_cents=4, probability=10)  # 0.4 cents each
+        add("deals", value_cents=4, probability=10)
     assert api.get("/api/dashboard").json()["open_expected_cents"] == 2
 
 

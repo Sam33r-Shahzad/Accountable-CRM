@@ -21,9 +21,7 @@ async def lifespan(_app):
     yield
 
 
-# No /docs pages: the API is only for this app.
 app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-# Every route that gives or changes data needs someone signed in. The page itself doesn't, so it can show the sign-in.
 for area in (organizations, contacts, deals, activities, dashboard, search):
     app.include_router(area.router, dependencies=[Depends(current_user)])
 

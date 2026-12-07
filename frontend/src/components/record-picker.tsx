@@ -8,7 +8,6 @@ type Option = { id: number; name: string; detail?: string | null };
 
 const SHOWN = 20;
 
-/** Chooses a linked record by typing part of its name. Shows only the closest matches, as there can be 1,000. */
 export function RecordPicker({
   id,
   options,

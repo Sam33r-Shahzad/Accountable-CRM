@@ -5,11 +5,9 @@ import { Command, CommandGroup, CommandItem, CommandList } from "@/components/ui
 import { Command as CommandPrimitive } from "cmdk";
 import { foundNothing, KINDS, useSearch } from "@/crm/search/search";
 
-/** Whether a key press belongs to something being typed in, so "/" there is just a slash. */
 const typingIn = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-/** Finds any organization, contact or deal by part of its name, and opens it. */
 export function SearchBox() {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -64,7 +62,6 @@ export function SearchBox() {
       {open && typed && (
         <CommandList
           label="Search results"
-          // A click on a result happens before the box loses focus, so the list stays until then.
           onMouseDown={(event) => event.preventDefault()}
           className="absolute top-12 right-0 left-0 z-40 max-h-[420px] rounded-xl bg-popover p-1 text-popover-foreground shadow-lg"
         >

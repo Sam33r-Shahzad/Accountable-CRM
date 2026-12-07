@@ -26,8 +26,6 @@ def ignore_case(text: str | None) -> str | None:
 
 def sqlite_engine(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    # autocommit=False puts everything in a transaction, including creating tables.
-    # One connection means requests take turns, so two changes can't block each other.
     sqlite = create_engine(
         f"sqlite:///{path}",
         connect_args={"autocommit": False, "timeout": 10},
@@ -38,17 +36,14 @@ def sqlite_engine(path: Path):
     @event.listens_for(sqlite, "connect")
     def on_connect(connection, _record):
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
-        # SQLite's own lower() only changes A to Z. Postgres's changes every letter, so search ignores case the same on both.
         connection.create_function("lower", 1, ignore_case, deterministic=True)
 
     return sqlite
 
 
-# A test database wins, so a test never reaches Supabase, even when DATABASE_URL is set too.
 if test_database := os.environ.get("ACCOUNTABLE_DATABASE"):
     engine = sqlite_engine(Path(test_database))
 elif url := os.environ.get("DATABASE_URL"):
-    # Supabase's pooler closes idle connections, so each is checked before it's used.
     engine = create_engine(postgres_url(url), pool_size=5, max_overflow=0, pool_pre_ping=True)
 else:
     raise RuntimeError("Accountable needs DATABASE_URL, the address of its database on Supabase. See docs/STATUS.md.")

@@ -4,7 +4,6 @@ import { ModeSwitch } from "@/components/mode-switch";
 
 export type Section = { name: string; path: string; icon: LucideIcon };
 
-// The sidebar is Midnight in both modes, so its colors are fixed.
 export function Sidebar({ sections }: { sections: Section[] }) {
   return (
     <aside className="min-h-screen bg-midnight px-4 text-sea-mist">

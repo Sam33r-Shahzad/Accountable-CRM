@@ -20,7 +20,7 @@ test("add, find, sort, edit and delete an organization", async ({ page, add, req
   await page.getByLabel("Website").fill("javascript:alert(1)");
   await save(page);
   await expect(row).toContainText("javascript:alert(1)");
-  await expect(row.getByRole("link")).toHaveCount(1); // only its name
+  await expect(row.getByRole("link")).toHaveCount(1);
   await page.reload();
   await expect(row).toContainText("javascript:alert(1)");
 
@@ -109,7 +109,6 @@ test("records lead to the ones they're linked to", async ({ page, add }) => {
   await page.getByRole("link", { name: "Linked Ltd" }).click();
   await expect(page.getByRole("link", { name: "Chain" })).toBeVisible();
 
-  // Deleting from its own page goes back to the list, with nothing trying to load it again.
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await confirmDelete(page);
   await expect(page).toHaveURL("/organizations");
@@ -139,7 +138,7 @@ test("log, edit and delete an activity, with a follow-up and stage changes", asy
   await page.getByRole("option", { name: "Proposal" }).click();
   await save(page);
   await expect(entries.first()).toContainText("Moved from New to Proposal");
-  await expect(entries.first().getByRole("button")).toHaveCount(0); // stage changes can't be edited
+  await expect(entries.first().getByRole("button")).toHaveCount(0);
   await log("Email", "Sent the next chapter", day(-1));
   await expect(entries).toHaveCount(3);
 
@@ -168,7 +167,7 @@ test("log, edit and delete an activity, with a follow-up and stage changes", asy
 
 test("changes are still there after the app restarts", async ({ page, expectedErrors }) => {
   test.setTimeout(60_000);
-  expectedErrors.push(/status of 401/); // the session from before the restart
+  expectedErrors.push(/status of 401/);
   const database = newDatabase();
   const port = 5400 + test.info().parallelIndex;
   let app = await startApp(port, database.path);
@@ -186,7 +185,6 @@ test("changes are still there after the app restarts", async ({ page, expectedEr
 
   app = await startApp(port, database.path);
   await page.goto(`${app.url}/organizations`);
-  // The fake sign-in starts again with a new key, so the old session ends.
   await expect(page.getByRole("alert")).toHaveText("Your session has ended. Sign in again.");
   await signInOnScreen(page, "pat");
   await expect(page.getByRole("link", { name: "Still Here Inc" })).toBeVisible();

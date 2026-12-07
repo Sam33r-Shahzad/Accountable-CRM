@@ -2,8 +2,6 @@ import os
 import tempfile
 from pathlib import Path
 
-# Set before the app is imported, so the tests never open the user's own database or reach Supabase,
-# whatever .env or the shell says.
 for name in list(os.environ):
     if name == "DATABASE_URL" or name.startswith("SUPABASE_"):
         del os.environ[name]

@@ -1,6 +1,3 @@
-// Starts Accountable: installs missing libraries, then runs the backend and the frontend together.
-// Uses only what comes with Node.js until the libraries are installed.
-// With --test, it ignores .env and uses a fake sign-in and a throwaway database, so it never reaches Supabase.
 import { spawn, spawnSync } from "node:child_process";
 import { connect } from "node:net";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
@@ -37,7 +34,6 @@ function answers(port, host) {
 if (testing) {
   for (const setting of SETTINGS) delete process.env[setting];
 } else {
-  // Settings already in the environment win over .env, which is how Render gives them.
   if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
   const missing = SETTINGS.filter((setting) => !process.env[setting]?.trim());
   if (missing.length) {
@@ -57,7 +53,6 @@ for (const wanted of testing ? [port, apiPort, authPort] : [port, apiPort]) {
   }
 }
 
-// A copy of package-lock.json is kept with the libraries, to tell when they're out of date.
 const wanted = join(root, "package-lock.json");
 const installed = join(root, "node_modules", ".accountable-lock.json");
 if (!existsSync(installed) || readFileSync(installed, "utf8") !== readFileSync(wanted, "utf8")) {
@@ -90,7 +85,7 @@ backend.on("exit", () => (stopping ? process.exit() : stop("The backend stopped,
 process.on("exit", () => backend.kill());
 function end() {
   stopping = true;
-  backend.kill(); // once it has stopped, so does this
+  backend.kill();
 }
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, end);
 
@@ -100,18 +95,15 @@ const { createServer } = await import("vite");
 const frontend = await createServer({
   root: join(root, "frontend"),
   logLevel: "warn",
-  // A cache for each port, so the tests can run while the app is open.
   cacheDir: join(root, "node_modules", `.vite-${port}`),
   server: {
     host: "127.0.0.1",
     port,
     strictPort: true,
     cors: false,
-    // The backend checks the address the browser used, so it's passed on unchanged.
     proxy: { "/api": { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false } },
   },
 });
-// Vite would exit by itself before the backend has stopped, leaving its port in use.
 process.removeAllListeners("SIGTERM").on("SIGTERM", end);
 await frontend.listen();
 console.log(`\nAccountable is ready. Open http://localhost:${port}\nTo stop it, press Ctrl+C.\n`);

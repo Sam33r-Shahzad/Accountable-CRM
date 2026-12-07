@@ -30,7 +30,6 @@ export function PipelinePage() {
 function Board({ saved }: { saved: Deal[] }) {
   const { deals, move } = useMoves(saved);
   const [adding, setAdding] = useState<Stage>();
-  // The card being dragged, and where it would go in a column it has been dragged into.
   const [dragged, setDragged] = useState<Deal>();
   const [entered, setEntered] = useState<{ stage: Stage; place: number }>();
 
@@ -42,7 +41,6 @@ function Board({ saved }: { saved: Deal[] }) {
   const open = totals(deals.filter((deal) => !isClosed(deal.stage)));
 
   const sensors = useSensors(
-    // A few pixels, so clicking a card's name still opens the deal.
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: moveByKeyboard }),
   );
@@ -50,7 +48,7 @@ function Board({ saved }: { saved: Deal[] }) {
   function dragOver({ active, over }: { active: Active; over: Over | null }) {
     if (!over || !dragged) return;
     const { stage, column } = over.data.current as Place;
-    if (stage === (entered?.stage ?? dragged.stage)) return; // dnd-kit makes room within a column itself
+    if (stage === (entered?.stage ?? dragged.stage)) return;
     const cards = shown[stage];
     const rect = active.rect.current.translated;
     const below = rect && rect.top + rect.height / 2 > over.rect.top + over.rect.height / 2;
@@ -71,7 +69,6 @@ function Board({ saved }: { saved: Deal[] }) {
     setEntered(undefined);
   }
 
-  /** Read out by a screen reader. */
   const where = ({ over }: { over: Over | null }) => {
     if (!over || !dragged) return;
     const { stage, column } = over.data.current as Place;

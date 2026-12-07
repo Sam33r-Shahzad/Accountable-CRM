@@ -1,5 +1,3 @@
-// Replaces all the data with the sample data, for everyone. Asks first, naming the database, unless it's run with --yes.
-// Uses DATABASE_URL from .env, or the tests' own database when ACCOUNTABLE_DATABASE is set.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";

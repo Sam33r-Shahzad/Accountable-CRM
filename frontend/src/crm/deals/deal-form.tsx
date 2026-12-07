@@ -11,7 +11,6 @@ import { useSave } from "@/lib/api";
 import { today } from "@/lib/dates";
 import { moneyInput, parseMoney } from "@/lib/money";
 
-/** Adds a deal, or edits one. A new deal can start with some values, such as its stage. */
 export function DealForm({ deal, start, onClose }: { deal?: Deal; start?: Partial<Deal>; onClose: () => void }) {
   const save = useSave();
   const organizations = useOrganizations().data ?? [];
@@ -23,12 +22,10 @@ export function DealForm({ deal, start, onClose }: { deal?: Deal; start?: Partia
   const [stage, setStage] = useState(from.stage);
   const [probability, setProbability] = useState(String(deal?.probability ?? STAGES[from.stage].probability));
   const [closeDate, setCloseDate] = useState(deal?.close_date ?? (isClosed(from.stage) ? today() : ""));
-  // What the close date goes back to if the deal is open again.
   const [expectedDate, setExpectedDate] = useState(deal?.expected_close_date ?? "");
   const [organizationId, setOrganizationId] = useState<number | null>(from.organization_id);
   const [contactId, setContactId] = useState<number | null>(from.contact_id);
 
-  /** Shows what the new stage will set, so it can be changed before saving. */
   function chooseStage(next: Stage) {
     if (next === stage) return;
     const unchanged = deal?.stage === next;

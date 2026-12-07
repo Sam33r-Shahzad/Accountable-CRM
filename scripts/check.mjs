@@ -1,5 +1,3 @@
-// Runs every check: formatting, linting, types, secrets, then all the tests with coverage.
-// `--quick` leaves out the end-to-end tests. Each check runs even if an earlier one fails, and it fails if any failed.
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -13,7 +11,6 @@ const checks = [
   { name: "ESLint", ...node("eslint/bin/eslint.js", ".", "--max-warnings=0") },
   { name: "ruff format", command: "uv", args: ["run", "ruff", "format", "--check", "backend"] },
   { name: "ruff check", command: "uv", args: ["run", "ruff", "check", "backend"] },
-  // `typescript` is TypeScript 6, for typescript-eslint. This is TypeScript 7's tsc.
   { name: "tsc", ...node("@typescript/native/bin/tsc", "--noEmit", "-p", "frontend") },
   { name: "ty", command: "uv", args: ["run", "ty", "check", "backend"] },
   { name: "gitleaks files", command: "gitleaks", args: ["dir", ".", "--no-banner", "--redact"] },

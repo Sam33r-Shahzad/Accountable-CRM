@@ -7,7 +7,6 @@ const names = (page: Page, stage: string) => column(page, stage).getByRole("link
 const expectColumn = (page: Page, stage: string, expected: string[]) =>
   expect.poll(() => names(page, stage), { message: stage, intervals: [50, 100] }).toEqual(expected);
 
-/** Drags the way a hand does, in steps, and drops near the top or bottom of the target. */
 async function drag(page: Page, from: Locator, to: Locator, edge: "top" | "bottom" = "top") {
   const start = (await from.boundingBox())!;
   const end = (await to.boundingBox())!;
@@ -20,7 +19,6 @@ async function drag(page: Page, from: Locator, to: Locator, edge: "top" | "botto
   await page.mouse.up();
 }
 
-/** A board with just these deals, each worth $1,000, listed from the top of each column down. */
 test.use({ data: "empty" });
 test.beforeEach(async ({ add, page }) => {
   const deal = { value_cents: 100_000, close_date: day(30) };
@@ -31,12 +29,10 @@ test.beforeEach(async ({ add, page }) => {
 });
 
 test("drag to another column, and the figures change at once", async ({ page }) => {
-  // The page's own header, with the totals, not the top bar above it.
   const heading = page.locator("main header").filter({ hasText: "Pipeline" });
   await expect(heading).toContainText("$5,000");
-  await expect(heading).toContainText("$1,300"); // 3 at 10%, 2 at 50%
+  await expect(heading).toContainText("$1,300");
 
-  // Hold the save back, so only the board itself can have changed the figures.
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/move", async (route) => (await held, route.continue()));

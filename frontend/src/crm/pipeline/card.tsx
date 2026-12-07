@@ -10,7 +10,6 @@ import type { Place } from "@/crm/pipeline/drag";
 import { showDate } from "@/lib/dates";
 import { money } from "@/lib/money";
 
-/** Kept apart from the dragging, so moving one card doesn't draw all the others again. */
 export const CardFace = memo(function CardFace({ deal, lifted }: { deal: Deal; lifted?: boolean }) {
   return (
     <div className={cn("rounded-xl bg-panel p-3 text-[13px] leading-[18px]", lifted && "cursor-grabbing shadow-lg")}>

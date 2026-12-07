@@ -81,7 +81,6 @@ def test_figures_sent_with_a_new_stage_replace_the_automatic_ones(api, add):
     changes = {"stage": "Won", "probability": 60, "close_date": YESTERDAY}
     deal = api.patch(f"/api/deals/{deal['id']}", json=changes).json()
     assert (deal["probability"], deal["close_date"]) == (100, YESTERDAY)
-    # The expected date isn't replaced by the date it was won.
     assert deal["expected_close_date"] == "2099-06-01"
 
 
@@ -131,7 +130,7 @@ def column(api, stage):
 
 def test_places_in_a_column(api, add):
     a, b, c = (add("deals", name=name) for name in "abc")
-    assert column(api, "New") == ["c", "b", "a"]  # new deals go to the top
+    assert column(api, "New") == ["c", "b", "a"]
     api.post(f"/api/deals/{c['id']}/move", json={"stage": "New", "place": 1})
     assert column(api, "New") == ["b", "c", "a"]
     api.post(f"/api/deals/{b['id']}/move", json={"stage": "New", "place": 99})
@@ -141,7 +140,7 @@ def test_places_in_a_column(api, add):
     api.post(f"/api/deals/{a['id']}/move", json={"stage": "Proposal", "place": 1})
     assert column(api, "Proposal") == ["e", "a", "d"]
     assert column(api, "New") == ["c", "b"]
-    api.patch(f"/api/deals/{b['id']}", json={"stage": "Proposal"})  # from a form, to the top
+    api.patch(f"/api/deals/{b['id']}", json={"stage": "Proposal"})
     assert column(api, "Proposal") == ["b", "e", "a", "d"]
 
 

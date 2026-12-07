@@ -63,7 +63,7 @@ def test_a_good_token_works(api):
 
 def test_the_user_comes_from_the_token_not_the_request(api):
     response = api.post("/api/organizations", json={"name": "Acme", "created_by": LEE.id})
-    assert response.status_code == 422  # who added it can't be sent
+    assert response.status_code == 422
     organization = api.post("/api/organizations", json={"name": "Acme"}, headers={"x-user": LEE.id}).json()
     assert organization["created_by_name"] == "Pat Tester"
 

@@ -12,6 +12,5 @@ test("leaving a deleted record goes to the list in its place", () => {
 
   act(() => result.current.leave());
   expect(result.current.location.pathname).toBe("/deals");
-  // Replaced, so Back doesn't return to the deleted record.
   expect(result.current.how).toBe("REPLACE");
 });

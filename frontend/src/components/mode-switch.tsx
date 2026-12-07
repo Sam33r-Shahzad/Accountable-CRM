@@ -4,7 +4,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { chooseMode, currentMode } from "@/lib/mode";
 
-/** Turns dark mode on and off, for the sidebar, which is Midnight in both modes. */
 export function ModeSwitch() {
   const [mode, setMode] = useState(currentMode);
   const dark = mode === "dark";

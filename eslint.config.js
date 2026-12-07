@@ -13,7 +13,6 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
     languageOptions: { globals: globals.browser },
     rules: {
-      // Checkbox renders a native <input>, so a label around it is labelled.
       "jsx-a11y/label-has-associated-control": ["error", { controlComponents: ["Checkbox"], depth: 3 }],
     },
   },
@@ -22,7 +21,6 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    // Playwright needs a fixture's first argument destructured, even when it uses nothing: `async ({}, use) => ...`.
     files: ["e2e/**"],
     rules: { "no-empty-pattern": "off" },
   },

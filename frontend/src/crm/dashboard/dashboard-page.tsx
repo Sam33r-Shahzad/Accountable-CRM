@@ -55,7 +55,6 @@ export function DashboardPage() {
 }
 
 function Headline({ label, figure, large }: { label: string; figure: string; large?: boolean }) {
-  // A large amount still has to fit beside the chart.
   const size = large && figure.length < 9 ? "text-5xl leading-[60px] tracking-[-0.07em]" : "text-[28px] leading-9 tracking-tighter";
   return (
     <div>

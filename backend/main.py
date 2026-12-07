@@ -1,24 +1,31 @@
-"""Starts the API, and creates the database on first start."""
+"""Starts the API, brings the database up to date, and serves the built frontend."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.exc import IntegrityError
 
-from backend.crm import activities, contacts, dashboard, deals, organizations, sample_data
+from backend.auth import current_user
+from backend.crm import activities, contacts, dashboard, deals, organizations, sample_data, search
+
+BUILT = Path(__file__).parent.parent / "frontend" / "dist"
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    sample_data.create_database_if_new()
+    sample_data.prepare_database()
     yield
 
 
-app = FastAPI(title="Accountable", lifespan=lifespan)
-for area in (organizations, contacts, deals, activities, dashboard):
-    app.include_router(area.router)
+# No /docs pages: the API is only for this app.
+app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+# Every route that gives or changes data needs someone signed in. The page itself doesn't, so it can show the sign-in.
+for area in (organizations, contacts, deals, activities, dashboard, search):
+    app.include_router(area.router, dependencies=[Depends(current_user)])
 
 
 def refuse(status: int, message: str) -> JSONResponse:
@@ -27,11 +34,9 @@ def refuse(status: int, message: str) -> JSONResponse:
 
 @app.middleware("http")
 async def only_this_app(request: Request, call_next):
-    """There's no sign-in, so requests from any other website are refused."""
-    if request.url.hostname not in ("localhost", "127.0.0.1"):
-        return refuse(403, "Accountable can only be used from this computer.")
+    """Requests from other websites are refused, and so is anything a plain HTML form could send."""
     origin = request.headers.get("origin")
-    if origin and origin != f"http://{request.headers['host']}":
+    if origin and urlsplit(origin).netloc != request.headers.get("host"):
         return refuse(403, "Requests from other websites are refused.")
     is_json = request.headers.get("content-type", "").startswith("application/json")
     if request.method in ("POST", "PATCH") and not is_json:
@@ -54,3 +59,16 @@ async def explain_invalid(_request, invalid: RequestValidationError):
 @app.exception_handler(IntegrityError)
 async def explain_broken_link(_request, _error):
     return refuse(422, "A record this links to no longer exists. Choose another one.")
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def page(path: str):
+    """The built frontend: its files, and index.html for every other address, so a link to a record opens it."""
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(404, "There's nothing at this address.")
+    file = (BUILT / path).resolve()
+    if path and file.is_file() and file.is_relative_to(BUILT.resolve()):
+        return FileResponse(file)
+    if not (BUILT / "index.html").is_file():
+        raise HTTPException(404, "The frontend hasn't been built. Run npm run build.")
+    return FileResponse(BUILT / "index.html", headers={"cache-control": "no-cache"})

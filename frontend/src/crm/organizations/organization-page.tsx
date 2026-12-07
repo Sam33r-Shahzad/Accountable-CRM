@@ -11,6 +11,7 @@ import { DealList } from "@/crm/deals/deal-list";
 import { DeleteOrganization } from "@/crm/organizations/delete-organization";
 import { OrganizationForm } from "@/crm/organizations/organization-form";
 import { Website } from "@/crm/organizations/website";
+import { authorRows } from "@/lib/people";
 
 export function OrganizationPage() {
   const query = useOrganization(useParams().id!);
@@ -39,6 +40,7 @@ export function OrganizationPage() {
                     Industry: organization.industry,
                     Website: organization.website && <Website address={organization.website} />,
                     Notes: organization.notes,
+                    ...authorRows(organization),
                   }}
                 />
               </Panel>

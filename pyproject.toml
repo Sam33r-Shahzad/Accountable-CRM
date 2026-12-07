@@ -3,7 +3,10 @@ name = "accountable"
 version = "0.1.0"
 requires-python = "==3.12.*"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.165.1",
+    "psycopg[binary]>=3.3.9",
+    "pyjwt[crypto]>=2.15.1",
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.55.0",
 ]
@@ -46,3 +49,8 @@ omit = ["backend/tests/*"]
 fail_under = 80
 show_missing = true
 skip_covered = true
+
+# For the alembic command, such as `uv run alembic revision --autogenerate -m "..."`. The app runs migrations itself.
+[tool.alembic]
+script_location = "backend/migrations"
+prepend_sys_path = ["."]

@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import Connection, func, select
 
+from backend.auth import SignedIn, name_of, remember
 from backend.crm.contacts import list_contacts
 from backend.crm.deals import CLOSED, list_deals
 from backend.crm.tables import RequiredText, Text, contacts, deals, organizations
@@ -34,6 +35,8 @@ def list_organizations(db: Connection, *where) -> list[dict]:
             count(contacts).label("contact_count"),
             count(deals).label("deal_count"),
             count(deals, deals.c.stage.not_in(CLOSED)).label("open_deal_count"),
+            name_of(organizations.c.created_by).label("created_by_name"),
+            name_of(organizations.c.updated_by).label("updated_by_name"),
         )
         .where(*where)
         .order_by(func.lower(organizations.c.name), organizations.c.id)
@@ -64,17 +67,20 @@ def get_organization_page(id: int):
 
 
 @router.post("", status_code=201)
-def add_organization(new: NewOrganization):
+def add_organization(new: NewOrganization, user: SignedIn):
     with engine.begin() as db:
-        id = db.execute(organizations.insert().values(new.model_dump()).returning(organizations.c.id)).scalar_one()
+        by = remember(db, user)
+        values = new.model_dump() | {"created_by": by, "updated_by": by}
+        id = db.execute(organizations.insert().values(values).returning(organizations.c.id)).scalar_one()
         return get_organization(db, id)
 
 
 @router.patch("/{id}")
-def edit_organization(id: int, changes: OrganizationChanges):
+def edit_organization(id: int, changes: OrganizationChanges, user: SignedIn):
     with engine.begin() as db:
         get_organization(db, id)
         if values := changes.model_dump(exclude_unset=True):
+            values["updated_by"] = remember(db, user)
             db.execute(organizations.update().where(organizations.c.id == id).values(values))
         return get_organization(db, id)
 

@@ -1,13 +1,19 @@
 // Starts Accountable: installs missing libraries, then runs the backend and the frontend together.
 // Uses only what comes with Node.js until the libraries are installed.
+// With --test, it ignores .env and uses a fake sign-in and a throwaway database, so it never reaches Supabase.
 import { spawn, spawnSync } from "node:child_process";
 import { connect } from "node:net";
-import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { FAKE_USERS, startFakeAuth } from "./fake-auth.mjs";
 
 const root = join(import.meta.dirname, "..");
 const port = Number(process.env.ACCOUNTABLE_PORT ?? 5173);
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
+const authPort = Number(process.env.ACCOUNTABLE_AUTH_PORT ?? apiPort + 1000);
+const testing = process.argv.includes("--test");
+const SETTINGS = ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"];
 
 function stop(message) {
   console.error(`\n${message}\n`);
@@ -28,7 +34,21 @@ function answers(port, host) {
   });
 }
 
-for (const wanted of [port, apiPort]) {
+if (testing) {
+  for (const setting of SETTINGS) delete process.env[setting];
+} else {
+  // Settings already in the environment win over .env, which is how Render gives them.
+  if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
+  const missing = SETTINGS.filter((setting) => !process.env[setting]?.trim());
+  if (missing.length) {
+    stop(
+      `Accountable needs ${missing.join(", ")} in the .env file, to reach Supabase. See docs/STATUS.md.\n` +
+        "To try it without Supabase, with made-up people and data, run: npm run dev -- --test",
+    );
+  }
+}
+
+for (const wanted of testing ? [port, apiPort, authPort] : [port, apiPort]) {
   if ((await answers(wanted, "127.0.0.1")) || (await answers(wanted, "::1"))) {
     stop(
       `Port ${wanted} is already in use, so Accountable can't start.\n` +
@@ -50,6 +70,14 @@ if (!existsSync(installed) || readFileSync(installed, "utf8") !== readFileSync(w
   copyFileSync(wanted, installed);
 }
 run("uv", ["sync", "--frozen", "--quiet"], "The Python libraries couldn't be installed. Check your internet connection and try again.");
+
+if (testing) {
+  const fake = await startFakeAuth(authPort);
+  process.on("exit", () => fake.stop());
+  process.env.SUPABASE_URL = fake.url;
+  process.env.SUPABASE_PUBLISHABLE_KEY = "fake-publishable-key";
+  process.env.ACCOUNTABLE_DATABASE ??= join(mkdtempSync(join(tmpdir(), "accountable-")), "test.db");
+}
 
 const python = join(root, ".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
 const backend = spawn(
@@ -87,3 +115,8 @@ const frontend = await createServer({
 process.removeAllListeners("SIGTERM").on("SIGTERM", end);
 await frontend.listen();
 console.log(`\nAccountable is ready. Open http://localhost:${port}\nTo stop it, press Ctrl+C.\n`);
+if (testing) {
+  console.log("This is the test version: a fake sign-in, and made-up data that's gone when it stops. Sign in as:");
+  for (const user of FAKE_USERS) console.log(`  ${user.email}  ${user.password}`);
+  console.log();
+}

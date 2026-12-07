@@ -13,6 +13,7 @@ import { LateBadge, StageBadge } from "@/crm/deals/stage-badge";
 import { isClosed, isLate } from "@/crm/deals/stages";
 import { showDate } from "@/lib/dates";
 import { money } from "@/lib/money";
+import { authorRows } from "@/lib/people";
 
 export function DealPage() {
   const query = useDeal(useParams().id!);
@@ -51,6 +52,7 @@ export function DealPage() {
                       <RecordLink to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</RecordLink>
                     ),
                     "Main contact": deal.contact_id && <RecordLink to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</RecordLink>,
+                    ...authorRows(deal),
                   }}
                 />
               </Panel>

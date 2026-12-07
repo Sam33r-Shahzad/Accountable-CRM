@@ -11,6 +11,7 @@ import { FollowUpBadge } from "@/crm/activities/follow-up-badge";
 import type { Entry } from "@/crm/api";
 import { useSave } from "@/lib/api";
 import { showDate, showDay, showTime } from "@/lib/dates";
+import { shownBy } from "@/lib/people";
 
 function FollowUp({ entry, date }: { entry: Entry; date: string }) {
   const save = useSave();
@@ -60,6 +61,7 @@ export function Timeline({ entries, on }: { entries: Entry[]; on: { contact_id: 
               <>
                 <div className="min-w-0 flex-1 pt-1">
                   <p className="wrap-anywhere whitespace-pre-line">{entry.description}</p>
+                  <p className="text-[13px] text-muted-foreground">{shownBy(entry.by_name)}</p>
                   {showDeal && entry.deal_id && <RecordLink to={`/deals/${entry.deal_id}`}>{entry.deal_name}</RecordLink>}
                   {entry.follow_up_date && <FollowUp entry={entry} date={entry.follow_up_date} />}
                 </div>

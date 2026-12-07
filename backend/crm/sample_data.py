@@ -7,11 +7,12 @@ import itertools
 import random
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, inspect
+from sqlalchemy import Connection, func, inspect, select
 
+from backend.auth import users
 from backend.crm.deals import CLOSED, STAGES
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
-from backend.database import engine, metadata
+from backend.database import engine, metadata, migrate
 
 # Name, industry, website, then the deals we've had with them.
 ORGANIZATIONS = [
@@ -211,22 +212,40 @@ def add_sample_data(db: Connection) -> None:
     db.execute(deals.insert(), deal_rows)
     db.execute(stage_changes.insert(), moves)
     db.execute(activities.insert(), [empty | row for row in logged])
+    move_id_counters_on(db)
 
 
-def create_database_if_new() -> None:
-    """Creates the tables and sample data together, so a failed first start leaves nothing half made."""
+def move_id_counters_on(db: Connection) -> None:
+    """The sample data chooses its own ids. Postgres counts ids separately, so its counters are moved past them."""
+    if db.dialect.name != "postgresql":
+        return
+    for table in (organizations, contacts, deals):
+        highest = select(func.max(table.c.id)).scalar_subquery()
+        db.execute(select(func.setval(func.pg_get_serial_sequence(table.name, "id"), highest)))
+
+
+def prepare_database() -> None:
+    """Brings the tables up to date, and adds the sample data to a new database.
+
+    Both happen in one transaction, so a failed first start leaves nothing half made.
+    """
     with engine.begin() as db:
-        if not inspect(db).get_table_names():
-            metadata.create_all(db)
+        new = not inspect(db).has_table("organizations")
+        migrate(db)
+        if new:
             add_sample_data(db)
 
 
 def reset() -> None:
-    """Replaces the data inside the database, and never deletes the file, so it works while the app is running."""
+    """Replaces the data, and never deletes the database, so it works while the app is running.
+
+    People are kept, so whoever signs in next is still known.
+    """
     with engine.begin() as db:
-        metadata.create_all(db)
+        migrate(db)
         for table in reversed(metadata.sorted_tables):
-            db.execute(table.delete())
+            if table is not users:
+                db.execute(table.delete())
         add_sample_data(db)
 
 

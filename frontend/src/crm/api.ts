@@ -5,7 +5,10 @@ export type Stage = "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "
 export type Status = "lead" | "qualified" | "customer";
 export type ActivityType = "note" | "call" | "email";
 
-export type Organization = {
+/** Who added a record and who last changed it, by name, else email. Null for the sample data. */
+export type Authors = { created_by_name: string | null; updated_by_name: string | null };
+
+export type Organization = Authors & {
   id: number;
   name: string;
   website: string;
@@ -16,7 +19,7 @@ export type Organization = {
   open_deal_count: number;
 };
 
-export type Contact = {
+export type Contact = Authors & {
   id: number;
   name: string;
   email: string;
@@ -29,7 +32,7 @@ export type Contact = {
   deal_count: number;
 };
 
-export type Deal = {
+export type Deal = Authors & {
   id: number;
   name: string;
   organization_id: number | null;
@@ -56,6 +59,8 @@ export type Entry = {
   contact_name: string | null;
   deal_id: number | null;
   deal_name: string | null;
+  /** Who added the activity or made the stage change. Null for the sample data. */
+  by_name: string | null;
   // Activities only
   type?: ActivityType;
   follow_up_date?: string | null;

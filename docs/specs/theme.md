@@ -1,13 +1,14 @@
-# Spec: Dark mode
+# Spec: Theme
 
-The switch, how the choice is kept, and the dark colors. Part of the spec: [`docs/spec.md`](../spec.md) is the summary and the index.
+Light, dark or system, chosen in the user menu, how the choice is kept, and the dark colors. Part of the spec: [`docs/spec.md`](../spec.md) is the summary and the index.
 
-- A **Dark mode** switch at the bottom of the sidebar, on every page, turns dark mode on and off. It works by keyboard and says whether it's on. It stays at the bottom of the window while the page scrolls.
-- Light mode is the default. The choice is kept in the browser, not the database, so it survives a refresh and a restart. Clearing the browser's data, or using another browser, starts in light mode again.
-- If the browser blocks storage, the switch still works until the page is closed, and a message says the choice can't be remembered. A refresh then starts in light mode.
-- Each open tab keeps the mode it had until it's refreshed, so switching in one tab doesn't change the others.
-- A page opened in dark mode is dark from the first moment, with no flash of light mode.
-- Every section follows the mode, including tables, forms, panels, dialogs, menus, messages, badges and charts. So do the parts the browser draws itself, such as date pickers, scrollbars and its own form warnings. Light mode looks exactly as it did before dark mode was added, apart from the switch.
+- The user menu, under your initials at the right of the top bar, has **Theme** with three choices: **Light**, **Dark** and **System**. The chosen one is marked. It works by keyboard, as the menu does.
+- **System** follows the device's own light or dark setting, and changes the moment the device does, with no reload.
+- Light is the default, even on a dark device. The choice is kept in the browser, not the database, so it survives a refresh and a restart. Clearing the browser's data, or using another browser, starts in light again. A browser that chose dark before this menu existed stays dark.
+- If the browser blocks storage, the choice still works until the page is reloaded or closed, and a message says so, such as "Dark theme is on, but it can't be remembered because this browser blocks storage." A reload then starts in light.
+- Each open tab keeps the theme it had until it's refreshed, so choosing in one tab doesn't change the others.
+- A page opened in dark, or in System on a dark device, is dark from the first moment, with no flash of light. So is the sign-in screen.
+- Every section follows the theme, including the sign-in screen, the top bar, the search dropdown, the user menu, tables, forms, panels, dialogs, menus, messages, badges and charts. So do the parts the browser draws itself, such as date pickers, scrollbars and its own form warnings.
 - All colors are tokens in one place, `frontend/src/styles.css`. Each token that changes has a light value and a dark value. Components use the tokens. A fixed brand color is used only where it looks the same in both modes: the Midnight sidebar, the main button, and stage and status fills.
 
 | Use | Light mode | Dark mode |

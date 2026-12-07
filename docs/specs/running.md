@@ -1,8 +1,13 @@
 # Spec: Starting and resetting
 
-Starting the app, the sample data and resetting it. Part of the spec: [`docs/spec.md`](../spec.md) is the summary and the index.
+Starting the app, the test version, building, Render, the sample data and resetting it. Part of the spec: [`docs/spec.md`](../spec.md) is the summary and the index.
 
-- `npm run dev` installs any missing libraries, starts both servers and prints the address to open. If a port is in use, it says so plainly. The first start needs Node.js, uv and the internet to download the app's libraries. After that the app works offline.
-- Sample data is added only when the database is first created, so deleting every record doesn't bring it back.
-- `npm run seed` asks for confirmation, then replaces all data with the sample data. `npm run seed -- --yes` skips the question. It works while the app is running.
+- Accountable needs an internet connection, for Supabase. The tests don't.
+- `npm run dev` reads `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from `.env`, installs any missing libraries, starts both servers and prints the address to open. Settings already in the environment win over `.env`. If any of the three is missing or empty, it stops before starting anything, names the missing ones, and suggests the test version. If a port is in use, it says so plainly. The first start also needs Node.js, uv and the internet to download the app's libraries.
+- `npm run dev -- --test` ignores `.env`. It starts a fake Supabase sign-in on this computer (`scripts/fake-auth.mjs`) and a throwaway database with the sample data, and prints the made-up people to sign in as: `pat@example.test`, named Pat Tester, and `lee@example.test`, with no name. It never reaches Supabase. The end-to-end tests and ui-check use it.
+- `npm run build` builds the frontend into `frontend/dist`, with the two browser settings from `.env` or the environment. It stops if either is missing, rather than build a page that can't sign in.
+- `npm start` runs the built app as Render does: one server, at http://localhost:8000, serving the page and the API, with the settings from `.env`. It stops if a setting is missing or the app isn't built.
+- **Render.** `render.yaml` describes one free web service. Render builds with `npm run build` and starts `uvicorn` on its own port. The three settings are entered in Render's dashboard, never in the file. The app answers at its `onrender.com` address. The free plan sleeps after 15 minutes with no visits, so the first visit after that takes up to a minute.
+- Each start brings the database up to date. The first start on an empty database adds the sample data, in the same transaction, so a failed first start leaves nothing half made. Deleting every record doesn't bring the sample data back.
+- `npm run seed` replaces all the data with the sample data, for everyone. It names the database's host and asks for `yes` first. `npm run seed -- --yes` skips the question. It works while the app is running, and keeps the list of people, so names stay on what they do next.
 - Sample data is dated relative to the day it's created: about 25 organizations across several industries, 60 contacts at every status and 80 deals at every stage, with 12 months of won and lost deals, deals due in the months ahead, a few late deals, and overdue and upcoming follow-ups.

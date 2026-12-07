@@ -10,13 +10,16 @@ The technology is in `docs/TECH_STACK.md`. The look follows the brand skill (`.c
 
 | Area | Covers |
 |---|---|
-| [Records: organizations, contacts and deals](specs/records.md) | The rules every record follows, the Organizations, Contacts and Deals tables, each record's page, and deleting. |
+| [Signing in](specs/sign-in.md) | Who can sign in, the sign-in screen, staying signed in, and what happens when it fails. |
+| [Search](specs/search.md) | The search box in the top bar, which finds any organization, contact or deal by part of its name. |
+| [User menu](specs/user-menu.md) | The menu under your initials in the top bar: who you are, the theme, and signing out. |
+| [Records: organizations, contacts and deals](specs/records.md) | The rules every record follows, who added and changed each one, the Organizations, Contacts and Deals tables, each record's page, and deleting. |
 | [Deals: stages, late deals and expected revenue](specs/deals.md) | What happens when a deal's stage changes, and when a deal counts as late. |
 | [Dashboard](specs/dashboard.md) | The landing page and how each figure is worked out. |
 | [Timeline](specs/timeline.md) | Activities and stage changes on a contact's or deal's page. |
 | [Pipeline](specs/pipeline.md) | The board of deal cards, one column per stage. |
 | [Look](specs/look.md) | Layout, surfaces, fonts, colors, badges and charts. |
-| [Dark mode](specs/dark-mode.md) | The switch, how the choice is kept, and the dark colors. |
+| [Theme](specs/theme.md) | Light, dark or system, chosen in the user menu, how the choice is kept, and the dark colors. |
 | [Architecture: how it fits together, data and API](specs/architecture.md) | The servers, the libraries, the tables and the API. |
 | [Starting and resetting](specs/running.md) | Starting the app, the sample data and resetting it. |
 | [How we know it works](specs/testing.md) | The tests and checks that prove the spec holds. |
@@ -27,12 +30,13 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## The product
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for a small team, sharing one Accountable on the web: a private Salesforce that does the everyday CRM essentials well, and feels sharp, modern and professional.
 
 ### Who uses it
 
-- One salesperson, using Accountable on their own computer every day.
-- No other systems are involved.
+- A small sales team, each signing in with their own email and password, every day. They all work on the same organizations, contacts and deals, and each record shows who added it.
+- People are added in Supabase's dashboard. Everyone can do everything.
+- Supabase keeps the data and signs people in. Render runs the app.
 
 ### Five sections
 
@@ -54,10 +58,10 @@ Stage changes are kept too, and appear in timelines beside activities.
 ### Limits
 
 - Works comfortably with a small business's data: up to about 1,000 contacts and a few hundred deals.
-- Runs locally with one command and needs no internet connection once installed.
+- Runs on Render's free plan, at its `onrender.com` address, and needs an internet connection. On this computer, it runs with one command, against the same Supabase.
 - Every change is kept across a browser refresh and a restart.
-- Light mode by default, with a dark mode the user can switch to. Designed for a laptop or desktop screen.
-- Not included: sign-in, user accounts or several users; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Light by default, with dark, or the device's own setting, chosen in the user menu. Designed for a laptop or desktop screen.
+- Not included: roles and permissions; signing up, signing in with Google or a magic link, or resetting a password; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ### Speed
 

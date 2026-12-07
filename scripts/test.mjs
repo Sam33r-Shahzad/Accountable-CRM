@@ -71,6 +71,11 @@ function readTests(file) {
   });
 }
 
+// No test may reach Supabase, whatever the shell has set.
+const withoutSupabase = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"].includes(name)),
+);
+
 rmSync(folder, { recursive: true, force: true });
 mkdirSync(folder);
 
@@ -79,7 +84,7 @@ for (const suite of suites) {
   const start = Date.now();
   const run = spawnSync(suite.command, suite.args, {
     cwd: suite.cwd ?? root,
-    env: { ...process.env, ...suite.env },
+    env: { ...withoutSupabase, ...suite.env },
     stdio: "inherit",
   });
   if (run.error) console.error(run.error.message);

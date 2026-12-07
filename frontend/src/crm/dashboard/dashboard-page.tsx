@@ -10,6 +10,7 @@ import { MonthsChart } from "@/crm/dashboard/months-chart";
 import { OpenPipeline } from "@/crm/dashboard/open-pipeline";
 import { showDate, showDay, today } from "@/lib/dates";
 import { total } from "@/lib/money";
+import { shownBy } from "@/lib/people";
 
 export function DashboardPage() {
   const query = useDashboard();
@@ -72,7 +73,10 @@ function RecentActivity({ entries }: { entries: Entry[] }) {
           <li key={`${entry.kind} ${entry.id}`} className="flex items-center gap-3 py-2">
             <EntryIcon entry={entry} />
             <div className="grid min-w-0 flex-1 grid-cols-2 gap-6">
-              <p className="line-clamp-2 wrap-anywhere">{entry.description}</p>
+              <div className="min-w-0">
+                <p className="line-clamp-2 wrap-anywhere">{entry.description}</p>
+                <p className="text-[13px] text-muted-foreground">{shownBy(entry.by_name)}</p>
+              </div>
               <SubjectLink on={entry} />
             </div>
             <time dateTime={entry.at} className="w-24 text-right font-mono text-xs text-muted-foreground">

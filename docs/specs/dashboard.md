@@ -12,7 +12,7 @@ The landing page and how each figure is worked out. Part of the spec: [`docs/spe
 | Open pipeline | Value and expected revenue at each open stage, with a thin segmented bar |
 | Sales funnel | Value that reached each stage from New to Won |
 | Follow-ups | Every follow-up not yet done, oldest date first, marked Overdue, Today or Upcoming |
-| Recent activity | The latest 10 activities and stage changes |
+| Recent activity | The latest 10 activities and stage changes, each with who added it, as in the timeline |
 
 - The line and bar charts share one timeline and highlight the same month.
 - The funnel covers open deals and deals closed in the last 12 months. Each deal counts at its current stage and every stage before it. A lost deal counts up to the last open stage it was in, and one created as Lost counts at New.

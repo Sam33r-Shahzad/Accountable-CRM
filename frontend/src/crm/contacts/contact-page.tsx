@@ -11,6 +11,7 @@ import { ContactForm } from "@/crm/contacts/contact-form";
 import { DeleteContact } from "@/crm/contacts/delete-contact";
 import { StatusBadge } from "@/crm/contacts/status-badge";
 import { DealList } from "@/crm/deals/deal-list";
+import { authorRows } from "@/lib/people";
 
 export function ContactPage() {
   const query = useContact(useParams().id!);
@@ -47,6 +48,7 @@ export function ContactPage() {
                       </a>
                     ),
                     Phone: contact.phone && <span className="font-mono text-[13px]">{contact.phone}</span>,
+                    ...authorRows(contact),
                   }}
                 />
               </Panel>

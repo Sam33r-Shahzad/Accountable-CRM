@@ -31,7 +31,8 @@ test.beforeEach(async ({ add, page }) => {
 });
 
 test("drag to another column, and the figures change at once", async ({ page }) => {
-  const heading = page.getByRole("banner").or(page.locator("main header").first());
+  // The page's own header, with the totals, not the top bar above it.
+  const heading = page.locator("main header").filter({ hasText: "Pipeline" });
   await expect(heading).toContainText("$5,000");
   await expect(heading).toContainText("$1,300"); // 3 at 10%, 2 at 50%
 
@@ -72,7 +73,7 @@ test("drag up and down a column, into an empty one, and to Won", async ({ page }
   await expectColumn(page, "New", ["B"]);
   await expectColumn(page, "Qualified", ["A"]);
   await expectColumn(page, "Won", ["C"]);
-  await expect(page.locator("main header").first()).toContainText("$4,000");
+  await expect(page.locator("main header").filter({ hasText: "Pipeline" })).toContainText("$4,000");
 });
 
 test("move with the keyboard, including into an empty column", async ({ page }) => {

@@ -3,7 +3,7 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* The brand, from docs/BRAND.md and the Look section of docs/spec.md. */
+/* The brand, from docs/BRAND.md and docs/specs/look.md. */
 @theme {
   --font-sans: "Instrument Sans Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;

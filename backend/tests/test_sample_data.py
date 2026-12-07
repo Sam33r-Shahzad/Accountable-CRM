@@ -4,7 +4,7 @@ import time
 from datetime import date, datetime
 
 import pytest
-from sqlalchemy import func, inspect, select
+from sqlalchemy import MetaData, func, inspect, select
 
 from backend.crm import sample_data
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
@@ -18,11 +18,14 @@ def count(table, *where):
 
 @pytest.fixture
 def new_database():
-    metadata.drop_all(engine)
+    """No tables at all, including the one where migrations note how far they've got."""
+    everything = MetaData()
+    everything.reflect(engine)
+    everything.drop_all(engine)
 
 
 def test_the_first_start_adds_sample_data_for_every_screen(new_database):
-    sample_data.create_database_if_new()
+    sample_data.prepare_database()
     assert (count(organizations), count(contacts), count(deals)) == (25, 60, 80)
     for status in ("lead", "qualified", "customer"):
         assert count(contacts, contacts.c.status == status) >= 5
@@ -47,7 +50,7 @@ def test_every_month_has_deals_won_whatever_day_it_starts(new_database, monkeypa
             return cls(today.year, today.month, today.day)
 
     monkeypatch.setattr(sample_data, "date", Today)
-    sample_data.create_database_if_new()
+    sample_data.prepare_database()
     with engine.begin() as db:
         from backend.crm.dashboard import sales_figures
 
@@ -55,12 +58,19 @@ def test_every_month_has_deals_won_whatever_day_it_starts(new_database, monkeypa
     assert won == [count for count, _ in sample_data.WON]
 
 
+def test_nobody_added_the_sample_data(new_database):
+    sample_data.prepare_database()
+    for table in (organizations, contacts, deals, activities):
+        assert count(table, table.c.created_by.is_not(None)) == count(table, table.c.updated_by.is_not(None)) == 0
+    assert count(stage_changes, stage_changes.c.changed_by.is_not(None)) == 0
+
+
 def test_sample_data_doesnt_return_after_everything_is_deleted(new_database):
-    sample_data.create_database_if_new()
+    sample_data.prepare_database()
     with engine.begin() as db:
         for table in reversed(metadata.sorted_tables):
             db.execute(table.delete())
-    sample_data.create_database_if_new()
+    sample_data.prepare_database()
     assert count(deals) == 0
 
 
@@ -71,7 +81,7 @@ def test_a_failed_first_start_leaves_nothing_half_made(new_database, monkeypatch
     with monkeypatch.context() as patch:
         patch.setattr(sample_data, "add_sample_data", fail)
         with pytest.raises(RuntimeError):
-            sample_data.create_database_if_new()
+            sample_data.prepare_database()
     assert inspect(engine).get_table_names() == []
 
 

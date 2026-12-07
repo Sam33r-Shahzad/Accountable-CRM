@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci --no-audit --no-fund && npm run build
+    startCommand: uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

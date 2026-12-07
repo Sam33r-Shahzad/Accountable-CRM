@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, bindparam, func, select
 
+from backend.auth import SignedIn, name_of, remember
 from backend.crm.activities import timeline
 from backend.crm.tables import RequiredText, activities, contacts, deals, organizations, stage_changes
 from backend.database import engine
@@ -60,6 +61,8 @@ def list_deals(db: Connection, *where) -> list[dict]:
             .correlate(deals)
             .scalar_subquery()
             .label("stage_change_count"),
+            name_of(deals.c.created_by).label("created_by_name"),
+            name_of(deals.c.updated_by).label("updated_by_name"),
         )
         .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
         .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
@@ -76,8 +79,18 @@ def get_deal(db: Connection, id: int) -> dict:
     return found[0]
 
 
+# Any number, the same everywhere, naming the lock that moves on the board take turns with.
+BOARD = 4217
+
+
 def put_in_column(db: Connection, id: int, stage: str, place: int) -> None:
-    """Puts a deal at a place in its stage's column, and numbers the column again."""
+    """Puts a deal at a place in its stage's column, and numbers the column again.
+
+    On Postgres, two people can move cards at once, so moves take turns until each one's transaction ends.
+    SQLite has one connection, so its requests already take turns.
+    """
+    if db.dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(BOARD)))
     column = select(deals.c.id).where(deals.c.stage == stage, deals.c.id != id).order_by(deals.c.position, deals.c.id)
     ids = list(db.scalars(column))
     ids.insert(place, id)
@@ -87,22 +100,22 @@ def put_in_column(db: Connection, id: int, stage: str, place: int) -> None:
     )
 
 
-def change_stage(db: Connection, deal: dict, stage: str) -> dict:
+def change_stage(db: Connection, deal: dict, stage: str, by: str) -> dict:
     """Records a deal's move to another stage, and returns what that changes about the deal."""
     db.execute(
         stage_changes.insert().values(
-            deal_id=deal["id"], from_stage=deal["stage"], to_stage=stage, changed_at=datetime.now(UTC)
+            deal_id=deal["id"], from_stage=deal["stage"], to_stage=stage, changed_at=datetime.now(UTC), changed_by=by
         )
     )
-    changes = {"stage": stage, "probability": STAGES[stage]}
+    changes = {"stage": stage, "probability": STAGES[stage], "updated_by": by}
     if stage in CLOSED:
         return changes | {"closed_date": date.today()}
     # With no closed date, the expected one shows again.
     return changes | {"closed_date": None, "last_open_stage": stage}
 
 
-def make_customer(db: Connection, contact_id: int | None) -> None:
-    db.execute(contacts.update().where(contacts.c.id == contact_id).values(status="customer"))
+def make_customer(db: Connection, contact_id: int | None, by: str) -> None:
+    db.execute(contacts.update().where(contacts.c.id == contact_id).values(status="customer", updated_by=by))
 
 
 def organization_of(db: Connection, contact_id: int | None) -> int | None:
@@ -127,7 +140,7 @@ def get_deal_page(id: int):
 
 
 @router.post("", status_code=201)
-def add_deal(new: NewDeal):
+def add_deal(new: NewDeal, user: SignedIn):
     values = new.model_dump(exclude_unset=True)
     close_date = values.pop("close_date")
     closed = new.stage in CLOSED
@@ -141,23 +154,25 @@ def add_deal(new: NewDeal):
     }
     check_closed_date(new.stage, close_date)
     with engine.begin() as db:
+        by = values["created_by"] = values["updated_by"] = remember(db, user)
         # Leaving the organization out fills it in. Sending null keeps it empty.
         values.setdefault("organization_id", organization_of(db, new.contact_id))
         id = db.execute(deals.insert().values(values).returning(deals.c.id)).scalar_one()
         put_in_column(db, id, new.stage, 0)
         if new.stage == "Won":
-            make_customer(db, new.contact_id)
+            make_customer(db, new.contact_id, by)
         return get_deal(db, id)
 
 
 @router.patch("/{id}")
-def edit_deal(id: int, changes: DealChanges):
+def edit_deal(id: int, changes: DealChanges, user: SignedIn):
     sent = changes.model_dump(exclude_unset=True)
     with engine.begin() as db:
         deal = get_deal(db, id)
+        by = remember(db, user)
         stage = sent.pop("stage", deal["stage"])
         moved = stage != deal["stage"]
-        values = change_stage(db, deal, stage) if moved else {}
+        values = change_stage(db, deal, stage, by) if moved else {}
 
         # Figures sent with a new stage replace the automatic ones.
         if "close_date" in sent:
@@ -170,23 +185,27 @@ def edit_deal(id: int, changes: DealChanges):
 
         check_closed_date(stage, values.get("closed_date", deal["closed_date"]))
         if values:
-            db.execute(deals.update().where(deals.c.id == id).values(values))
+            db.execute(deals.update().where(deals.c.id == id).values(values | {"updated_by": by}))
         if moved:
             put_in_column(db, id, stage, 0)
         if moved and stage == "Won":
-            make_customer(db, values.get("contact_id", deal["contact_id"]))
+            make_customer(db, values.get("contact_id", deal["contact_id"]), by)
         return get_deal(db, id)
 
 
 @router.post("/{id}/move")
-def move_deal(id: int, move: Move):
-    """Moves a deal on the board, and returns every deal, so the board shows the order that was saved."""
+def move_deal(id: int, move: Move, user: SignedIn):
+    """Moves a deal on the board, and returns every deal, so the board shows the order that was saved.
+
+    Moving a card within its column only arranges the board, so it doesn't count as changing the deal.
+    """
     with engine.begin() as db:
         deal = get_deal(db, id)
         if move.stage != deal["stage"]:
-            db.execute(deals.update().where(deals.c.id == id).values(change_stage(db, deal, move.stage)))
+            by = remember(db, user)
+            db.execute(deals.update().where(deals.c.id == id).values(change_stage(db, deal, move.stage, by)))
             if move.stage == "Won":
-                make_customer(db, deal["contact_id"])
+                make_customer(db, deal["contact_id"], by)
         put_in_column(db, id, move.stage, move.place)
         return list_deals(db)
 

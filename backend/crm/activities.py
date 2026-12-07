@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import AfterValidator, AwareDatetime, BaseModel, model_validator
 from sqlalchemy import Connection, or_, select
 
+from backend.auth import SignedIn, name_of, remember
 from backend.crm.tables import RequiredText, activities, contacts, deals, stage_changes
 from backend.database import engine
 
@@ -40,34 +41,43 @@ class NewActivity(ActivityChanges):
         return self
 
 
+def with_authors(query):
+    return query.add_columns(
+        name_of(activities.c.created_by).label("created_by_name"),
+        name_of(activities.c.updated_by).label("updated_by_name"),
+    )
+
+
 def get_activity(db: Connection, id: int) -> dict:
-    row = db.execute(select(activities).where(activities.c.id == id)).mappings().first()
+    row = db.execute(with_authors(select(activities)).where(activities.c.id == id)).mappings().first()
     if row is None:
         raise HTTPException(404, "This activity no longer exists.")
     return dict(row)
 
 
 @router.post("", status_code=201)
-def add_activity(new: NewActivity):
+def add_activity(new: NewActivity, user: SignedIn):
     values = new.model_dump()
     values["happened_at"] = new.happened_at or datetime.now(UTC)
     values["done"] = new.done and new.follow_up_date is not None
     with engine.begin() as db:
+        values["created_by"] = values["updated_by"] = remember(db, user)
         id = db.execute(activities.insert().values(values).returning(activities.c.id)).scalar_one()
         return get_activity(db, id)
 
 
 @router.patch("/{id}")
-def edit_activity(id: int, changes: ActivityChanges):
+def edit_activity(id: int, changes: ActivityChanges, user: SignedIn):
     values = changes.model_dump(exclude_unset=True)
     if values.get("happened_at", ...) is None:
         del values["happened_at"]
     with engine.begin() as db:
-        edited = get_activity(db, id) | values
+        edited = {column: value for column, value in get_activity(db, id).items() if column in activities.c} | values
         # Only a follow-up can be done.
         edited["done"] = edited["done"] and edited["follow_up_date"] is not None
+        edited["updated_by"] = remember(db, user)
         db.execute(activities.update().where(activities.c.id == id).values(edited))
-        return edited
+        return get_activity(db, id)
 
 
 @router.delete("/{id}", status_code=204)
@@ -82,13 +92,15 @@ def timeline(
 ) -> list[dict]:
     """Activities and stage changes, newest first: a contact's, a deal's, or everyone's.
 
-    A contact's timeline includes the deals where they are the main contact.
+    A contact's timeline includes the deals where they are the main contact. `by_name` is who added each entry.
     """
     logged = (
-        select(
-            activities,
-            contacts.c.name.label("contact_name"),
-            deals.c.name.label("deal_name"),
+        with_authors(
+            select(
+                activities,
+                contacts.c.name.label("contact_name"),
+                deals.c.name.label("deal_name"),
+            )
         )
         .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
@@ -96,7 +108,7 @@ def timeline(
         .limit(limit)
     )
     moved = (
-        select(stage_changes, deals.c.name.label("deal_name"))
+        select(stage_changes, deals.c.name.label("deal_name"), name_of(stage_changes.c.changed_by).label("by_name"))
         .join(deals)
         .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
         .limit(limit)
@@ -114,5 +126,8 @@ def timeline(
         | dict(row)
         for row in db.execute(moved).mappings()
     ]
-    entries += [{"kind": "activity", "at": row["happened_at"]} | dict(row) for row in db.execute(logged).mappings()]
+    entries += [
+        {"kind": "activity", "at": row["happened_at"], "by_name": row["created_by_name"]} | dict(row)
+        for row in db.execute(logged).mappings()
+    ]
     return sorted(entries, key=lambda entry: entry["at"], reverse=True)[:limit]

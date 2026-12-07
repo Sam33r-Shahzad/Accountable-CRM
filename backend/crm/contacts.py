@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import Connection, func, select
 
+from backend.auth import SignedIn, name_of, remember
 from backend.crm.activities import timeline
 from backend.crm.deals import list_deals
 from backend.crm.tables import RequiredText, Text, activities, contacts, deals, organizations
@@ -42,6 +43,8 @@ def list_contacts(db: Connection, *where) -> list[dict]:
             .correlate(contacts)
             .scalar_subquery()
             .label("deal_count"),
+            name_of(contacts.c.created_by).label("created_by_name"),
+            name_of(contacts.c.updated_by).label("updated_by_name"),
         )
         .outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
         .where(*where)
@@ -73,17 +76,20 @@ def get_contact_page(id: int):
 
 
 @router.post("", status_code=201)
-def add_contact(new: NewContact):
+def add_contact(new: NewContact, user: SignedIn):
     with engine.begin() as db:
-        id = db.execute(contacts.insert().values(new.model_dump()).returning(contacts.c.id)).scalar_one()
+        by = remember(db, user)
+        values = new.model_dump() | {"created_by": by, "updated_by": by}
+        id = db.execute(contacts.insert().values(values).returning(contacts.c.id)).scalar_one()
         return get_contact(db, id)
 
 
 @router.patch("/{id}")
-def edit_contact(id: int, changes: ContactChanges):
+def edit_contact(id: int, changes: ContactChanges, user: SignedIn):
     with engine.begin() as db:
         get_contact(db, id)
         if values := changes.model_dump(exclude_unset=True):
+            values["updated_by"] = remember(db, user)
             db.execute(contacts.update().where(contacts.c.id == id).values(values))
         return get_contact(db, id)
 

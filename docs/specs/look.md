@@ -4,7 +4,7 @@ Layout, surfaces, fonts, colors, badges and charts. Part of the spec: [`docs/spe
 
 The brand skill asks for something clear, trustworthy, modern and practical, with a visible hierarchy, readable spacing and no clutter. The brand takes priority over any general design guidance.
 
-- **Layout:** a sidebar with the five sections, and the page beside it. Designed for 1280 pixels wide and up. Spacing in steps of 4 pixels, with the same page heading, panel and table styles everywhere.
+- **Layout:** a sidebar with the five sections, and the page beside it, with a top bar above every page holding the search box on the left and the user's initials on the right, in a Sea Green circle with Midnight text. The top bar is on the page background with no border, and stays at the top of the window while the page scrolls, over the page as it goes by. Signed out, the sign-in screen is a white panel in the middle of the page background, with the one main button, **Sign in**. Designed for 1280 pixels wide and up. Spacing in steps of 4 pixels, with the same page heading, panel and table styles everywhere.
 - **Surfaces:** `#F0F4F5` page, white rounded panels with no outline. In dark mode, a `#04232E` page with black panels and cards. No one-edge borders and no decorative gradients.
 - **Fonts:** Instrument Sans for text and JetBrains Mono for numbers. They are bundled with the app, so they work offline.
 - **Main button:** Sea Green with Midnight text, one per view where possible.

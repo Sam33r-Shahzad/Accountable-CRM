@@ -1,4 +1,4 @@
-"""The CRM's five tables, and the text they accept."""
+"""The CRM's tables, and the text they accept."""
 
 from typing import Annotated
 
@@ -19,6 +19,11 @@ def text(name: str) -> Column:
     return Column(name, String, nullable=False, default="")
 
 
+def person(name: str) -> Column:
+    """Who did something, from `users` in backend/auth.py. Empty for the sample data, which nobody added."""
+    return Column(name, ForeignKey("users.id", ondelete="SET NULL"))
+
+
 organizations = Table(
     "organizations",
     metadata,
@@ -27,6 +32,8 @@ organizations = Table(
     text("website"),
     text("industry"),
     text("notes"),
+    person("created_by"),
+    person("updated_by"),
 )
 
 contacts = Table(
@@ -39,6 +46,8 @@ contacts = Table(
     text("job_title"),
     link("organization_id", "organizations", "SET NULL"),
     Column("status", String, nullable=False),
+    person("created_by"),
+    person("updated_by"),
 )
 
 deals = Table(
@@ -55,6 +64,8 @@ deals = Table(
     Column("closed_date", Date),  # only for a won or lost deal
     Column("last_open_stage", String, nullable=False),
     Column("position", Integer, nullable=False),  # the deal's place in its column
+    person("created_by"),
+    person("updated_by"),
 )
 
 activities = Table(
@@ -68,6 +79,8 @@ activities = Table(
     Column("happened_at", UtcDateTime, nullable=False),
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, default=False),
+    person("created_by"),
+    person("updated_by"),
     CheckConstraint("(contact_id IS NULL) != (deal_id IS NULL)", name="one_contact_or_deal"),
 )
 
@@ -79,4 +92,5 @@ stage_changes = Table(
     Column("from_stage", String, nullable=False),
     Column("to_stage", String, nullable=False),
     Column("changed_at", UtcDateTime, nullable=False),
+    person("changed_by"),
 )

@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
-import { day, expect, newDatabase, startApp, test } from "./app";
+import { day, expect, newDatabase, signInOnScreen, startApp, test } from "./app";
 
 const save = (page: Page) => page.getByRole("button", { name: "Save" }).click();
 const confirmDelete = (page: Page) => page.getByRole("button", { name: "Delete", exact: true }).click();
 const firstCells = (page: Page) => page.locator("tbody tr td:first-child").allTextContents();
 
-test("add, find, sort, edit and delete an organization", async ({ page, add }) => {
+test("add, find, sort, edit and delete an organization", async ({ page, add, request }) => {
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
   await page.getByLabel("Name").fill("Zinnia Florists");
@@ -24,7 +24,7 @@ test("add, find, sort, edit and delete an organization", async ({ page, add }) =
   await page.reload();
   await expect(row).toContainText("javascript:alert(1)");
 
-  const { id } = (await (await page.request.get("/api/organizations")).json()).find((o: { name: string }) => o.name === "Zinnia Florists");
+  const { id } = (await (await request.get("/api/organizations")).json()).find((o: { name: string }) => o.name === "Zinnia Florists");
   await add("contacts", { name: "Zed", organization_id: id });
   await add("deals", { name: "Open", organization_id: id, stage: "New", value_cents: 1, close_date: day(1) });
   await add("deals", { name: "Closed", organization_id: id, stage: "Won", value_cents: 1, close_date: day(0) });
@@ -40,7 +40,7 @@ test("add, find, sort, edit and delete an organization", async ({ page, add }) =
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
 });
 
-test("add, find, sort, edit and delete a contact", async ({ page, add }) => {
+test("add, find, sort, edit and delete a contact", async ({ page, add, request }) => {
   await page.goto("/contacts");
   await page.getByRole("button", { name: "Add contact" }).click();
   await page.getByLabel("Name").fill("Quentin Marsh");
@@ -61,7 +61,7 @@ test("add, find, sort, edit and delete a contact", async ({ page, add }) => {
   await page.reload();
   await expect(row).toContainText("Customer");
 
-  const { id } = (await (await page.request.get("/api/contacts")).json()).find((c: { name: string }) => c.name === "Quentin Marsh");
+  const { id } = (await (await request.get("/api/contacts")).json()).find((c: { name: string }) => c.name === "Quentin Marsh");
   await add("activities", { type: "call", description: "Hello", contact_id: id });
   await add("deals", { name: "Weights", contact_id: id, stage: "New", value_cents: 1, close_date: day(1) });
   await page.reload();
@@ -166,12 +166,14 @@ test("log, edit and delete an activity, with a follow-up and stage changes", asy
   await expect(entries).toHaveCount(3);
 });
 
-test("changes are still there after the app restarts", async ({ page }) => {
+test("changes are still there after the app restarts", async ({ page, expectedErrors }) => {
   test.setTimeout(60_000);
+  expectedErrors.push(/status of 401/); // the session from before the restart
   const database = newDatabase();
   const port = 5400 + test.info().parallelIndex;
   let app = await startApp(port, database.path);
   await page.goto(`${app.url}/organizations`);
+  await signInOnScreen(page, "pat");
   await page.getByRole("button", { name: "Add organization" }).click();
   await page.getByLabel("Name").fill("Still Here Inc");
   await save(page);
@@ -184,6 +186,9 @@ test("changes are still there after the app restarts", async ({ page }) => {
 
   app = await startApp(port, database.path);
   await page.goto(`${app.url}/organizations`);
+  // The fake sign-in starts again with a new key, so the old session ends.
+  await expect(page.getByRole("alert")).toHaveText("Your session has ended. Sign in again.");
+  await signInOnScreen(page, "pat");
   await expect(page.getByRole("link", { name: "Still Here Inc" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Atlas Fitness" })).toHaveCount(0);
   await page.goto("about:blank");

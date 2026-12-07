@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router";
-import { ModeSwitch } from "@/components/mode-switch";
 
 export type Section = { name: string; path: string; icon: LucideIcon };
 
@@ -23,9 +22,6 @@ export function Sidebar({ sections }: { sections: Section[] }) {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto">
-          <ModeSwitch />
-        </div>
       </div>
     </aside>
   );

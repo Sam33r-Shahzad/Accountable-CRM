@@ -4,6 +4,10 @@ The MVP in `docs/spec.md` is built, following `docs/changes/mvp/plan.md`: the da
 
 Dark mode is built, following `docs/changes/dark-mode/plan.md`: a switch at the bottom of the sidebar, remembered in the browser. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
+The spec is split by product area: `docs/spec.md` is a short summary with an index, and the detail is in one file per area in `docs/specs/`. What it says didn't change.
+
+The next change, sign-in, search and a user menu, is planned in `docs/changes/multi-user/` but not built.
+
 ## How to use it
 
 You need Node.js 24 or later and uv (see `course/SETUP.md`). `npm run check` also needs gitleaks: `brew install gitleaks` on a Mac, or see https://github.com/gitleaks/gitleaks#installing. Run these from the repo's folder:

@@ -23,7 +23,7 @@ export function ModeSwitch() {
       className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium hover:bg-white/10"
     >
       <Moon className="size-[18px]" strokeWidth={1.8} aria-hidden />
-      Dark modee
+      Dark mode
       <span className={cn("ml-auto flex h-5 w-9 items-center rounded-full p-0.5", dark ? "bg-sea-green" : "bg-white/25")} aria-hidden>
         <span className={cn("size-4 rounded-full transition-transform", dark ? "translate-x-4 bg-midnight" : "bg-white")} />
       </span>

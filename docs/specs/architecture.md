@@ -36,6 +36,14 @@ Browser  ---- sign-in ---->  Supabase Auth
 
 In both, the browser talks to one address for pages and data, so the backend needs no cross-origin setup. In the shared app it also talks to Supabase Auth, to sign in and renew its token.
 
+In both, when `OPENROUTER_API_KEY` is set, the backend also talks to OpenRouter, and only to answer a Copilot question. The browser never does: it sends the conversation to `/api/copilot/chat`, and the backend calls OpenRouter with the key and runs the tools the model asks for against its own routes:
+
+```
+React app ---- /api/copilot/chat ---->  FastAPI  ---- chat, with the tools ---->  OpenRouter
+                                          |      <--- an answer, or tool calls ----
+                                          +--> a tool: one of the app's own routes, run as the signed-in person
+```
+
 ```
 package.json, package-lock.json   root scripts, npm workspace for frontend/
 pyproject.toml, uv.lock           backend/accountable/ as an installable package, and the ruff, ty and coverage settings
@@ -57,7 +65,9 @@ shared/                           expected-revenue-cases.json, website-cases.jso
                                   each kind's own words, and the fonts' character widths
 scripts/
   setup.mjs                       shared setup, used by the scripts below that start things, Node built-ins only. It also
-                                  gives the local commands an environment without the Supabase settings (C9)
+                                  gives the local commands an environment without the Supabase settings (C9), and
+                                  npm run dev and npm start the two OpenRouter settings from .env or the shell, which
+                                  the test commands take out
   dev.mjs                         npm run dev
   start.mjs                       npm start: reads .env, builds the frontend, runs the shared app on this computer
   test.mjs                        npm test
@@ -67,7 +77,10 @@ scripts/
   data.mjs                        npm run seed and npm run empty
   test-plan.mjs                   how npm test shares out the machine, and which ports each run's slot, its workers and the turns use
   test-runs.mjs                   lets the test runs on one computer share it: slots, the two turns to go and their queue, who's busy, and the speed tests' turn
-  test-servers.mjs                starts one backend and one Vite server for each Playwright worker
+  test-servers.mjs                starts one backend and one Vite server for each Playwright worker, each backend pointed
+                                  at the stand-in model below
+  copilot-model.mjs               the end-to-end tests' stand-in for OpenRouter, on a local port, which plays back the
+                                  replies and tool calls each test scripts, Node built-ins only
   test-report.mjs                 turns what each test runner wrote into the summary that ends npm test
   agent-check-on-stop.mjs         the coding agent's hook that runs npm run check:quick when it finishes a turn
   agent-guard-env.mjs             the coding agent's hook that stops any edit to .env
@@ -80,8 +93,11 @@ scripts/
 backend/accountable/
   main.py                         app, trusted hosts, the sign-in check, JSON-only check, startup, the list of areas
                                   with each one's routes, messages, search kinds, holds and cash, and the built
-                                  frontend in the shared app
-  settings.py                     which copy runs, from DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (C8)
+                                  frontend in the shared app. It hands the Copilot the app, so its tools can run the
+                                  app's own routes
+  settings.py                     which copy runs, from DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (C8),
+                                  and the Copilot's OPENROUTER_API_KEY and OPENROUTER_MODEL, which don't change which
+                                  copy runs
   db.py                           engine for SQLite or Postgres, metadata, foreign keys, write lock, migrations on start
   auth.py                         the token check, the signed-in person and GET /me, and the local copy's sign-in routes
   users.py                        the users table, names and initials, and the made-up teammates (U13)
@@ -204,6 +220,20 @@ backend/accountable/
     router.py                     GET /cash-flow and GET /cash-flow/expected: every area's cash folded into the 15
                                   months, the balances and a month's list
     schemas.py                    its reply models
+  copilot/                        the Copilot (I1 to I21), a later area that keeps no tables and imports no other area:
+                                  its tools are calls to the app's own routes, made in the process
+    tools.py                      every tool: its name, its plain name for the sidebar, the route it calls, its
+                                  arguments, and whether it reads, asks to confirm or is blocked (I10), the one place
+                                  that decides which, with the words each blocked tool gives
+    run.py                        runs a tool as the signed-in person, by calling its route inside the app with their
+                                  token, narrows a list to 25 rows and cuts a reply at 8,000 characters (I11), and
+                                  works out a confirm tool's fields now and after for its card (I15)
+    openrouter.py                 the one place that talks to OpenRouter: the chat request with the tools, the retries
+                                  and their waits, and each failure turned into I20's words, with httpx
+    router.py                     GET /copilot and POST /copilot/chat: the loop of model and tools for one question,
+                                  stopping at a confirm tool or the tenth call (I12)
+    prompt.py                     what the model is told about Accountable, its tools, its three kinds and today
+    schemas.py                    the conversation as the browser sends it and the reply, and the question's checks
 backend/tests/
   characterization/               what each quote's and invoice's PDF says, page by page, as the characterization
                                   tests in test_quote_invoice_pdfs.py read it back
@@ -328,6 +358,18 @@ frontend/src/
     CashFlowChart.tsx             the bars, the balance line and the likely deals' band, with Recharts
     MonthDialog.tsx               what's expected in a month, with links to each invoice, bill and deal
     test-cash-flow.ts             the cash flow's tests' replies, for a today of Nov 5, 2026, and the chart's size
+  copilot/                        the Copilot sidebar, a later area that imports no other area, which App.tsx puts
+                                  inside the signed-in app so its conversation lasts across pages and ends with the
+                                  session (I2, I3)
+    queries.ts                    its types, GET /copilot, and sending the conversation through lib/api.ts
+    useConversation.ts            the conversation in memory, never in storage: the questions, the answers, each tool
+                                  call and its chip, the card waiting, sending again on Try again, and New conversation
+    CopilotButton.tsx             the round button at the bottom right that opens and closes the sidebar
+    CopilotPanel.tsx              the sidebar: title, New conversation, Close, the conversation, the question box and
+                                  the line about OpenRouter
+    ToolCall.tsx                  one tool call's row, its chip, and what it was asked and what came back when opened
+    ConfirmCard.tsx               a change waiting to be confirmed: its fields now and after, Confirm and Cancel
+    test-copilot.ts               the tests' replies, a tool call of each kind, and a conversation with a card waiting
 frontend/dist/                    the built frontend, from npm start and Render, git-ignored
 e2e/
 data/                             the local copy's database and what it needs to sign its own tokens, created on first
@@ -348,6 +390,7 @@ Accountable will grow from a sales CRM into a Business OS, including ERP, so the
 - **One database setup.** All tables share one `metadata` and one migration history, and anything specific to SQLite or Postgres stays in `db.py` and the migrations. There's no raw SQL, check constraints included, apart from turning on row-level security in the migrations, which SQLAlchemy can't say.
 - **A router file holds its routes and their queries.** The dashboard's figures and funnel live in its router. `products/`, `company/`, `books/`, `quotes/`, `bills/`, `cashflow/` and `aging/` each have one router, so it's `router.py` in their folder, with no folder around it. `invoices/` has four, so they're in `invoices/routers/`, as the CRM's are in `crm/routers/`. In `crm/`, a module outside `routers/` exists only because several files use it, as `quotes/document.py` does, which the router and the PDF both use, and each area's `search.py` exists because the top-level `search.py` needs it, as each area's `cash.py` does because the cash flow needs it.
 - **How quotes and invoices look is in `company/`.** The choice of design, the accent color and the logo are company settings, which `company/` keeps and checks, and both areas draw the designs, so the drawing is in `company/` too, with each kind's words in `shared/document-designs.json`. Each area builds its document's plain values, the quote's in `quotes/document.py` and `quotes/QuotePreview.tsx`, and the invoice's in `invoices/routers/pdf.py` and `invoices/pages/Invoice.tsx`, and hands them to the shared layout. Each also keeps its own rules for what a new line starts from, its checks and its messages, and hands the lines to `company/lines.py` to save. The Company settings page shows the sample invoice through a component `App.tsx` hands it, so `company/` never imports `invoices/`.
+- **The Copilot reads and changes other areas only through their routes.** `copilot/` is a later area on both sides that keeps no tables and imports no other area, not even their tables. Each tool names a route by its method and path, and `copilot/run.py` calls it inside the app, as the signed-in person, so it passes the same token check, the same checks on what's sent, the same rules and the same posting as a request from a page, and the CRM's own code decides what a move or a save does (I9). So a new route gets no tool until `copilot/tools.py` lists it with its kind, and an area's rules never have to know the Copilot exists. On the frontend, `copilot/` imports no other area: the links in its tool rows are plain addresses, such as `/deals/12`, and `App.tsx` puts the button and the sidebar in the signed-in app.
 - **`components/` and `lib/` hold only what any area could use.** Anything that knows about deals or contacts goes in `crm/`, and anything that knows about products in `products/`. The search box is in `components/` and knows nothing about records: each area's `searchGroups.tsx` says what its results look like, and `App.tsx` hands them to the box and the box to the shell. `App.tsx` also gives the shell its sections, and the CRM's pages the panels and sections later areas add. What any area's chart needs, such as its tooltip and the axes' text, is in `components/charts/`, and the CRM's charts and their geometry stay in `crm/charts/`. A record page's layout, who added and last changed a record, the hooks that save and delete records, the checks on a form's fields and a save's errors shown beside them are in `components/` and `lib/`, so `products/` and any later area's pages and forms use the same ones. Among the top-level files, `components/` and `lib/`, only `App.tsx` names an area's folder, `company/` included, which it names for the Company settings route. The menu opens the page by its address, so `components/` doesn't name `company/`.
 - **Only `lib/api.ts` talks to the backend,** so every reply gets the same error handling, **and only `lib/session.ts` talks to Supabase.** **Messages go through `lib/notify.ts`,** so each stays with its session (U5). ESLint refuses `toast` from Sonner anywhere else but the tests.
 - **No extra layers.** No service or repository classes, base classes, generic routers that build routes for each record, or a folder per record type. Split a file when it's become hard to work in, not before.
@@ -376,11 +419,12 @@ Versions were checked on 2026-10-31, and pypdf's on 2026-11-05. All of them acce
 | Running both servers | concurrently |
 | Signing in, in the browser | `@supabase/supabase-js` 2, in the shared app only |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Alembic, Pydantic |
+| Talking to OpenRouter | httpx, already used by the tests, now among the backend's own packages |
 | Postgres | psycopg 3, SQLAlchemy's driver for it |
 | PDFs | ReportLab 5, for quotes and invoices, with Pillow for the logo |
 | Checking tokens | PyJWT, with `cryptography` for Supabase's signing keys |
 | Frontend tools | `typescript`, `@vitejs/plugin-react`, `@tailwindcss/vite` |
-| Test tools | Vitest, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom`, `pytest`, `pytest-cov`, `httpx`, `pypdf` 6, `@playwright/test` |
+| Test tools | Vitest, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom`, `pytest`, `pytest-cov`, `pypdf` 6, `@playwright/test` |
 | Code checks | Prettier, ESLint 9 with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`, ruff, ty, gitleaks, lefthook for the git hook, GitHub Actions for CI |
 
 - **Fonts:** the brand skill says Google Fonts. The npm packages hold the same fonts, so they look the same and work offline (C2).
@@ -391,4 +435,5 @@ Versions were checked on 2026-10-31, and pypdf's on 2026-11-05. All of them acce
 - **Sign-in and Postgres:** these three came with sign-in. `@supabase/supabase-js` is Supabase's own client, and handles signing in, keeping the session and renewing the token, which would otherwise be hand-written against Supabase Auth's API. psycopg is what SQLAlchemy needs to reach Postgres at all. PyJWT checks token signatures against Supabase's public keys, which isn't something to hand-roll.
 - **PDFs:** ReportLab is the most used Python library for making PDFs, under a BSD licence, and makes both quotes' and invoices' PDFs. It and Pillow install from uv as wheels, with nothing for the system to provide, so they run on Render's native Python runtime. WeasyPrint, which turns HTML into PDF, would need Pango from the system, so it can't. Pillow also checks the logo (B21), so it isn't a second new library. The fonts the PDFs carry are the app's own three, as TTF files under the OFL in `company/fonts/`, since the npm packages hold only web fonts.
 - **pypdf:** for the tests only. They read a PDF's text back to check its figures, and a cut-down font stores glyph numbers, so it takes a reader that follows the font's map back to letters. Pure Python, with no dependencies, under a BSD licence.
+- **OpenRouter:** the Copilot calls OpenRouter's chat completions API, which takes OpenAI's request shape, with tool calls, through httpx, which FastAPI's test client already brought in. So no new package is added: httpx moves from the test tools to the backend's own, and its transport lets the tests stand in for OpenRouter. The retries are a few lines of the Copilot's own (I20), rather than a retry package. A vendor SDK would add a package and hide the request the tests need to check.
 - **Fonts in the shared app:** the same Fontsource files are built into `frontend/dist`, so the shared app loads nothing from outside its own address but Supabase.

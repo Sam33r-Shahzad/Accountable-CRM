@@ -19,9 +19,19 @@ Part of the [spec](../spec.md), which has the summary, the terms, the quality ru
 ### Keys and settings
 
 - The browser holds only the Supabase URL and the publishable key. The database password, inside `DATABASE_URL`, stays on the server.
-- The three settings live in `.env` on this computer and in Render's own settings for the shared app. `.env` stays out of git, `render.yaml` names the settings without their values, and gitleaks allows a key in `.env` and nowhere else. CI uses no secrets.
+- The three settings live in `.env` on this computer and in Render's own settings for the shared app, and so does the Copilot's key ([The Copilot](#the-copilot)). `.env` stays out of git, `render.yaml` names the settings without their values, and gitleaks allows a key in `.env` and nowhere else. CI uses no secrets.
 - The company settings ([B1](settings.md#company-settings)) are the team's data, not keys or configuration. They hold no secrets, live in the database with the records, and are never read from `.env`.
 - The app never uses Supabase's secret key. The backend reaches the database through `DATABASE_URL`, and checks tokens with the public keys.
+
+### The Copilot
+
+- `OPENROUTER_API_KEY` stays on the backend. It isn't built into the frontend, isn't in any reply, `GET /copilot` included, and is never logged or written to the database. It lives in `.env` on this computer and in Render's settings for the shared app, as the other keys do, and gitleaks allows it in `.env` and nowhere else.
+- The browser never talks to OpenRouter. Its requests go to `/api/copilot/chat`, which needs a token like every route, and the backend makes the call ([Architecture](architecture.md#architecture)). So the browser still loads nothing from outside its own address but Supabase (C2), and the end-to-end tests' check on outside requests still holds.
+- What's asked, and the replies of every tool the Copilot runs to answer it, go to OpenRouter and to the model it routes to, whose terms decide whether they're kept or used for training. The free models behind `openrouter/free` may log what they're sent. The sidebar says what's sent (I8), and `docs/STATUS.md` says to choose a model whose terms suit the team's real data before setting the key in the shared app.
+- Which tools read, ask to confirm or are blocked is decided by `copilot/tools.py` on the backend, looked up again for every call. Neither the model nor the browser can change a tool's kind, and a blocked tool's route is never called, whatever the conversation says (I10).
+- Every tool runs its route with the signed-in person's own token, through the same token check, checks, rules and posting as a page's request (I9). So the Copilot can do nothing that person couldn't do in the app, and its changes are put down to them. The conversation is the browser's, so someone could send a made-up one, or a made-up card's decision, but that only reaches confirm tools, which are routes they could call themselves anyway.
+- Records hold text that teammates typed, such as notes, and the model reads it. Text written to steer the model, such as a note saying to move every deal to Lost, can at most make it ask for a change: every change waits for the person to see its card and confirm, and the money and deletes are blocked (I10, I15). Answers are shown as plain text, never as markup or links (I6), so a reply can't run a script or take the person somewhere.
+- Every tool's reply to the model is cut at 8,000 characters and every list at 25 rows (I11), and the conversation sent at 1 MB, so no question can send the whole database at once.
 
 ### The database
 

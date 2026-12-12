@@ -22,12 +22,9 @@ from accountable.months import last_months, month_key
 
 router = APIRouter(prefix="/bills")
 
-# Fixed, not the company's payment terms, which are what our customers get (E5).
 DUE_AFTER = timedelta(days=30)
-# The Money section's timeline runs from today to this many days on, both days included (E22).
 DUE_WITHIN = timedelta(days=30)
 
-# Worked out in every query, so a total can never disagree with its parts (E4).
 _total = (bills.c.amount_cents + bills.c.tax_cents).label("total_cents")
 _rows = select(
     *(column for column in bills.c if column is not bills.c.bill_number_key),
@@ -152,7 +149,6 @@ def add_bill(body: schemas.BillCreate, user: CurrentUser, now: api.Now, today: a
         return _detail(_get(conn, new_id))
 
 
-# The Money section (E20 to E23). Declared before /{bill_id}, so "dashboard" is never read as an id.
 
 
 def _figure(owing: Sequence[Row]) -> schemas.Figure:

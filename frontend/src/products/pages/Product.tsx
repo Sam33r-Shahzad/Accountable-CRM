@@ -35,7 +35,6 @@ function ProductRecord({ id }: { id: number }) {
   }
   if (!product.data) return <LoadFailed onPage error={product.error} onRetry={() => product.refetch()} />;
   const record = product.data;
-  // Archiving or restoring stays on the page (G11).
   const action: HeaderAction = record.active
     ? { label: "Archive", icon: <Archive size={15} aria-hidden="true" />, onClick: () => setActive(id, false), pending }
     : {

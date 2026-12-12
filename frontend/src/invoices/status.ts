@@ -1,7 +1,6 @@
 import type { ChipTone } from "../components/Chip";
 import type { Method, ShowsAs } from "./queries";
 
-/** Each of the six an invoice shows as (V3), in the order of the table's filter and its Status sort. */
 export const SHOWN_AS: { key: ShowsAs; label: string; tone: ChipTone }[] = [
   { key: "draft", label: "Draft", tone: "quiet" },
   { key: "issued", label: "Issued", tone: "info" },

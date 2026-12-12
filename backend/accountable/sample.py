@@ -45,9 +45,6 @@ class Line:
 PriceList = Mapping[str, Row]
 """The active products, by name."""
 
-# Each bundle's lines: the first line's quantity grows to bring the lines near a value, and the
-# rest are as given. The last has a quantity of 1, so a won deal's last price can be set by hand
-# to make its lines worth the deal's value to the cent.
 BUNDLES = [
     [
         ("Standard license, per user per year", 0),

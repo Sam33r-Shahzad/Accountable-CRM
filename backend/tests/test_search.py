@@ -144,7 +144,6 @@ def test_text_with_no_valid_encoding_finds_nothing_rather_than_failing(api):
     assert api.get(f"{SEARCH}?q=%FF%FE").status_code == 200
 
 
-# Products (K1, K4, K5, G10)
 
 
 def test_the_groups_come_in_order_with_products_fourth(api):
@@ -193,7 +192,6 @@ def test_products_show_five_with_the_count_of_all_in_order(api, make):
     ]
 
 
-# Bills (K1)
 
 
 def test_a_bills_number_and_notes_find_nothing(api, make):

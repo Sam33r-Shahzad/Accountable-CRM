@@ -9,7 +9,6 @@ type Props = {
   onDeleted?: () => void;
 };
 
-/** Asks first, naming the bill and its supplier. Nothing else goes with it, so there's nothing to count (E17). */
 export function DeleteBill({ bill, onClose, onDeleted }: Props) {
   const remove = useDeleteRecord("bills", bill.id);
   const notify = useNotify();

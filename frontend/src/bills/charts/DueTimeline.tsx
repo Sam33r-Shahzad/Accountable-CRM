@@ -11,18 +11,14 @@ import { CategoryLabel, categoryStyle } from "../../components/charts/categories
 import type { DueBill } from "../queries";
 import { StackSegment, stackScale } from "../../components/charts/StackSegment";
 
-/** Today and the 30 days after it, both ends included (E22). */
 const DAYS = 31;
 const WEEK = 7;
-// The money axis is as wide as the spending chart's below it, so the two line up.
 const MARGIN = { top: 16, right: MONTH_CHART.axisWidth, bottom: 24 };
-// Room either side for "Today" and the last week's date, centered under their days.
 const AXIS_PADDING = { left: 18, right: 6 };
 const BAR_WIDTH = 6;
 
 export type DueDay = { day: number; date: string; bills: DueBill[] };
 
-/** Each of the 31 days, with the bills due on it in due date order, which is the order they stack in. */
 export function dueDays(bills: DueBill[], today: string): DueDay[] {
   const start = parseISO(today);
   return Array.from({ length: DAYS }, (_, day) => {
@@ -46,7 +42,6 @@ function BillLabel({ bill }: { bill: DueBill }) {
 
 type TipProps = { active?: boolean; payload?: { name?: string | number; payload: DueDay }[] };
 
-/** The bill pointed at, not the whole day: each layer of the stack is named by its place. */
 function Tip({ active, payload }: TipProps) {
   const item = payload?.[0];
   const bill = item?.payload.bills[Number(item.name)];
@@ -54,7 +49,6 @@ function Tip({ active, payload }: TipProps) {
   return <ChartTooltip value={price(bill.total_cents)} label={<BillLabel bill={bill} />} />;
 }
 
-/** The bills behind the chart, for anyone who can't see it. */
 function DueTable({ bills }: { bills: DueBill[] }) {
   return (
     <table className="sr-only">
@@ -83,11 +77,6 @@ function DueTable({ bills }: { bills: DueBill[] }) {
   );
 }
 
-/**
- * A bar at each bill's due date, as tall as its total, in its category's color. A day's
- * bills aren't series, so the stack is built in layers: each day's first bill, then its
- * second, and so on, each layer colored bar by bar (E22).
- */
 export function DueTimeline({ bills, today }: { bills: DueBill[]; today: string }) {
   const { ref, size } = useSize();
   const days = dueDays(bills, today);

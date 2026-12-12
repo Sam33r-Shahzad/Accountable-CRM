@@ -24,22 +24,18 @@ import { BillStatusChip, STATUSES, STATUS_LABELS, billStatus, type BillStatus } 
 
 type Filter = "all" | BillStatus;
 
-/** In the order the filter shows them (E14). */
 const FILTERS: Filter[] = ["all", "unpaid", "overdue", "paid"];
 const FILTER_LABELS: Record<Filter, string> = { all: "All", ...STATUS_LABELS };
 
-/** The filter in the address, as status. With none, it's Unpaid, which the section opens on (E14). */
 function readFilter(value: string | null): Filter {
   return FILTERS.find((filter) => filter === value) ?? "unpaid";
 }
 
-/** Unpaid includes the overdue bills, because they're unpaid too. */
 function isUnder(filter: Filter, status: BillStatus) {
   if (filter === "all") return true;
   return filter === "unpaid" ? status !== "paid" : status === filter;
 }
 
-/** What a filter that leaves out every bill says (E15). */
 function filterNote(filter: Exclude<Filter, "all">, all: BillRow[] | undefined): FilterNote<BillRow> {
   const words = `${STATUS_LABELS[filter].toLowerCase()} bills`;
   return {
@@ -55,7 +51,6 @@ function inMono(text: string) {
   return <span className="num text-[13px]">{text}</span>;
 }
 
-/** The status depends on today, so the columns are made again when the day changes (E8). */
 function billColumns(today: string): TableColumn<BillRow>[] {
   return [
     { id: "supplier", header: "Supplier", value: (row) => row.organization.name, searchable: true },

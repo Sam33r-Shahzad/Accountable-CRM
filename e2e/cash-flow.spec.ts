@@ -3,7 +3,6 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, isoDay, resetToSampleData, setOpeningBalance } from "./helpers";
 
-// A fresh copy each time, with the sample company's opening balance as of the chart's first day (B12).
 test.beforeEach(resetToSampleData);
 
 function row(page: Page) {
@@ -14,14 +13,12 @@ function chart(page: Page) {
   return row(page).getByRole("img", { name: /^Money in and out each month/ });
 }
 
-/** The dashboard, scrolled to the cash flow once its balance line is drawn. */
 async function openCashFlow(page: Page) {
   await page.goto("/");
   await row(page).scrollIntoViewIfNeeded();
   await expect(chart(page).locator("path.recharts-line-curve").first()).toBeVisible();
 }
 
-/** The balance line as drawn, solid then dashed, each as its points. */
 async function lines(page: Page) {
   const curves = chart(page).locator("path.recharts-line-curve");
   const points = (d: string | null) => [...(d ?? "").matchAll(/[ML]([\d.]+),([\d.]+)/g)].map(([, x, y]) => [+x, +y]);
@@ -34,7 +31,6 @@ async function lines(page: Page) {
   };
 }
 
-/** Whole cents from an amount as the page shows it, such as -$4,250.00. */
 function cents(text: string | null) {
   const found = /(-?)\$([\d,]+)\.(\d\d)/.exec(text ?? "");
   if (!found) throw new Error(`No amount in ${text}`);
@@ -42,13 +38,11 @@ function cents(text: string | null) {
   return found[1] ? -size : size;
 }
 
-/** A figure above the chart, by its label, as its label, amount and what's under it. */
 function figure(page: Page, label: string | RegExp) {
   const named = typeof label === "string" ? new RegExp(`^${label}$`) : label;
   return row(page).locator("span.block").filter({ hasText: named }).locator("xpath=..");
 }
 
-/** A month's cells in the table behind the chart, for anyone who can't see it. */
 async function monthCells(page: Page, name: RegExp) {
   return row(page).getByRole("table").getByRole("row", { name }).locator("th, td").allTextContents();
 }
@@ -71,14 +65,12 @@ test("a fresh copy shows a year of history and three months of forecast at the t
     expect((await money.getByRole("region", { name }).boundingBox())!.y, name).toBeGreaterThan(first.y + first.height);
   }
 
-  // 15 months: the last 12, then 3 to come, which can be opened as this month can.
   await expect(monthLabels(page)).toHaveCount(15);
   await expect(monthButtons(page)).toHaveCount(4);
   await expect(monthButtons(page).first()).toHaveAccessibleName(/^Still expected in /);
   await expect(row(page).getByText("so far", { exact: true })).toBeVisible();
   await expect(row(page).getByText("Forecast", { exact: true }).first()).toBeVisible();
 
-  // Each past month has money in, and the line runs from the first month, dashed from last month's point.
   const table = await row(page).getByRole("table").getByRole("row").allTextContents();
   expect(table).toHaveLength(16);
   for (const month of table.slice(1, 12))
@@ -91,7 +83,6 @@ test("a fresh copy shows a year of history and three months of forecast at the t
   await expect(figure(page, /^End of /)).toContainText("Expected");
 });
 
-/** Each month's balance at its end, from the table behind the chart, which the line is drawn from. */
 async function monthEnds(page: Page) {
   const table = row(page).getByRole("table");
   const column = (await table.getByRole("columnheader").allTextContents()).indexOf("Cash at the end");
@@ -99,7 +90,6 @@ async function monthEnds(page: Page) {
   return Promise.all(rows.slice(1).map((month) => month.locator("th, td").nth(column).textContent()));
 }
 
-/** The highest figure on the money axis, in cents. */
 async function axisTop(page: Page) {
   const figures = await chart(page).locator(".recharts-cartesian-axis-tick-value").allTextContents();
   return Math.max(
@@ -126,7 +116,6 @@ test("turning on likely deals adds the band and its figure, and leaves the forec
 
   await expect(chart(page).locator(".recharts-area-area")).toHaveCount(1);
   await expect(figure(page, "With likely deals")).toBeVisible();
-  // The axis fits what's shown, so it makes room for the band, while the line shows the same balances.
   expect(await axisTop(page)).toBeGreaterThanOrEqual(before.top);
   expect(await monthEnds(page)).toEqual(before.ends);
   expect(await figure(page, /^End of /).textContent()).toBe(before.end);
@@ -138,10 +127,6 @@ test("turning on likely deals adds the band and its figure, and leaves the forec
   expect(await monthEnds(page)).toEqual(before.ends);
 });
 
-/**
- * Opens a month's list and waits until it's drawn, as its groups or the line saying nothing is expected.
- * The reply arrives before the list is drawn, and the dialog is empty until it is.
- */
 async function waitForList(page: Page, open: () => Promise<void>) {
   const listed = page.waitForResponse((response) => new URL(response.url()).pathname === `${API}/cash-flow/expected`);
   await open();
@@ -162,7 +147,6 @@ test("a forecast month's list opens from its column and from its label, and clos
   const chartBox = (await chart(page).boundingBox())!;
   const column = { x: labelBox.x + labelBox.width / 2, y: chartBox.y + chartBox.height / 2 };
 
-  // The click needs the chart to know the column, which pointing at it shows by its tooltip.
   await page.mouse.move(column.x, column.y);
   await expect(chart(page).locator(".recharts-tooltip-wrapper")).toContainText("Expected cash at the end of");
   const dialog = await waitForList(page, () => page.mouse.click(column.x, column.y));
@@ -180,7 +164,6 @@ test("a forecast month's list opens from its column and from its label, and clos
 
 test("an invoice in a month's list opens its own page", async ({ page }) => {
   await openCashFlow(page);
-  // Every open invoice is expected from tomorrow to the forecast's end, so one of the four lists has one.
   let invoice: Locator | null = null;
   for (let month = 0; month < 4 && !invoice; month += 1) {
     const dialog = await waitForList(page, () => monthButtons(page).nth(month).click());

@@ -47,7 +47,6 @@ def _search_text(value: str) -> str:
     if not 1 <= len(value) <= LONGEST:
         raise ValueError(f"Search for 1 to {LONGEST} characters")
     if "\x00" in value:
-        # Postgres can't hold it in text, so it would fail there and find nothing on SQLite.
         raise ValueError("Use plain text here")
     return value
 

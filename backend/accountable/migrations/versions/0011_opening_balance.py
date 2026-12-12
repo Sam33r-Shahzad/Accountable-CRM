@@ -22,7 +22,6 @@ TOGETHER = "ck_company_settings_opening_balance_together"
 
 
 def upgrade() -> None:
-    # The rebuild has to be told again to keep the table's ids, as 0003's are.
     with op.batch_alter_table("company_settings", table_kwargs={"sqlite_autoincrement": True}) as batch_op:
         batch_op.add_column(sa.Column("opening_balance_cents", sa.BigInteger(), nullable=True))
         batch_op.add_column(sa.Column("opening_balance_on", sa.Date(), nullable=True))

@@ -23,7 +23,6 @@ const COLOR_VALUES = [
   { name: "a color function", pattern: /(?<![a-z])(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i },
 ];
 
-/** What's between the braces that follow the first match of start, nested braces included. */
 function blockAfter(css: string, start: string) {
   const opening = css.indexOf("{", css.indexOf(start));
   let depth = 0;

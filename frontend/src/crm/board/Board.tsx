@@ -25,14 +25,8 @@ const CARD_GAP = 8;
 const SETTLE_LIMIT_MS = 200;
 const NO_DEAL = "no-deal";
 
-// Enter stays free to open the deal, because dnd-kit would otherwise pick up on it.
 const KEYBOARD_CODES = { start: ["Space"], cancel: ["Escape"], end: ["Space"] };
 
-/**
- * The column under the card, going by left and right only. A column's droppable
- * is as tall as all its cards, so distances that include height would favor
- * short columns over the long one the card is actually above.
- */
 const columnUnderCard: CollisionDetection = ({ collisionRect, droppableRects, droppableContainers }) => {
   const middle = collisionRect.left + collisionRect.width / 2;
   let closest: (typeof droppableContainers)[number] | null = null;
@@ -49,18 +43,12 @@ const columnUnderCard: CollisionDetection = ({ collisionRect, droppableRects, dr
   return closest ? [{ id: closest.id, data: { droppableContainer: closest, value: closestDistance } }] : [];
 };
 
-/** Up and down only: nothing on the board scrolls sideways. */
 const AUTO_SCROLL = { threshold: { x: 0, y: 0.2 }, acceleration: 14 };
 
 type Slot = { id: number; top: number; height: number };
 type Drop = { stage: Stage; beforeId: number | null; place: number };
 type Point = { x: number; y: number };
 
-/**
- * Measures once per column per drag, so moving the pointer never touches layout.
- * Offsets ignore transforms, so cards that have slid aside still measure where
- * they really are.
- */
 function measureColumn(list: HTMLDivElement, skipId: number): Slot[] {
   const slots: Slot[] = [];
   for (const card of list.querySelectorAll<HTMLElement>("[data-deal-id]")) {
@@ -70,7 +58,6 @@ function measureColumn(list: HTMLDivElement, skipId: number): Slot[] {
   return slots;
 }
 
-/** A height in the column that drops a card at this place, well clear of any tie. */
 function heightOfPlace(slots: Slot[], place: number): number {
   const middle = (slot: Slot) => slot.top + slot.height / 2;
   if (slots.length === 0) return 0;
@@ -79,7 +66,6 @@ function heightOfPlace(slots: Slot[], place: number): number {
   return (middle(slots[place - 1]) + middle(slots[place])) / 2;
 }
 
-/** The first card whose middle is below y: the moved card goes just above it. */
 function dropPoint(slots: Slot[], y: number): { beforeId: number | null; place: number } {
   let low = 0;
   let high = slots.length;
@@ -91,7 +77,6 @@ function dropPoint(slots: Slot[], y: number): { beforeId: number | null; place: 
   return { beforeId: slots[low]?.id ?? null, place: low };
 }
 
-/** A column's slots, measured the first time a drag needs them. */
 function slotsIn(measured: Map<Stage, Slot[]>, stage: Stage, list: HTMLDivElement, skipId: number): Slot[] {
   let slots = measured.get(stage);
   if (!slots) {
@@ -101,7 +86,6 @@ function slotsIn(measured: Map<Stage, Slot[]>, stage: Stage, list: HTMLDivElemen
   return slots;
 }
 
-/** How far down a column's cards the middle of a rect is, counting any that are scrolled out of view. */
 function heightInList(list: HTMLDivElement, rect: { top: number; height: number }): number {
   return rect.top + rect.height / 2 - list.getBoundingClientRect().top + list.scrollTop;
 }
@@ -110,7 +94,6 @@ function stageOf(columns: Record<Stage, Deal[]>, dealId: number): Stage | undefi
   return STAGES.find((stage) => columns[stage].some((deal) => deal.id === dealId));
 }
 
-/** The card below this one in its column, or null if it's the last. */
 function idAfter(column: Deal[], dealId: number): number | null {
   return column[column.findIndex((deal) => deal.id === dealId) + 1]?.id ?? null;
 }
@@ -128,7 +111,6 @@ type ColumnsProps = {
   listRef: (stage: Stage, element: HTMLDivElement | null) => void;
 };
 
-/** Sits inside DndContext, because useDraggable needs the sensors it provides. */
 function Columns({
   columns,
   today,
@@ -141,19 +123,13 @@ function Columns({
   onAdd,
   listRef,
 }: ColumnsProps) {
-  // One draggable for the whole board, pointed at a card as it's picked up. A hook
-  // per card would make every card re-render each time the drag crosses a column,
-  // which took 160ms at 500 deals.
   const [armedId, setArmedId] = useState<number | null>(null);
   const { listeners, setNodeRef } = useDraggable({ id: armedId ?? NO_DEAL, disabled: armedId === null });
-  // Arming a card re-renders straight away, and the listeners to call are the
-  // ones that render made for it.
   const listenersRef = useRef(listeners);
   useLayoutEffect(() => {
     listenersRef.current = listeners;
   }, [listeners]);
 
-  // The same pair for every card, so the cards' memo holds.
   const pickUp = useMemo<PickUpListeners>(() => {
     function arm(card: HTMLElement) {
       flushSync(() => setArmedId(Number(card.dataset.dealId)));
@@ -220,13 +196,11 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     else lists.current.delete(stage);
   }, []);
 
-  // Read by the keyboard sensor, which keeps the options it started the drag with.
   const columnsRef = useRef(columns);
   useLayoutEffect(() => {
     columnsRef.current = columns;
   }, [columns]);
 
-  /** One place up or down in the column the card is over. */
   const stepWithinColumn = useCallback((dealId: number, card: ClientRect, { x, y }: Point, direction: 1 | -1) => {
     const drop = dropRef.current;
     const stage = drop?.stage ?? stageOf(columnsRef.current, dealId);
@@ -240,11 +214,6 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     return { x, y: y + heightOfPlace(measured, target) - heightInList(list, card) };
   }, []);
 
-  /**
-   * Up and down step between the places in a column, rather than by a fixed
-   * distance, so one press always moves one place, however long the column is.
-   * Left and right step one column across, staying at the same height.
-   */
   const stepByPlace = useCallback<KeyboardCoordinateGetter>(
     (event, { active, currentCoordinates, context: { collisionRect } }) => {
       if (!collisionRect) return undefined;
@@ -262,7 +231,6 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    // Smooth scrolling would still be moving when the next arrow press measures the column.
     useSensor(KeyboardSensor, {
       coordinateGetter: stepByPlace,
       keyboardCodes: KEYBOARD_CODES,
@@ -283,7 +251,6 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     slots.current.clear();
   }, [setDropState]);
 
-  /** Ends a landing that's still waiting for the new order. */
   const settle = useCallback(() => {
     if (settleTimer.current === null) return;
     clearTimeout(settleTimer.current);
@@ -312,8 +279,6 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
   }
 
   function handleDragEnd(event: DragEndEvent) {
-    // Worked out again here, because a quick flick can end before the last move
-    // has been reported.
     const target = findDrop(event) ?? dropRef.current;
     const dealId = event.active.id as number;
     const deal = deals.find((item) => item.id === dealId);
@@ -321,14 +286,11 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
 
     if (deal.stage === target.stage && idAfter(columns[deal.stage], dealId) === target.beforeId) return finish();
 
-    // The gap stays open until the new order arrives, a tick later. Closing it now
-    // would show the card back in its old place for a frame.
     settleTimer.current = setTimeout(settle, SETTLE_LIMIT_MS);
     onMove({ dealId, stage: target.stage, beforeDealId: target.beforeId });
     setLandedId(dealId);
   }
 
-  // The new order has arrived, so the gap the drop left open can close.
   useLayoutEffect(settle, [deals, settle]);
 
   useEffect(() => {

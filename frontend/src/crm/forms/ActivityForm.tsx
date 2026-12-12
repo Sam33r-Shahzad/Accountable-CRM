@@ -61,11 +61,6 @@ function ActivityFields({ entry, save, pending, onClose }: FieldsProps) {
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: start });
   const followUpDate = useWatch({ control, name: "follow_up_date" });
 
-  /**
-   * The box only holds minutes, so reading an untouched one back would drop the
-   * seconds. An activity logged just now would then sort below something that
-   * happened moments earlier, and any edit would quietly move it.
-   */
   function when(shown: string) {
     if (shown !== start.occurred_at) return new Date(shown).toISOString();
     return entry ? entry.at : new Date().toISOString();

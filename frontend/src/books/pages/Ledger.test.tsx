@@ -196,7 +196,6 @@ describe("an account's ledger", () => {
     expect(screen.getByText("Showing 120 of 120 lines")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
     expect(calls.filter((call) => call.path.includes("offset=100"))).toHaveLength(1);
-    // The header stays the account's balance, not the page's.
     expect(screen.getByTestId("balance").textContent).toBe("$3.00");
   });
 

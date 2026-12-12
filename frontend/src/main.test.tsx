@@ -1,7 +1,6 @@
 import { act, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-// The app's modules load with this file, so the test's own time is starting the app.
 import "./App";
 import { cashFlowReply } from "./cashflow/test-cash-flow";
 import { META, mockApi, user } from "./test-utils";
@@ -28,7 +27,6 @@ describe("starting the app", () => {
         owed: { total_cents: "0", count: 0 },
         overdue: { total_cents: "0", count: 0 },
         due: { total_cents: "0", count: 0, bills: [] },
-        // The route always gives 12 months. The section reads the last two.
         months: ["Sep", "Oct"].map((label, index) => ({
           month: `2026-${index === 0 ? "09" : "10"}`,
           label,

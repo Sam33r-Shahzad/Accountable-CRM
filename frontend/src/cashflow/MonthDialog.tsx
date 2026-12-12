@@ -12,14 +12,12 @@ import { useExpected, type CashMonth, type ExpectedGroup, type ExpectedItem } fr
 
 type Kind = "invoice" | "bill" | "deal";
 
-/** Each record's own address, so the cash flow needs nothing from the areas it lists. */
 const ADDRESSES: Record<Kind, string> = { invoice: "/invoices", bill: "/bills", deal: "/deals" };
 
 function monthName(month: CashMonth) {
   return format(parseISO(`${month.month}-01`), "MMMM yyyy");
 }
 
-/** When it's due, or for a deal when it closes, with its chip once that's passed. */
 function Due({ item, kind, today }: { item: ExpectedItem; kind: Kind; today: string }) {
   const passed = item.dueOn < today;
   return (
@@ -74,7 +72,6 @@ function Listed({ month, withDeals }: { month: CashMonth; withDeals: boolean }) 
   const expected = useExpected(month.month);
   const today = useToday();
   const { data } = expected;
-  // A failed read says so, with Try again, and a later one keeps the list read before, never showing it as up to date (N6).
   const failed = (
     <LoadFailed keeping={data !== undefined} error={expected.error} onRetry={() => void expected.refetch()} />
   );
@@ -101,14 +98,9 @@ type Props = {
   month: CashMonth;
   withDeals: boolean;
   onClose: () => void;
-  /** Puts focus back on the month's label, which Radix can't, since no Dialog.Trigger opened it. */
   onCloseFocus: () => void;
 };
 
-/**
- * What's expected in this month or one of the three after it (Y17): the invoices, the bills,
- * and with the switch on the deals, read from their own route as the dialog opens.
- */
 export function MonthDialog({ month, withDeals, onClose, onCloseFocus }: Props) {
   const title = `${month.kind === "current" ? "Still expected in" : "Expected in"} ${monthName(month)}`;
   return (

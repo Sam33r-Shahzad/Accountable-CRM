@@ -10,12 +10,9 @@ import { queryDefaults } from "../lib/queryDefaults";
 import { isSharedApp, signInWithPassword, signInWithToken, useSession } from "../lib/session";
 import { Field } from "./Field";
 
-/** Shows the sign-in screen until there's a session, then the app at the address it was opened at (U1). */
 export function SignedIn({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.status === "checking") return null;
-  // Each session reads into a cache of its own, which goes when the session ends. So nothing
-  // from one shows to whoever signs in next, not even a reply or a move that finishes late (U5).
   if (session.status === "signed-out") {
     return (
       <OwnCache key="signed-out">
@@ -26,10 +23,6 @@ export function SignedIn({ children }: { children: ReactNode }) {
   return <OwnCache key={session.id}>{children}</OwnCache>;
 }
 
-/**
- * A query cache made for what's inside, and dropped with it. Its messages go too (U5).
- * React runs this before the next session's Toaster starts, so that one never gets them.
- */
 function OwnCache({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: queryDefaults }));
   useEffect(() => dropMessages, []);
@@ -63,7 +56,6 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-/** The shared app's sign-in, through Supabase (U2). */
 function PasswordSignIn({ message }: { message?: string }) {
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -80,7 +72,6 @@ function PasswordSignIn({ message }: { message?: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // The button only disables once the page redraws, which a quick second press can beat.
     if (signingIn.current) return;
     signingIn.current = true;
     setPending(true);
@@ -123,7 +114,6 @@ function PasswordSignIn({ message }: { message?: string }) {
   );
 }
 
-/** A made-up teammate, whose name falls back to their email (U8). */
 type Teammate = { id: string; name: string; email: string; initials: string };
 
 const RETRY_MS = 3000;
@@ -134,12 +124,10 @@ async function signInAs(teammate: Teammate) {
   signInWithToken(token);
 }
 
-/** The local copy's sign-in: choose one of the made-up teammates (U13). */
 function LocalSignIn({ message }: { message?: string }) {
   const teammates = useQuery({
     queryKey: ["local-teammates"],
     queryFn: () => api<Teammate[]>("/local/teammates"),
-    // Comes back by itself once Accountable is running again.
     refetchInterval: (query) => (query.state.error ? RETRY_MS : false),
   });
   const [failure, setFailure] = useState<string>();
@@ -199,7 +187,7 @@ function TeammateButton({ teammate, disabled, onChoose }: TeammateProps) {
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="font-semibold">{name}</span>
-        {/* Keeps the name and email apart for screen readers. A flex box doesn't draw it. */}{" "}
+        {" "}
         {name !== email && <span className="text-[13px] leading-[18px] text-muted">{email}</span>}
       </span>
     </button>

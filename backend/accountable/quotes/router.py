@@ -32,7 +32,6 @@ VALID_FOR = timedelta(days=30)
 
 OptionalId = Annotated[int | None, Query(ge=1, le=api.MAX_ID)]
 
-# A quote with who added and changed it, and its deal, so a quote's page takes few reads.
 _with_deal = document.with_deal(who.with_names(select(quotes), quotes))
 
 

@@ -19,7 +19,6 @@ afterEach(() => {
 const STOPS = stops("2026-11-05");
 const FAILED = () => ({ status: 500, body: { detail: "Something went wrong." } });
 
-/** Each day's reply: cash and owner's equity both move by the stop's place, so every day balances and differs. */
 function dayRoutes(today = "2026-11-05") {
   return Object.fromEntries(
     stops(today).map((stop, place) => [

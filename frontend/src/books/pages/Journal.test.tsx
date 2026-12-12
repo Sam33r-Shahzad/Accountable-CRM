@@ -31,7 +31,6 @@ function titles() {
 beforeEach(stubObserver);
 afterEach(() => vi.unstubAllGlobals());
 
-/** Answers a path only when told to, on top of mockApi, so a test can make a reply late. */
 function delay(match: string) {
   const answer = globalThis.fetch;
   let release = () => undefined as void;

@@ -12,8 +12,6 @@ from sqlalchemy.exc import ArgumentError
 
 NAMES = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
 
-# Supabase and most hosts give a plain postgresql:// address. SQLAlchemy would pick
-# psycopg2 for that, which isn't installed.
 POSTGRES_SCHEMES = {"postgres", "postgresql", "postgresql+psycopg"}
 
 
@@ -49,7 +47,6 @@ def load() -> Shared | None:
 
 
 def _postgres_url(value: str) -> URL:
-    # The messages never repeat the address, because it holds the database password.
     try:
         url = make_url(value)
     except ArgumentError:

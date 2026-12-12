@@ -60,7 +60,6 @@ def later_as(api, sign_in_as):
     return switch
 
 
-# Adding, reading and editing
 
 
 def test_an_add_gives_the_product_active_with_who_added_it(api):
@@ -166,7 +165,6 @@ def test_a_body_naming_someone_or_a_key_changes_nothing(api):
     assert add(api, "X")["name"] == "X"
 
 
-# Names (G2, G8)
 
 
 @pytest.mark.parametrize(
@@ -175,7 +173,7 @@ def test_a_body_naming_someone_or_a_key_changes_nothing(api):
         ("Pro license", "PRO LICENSE"),
         ("émile", "ÉMILE"),
         ("Straße", "STRASSE"),
-        ("Café", "Café"),  # é as one character, then as e and an accent
+        ("Café", "Café"),
         ("Café", "CAFÉ"),
     ],
 )
@@ -266,7 +264,6 @@ def test_the_database_refuses_a_rename_that_gets_past_the_check(api, make, witho
     assert api.patch(f"{PRODUCTS}/{training}", json={"name": "Training days"}).status_code == 200
 
 
-# Prices (G3)
 
 
 @pytest.mark.parametrize("cents", [0, 1, MAX_CENTS])

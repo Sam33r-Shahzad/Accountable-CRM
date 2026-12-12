@@ -7,7 +7,6 @@ import { price } from "../lib/money";
 import { EVENT_WORDS, ROWS, effect, type FigureId } from "./balance";
 import { useEntriesUpTo, type EntryReply } from "./queries";
 
-/** The figure opened: which, how much it was on the day, and the day it was opened on. */
 export type Opened = { id: FigureId; name: string; cents: bigint; day: string };
 
 function Row({ entry, id }: { entry: EntryReply; id: FigureId }) {
@@ -32,7 +31,6 @@ function Listed({ opened }: { opened: Opened }) {
     <LoadFailed keeping={data !== undefined} error={entries.error} onRetry={() => void entries.refetch()} />
   );
   if (!data) return failed;
-  // An entry posted between two reads can move the next page's start, so a repeat is shown once.
   const seen = new Set<number>();
   const shown = data.pages.flatMap((page) => page.entries).filter((entry) => !seen.has(entry.id) && seen.add(entry.id));
   const total = data.pages[0].total;
@@ -72,14 +70,9 @@ function Listed({ opened }: { opened: Opened }) {
 type Props = {
   opened: Opened;
   onClose: () => void;
-  /** Puts focus back on the figure, which Radix can't, since no Dialog.Trigger opened it. */
   onCloseFocus: () => void;
 };
 
-/**
- * The entries behind one of the balance sheet's figures, up to the day it was opened on (X11 to X14). It
- * lists what the books' route gives, newest first, and adds nothing of its own.
- */
 export function EntriesDialog({ opened, onClose, onCloseFocus }: Props) {
   const day = formatDate(opened.day);
   return (

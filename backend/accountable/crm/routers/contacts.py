@@ -21,8 +21,6 @@ def _get(conn, contact_id: int):
     return row
 
 
-# The contact with the deals where they're the main contact, a row for each, so
-# the page takes one query.
 _with_deals = (
     _with_names.add_columns(
         deals.c.id.label("deal_id"),

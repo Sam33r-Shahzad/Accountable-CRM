@@ -19,10 +19,8 @@ export const AMOUNT_MESSAGE = "Enter an amount more than $0.00";
 export const METHOD_MESSAGE = "Choose how it was paid";
 export const REFERENCE_TOO_LONG = "Keep the reference to 100 characters or fewer";
 
-/** Named as the backend names them, so its messages land beside them. The amount is as typed. */
 type PaymentValues = { paid_on: string; amount_cents: string; method: string; reference: string };
 
-/** V15's rules, against what's owed and the dates as they are when the form opens. ISO dates compare as text. */
 function paymentSchema(owed: number, issued: string, today: string) {
   return z
     .object({ paid_on: z.string(), amount_cents: z.string(), method: z.string(), reference: z.string() })
@@ -39,10 +37,6 @@ function paymentSchema(owed: number, issued: string, today: string) {
     });
 }
 
-/**
- * Record payment (V15): the date today, the amount what's still owed, and Bank transfer, to
- * start with. The backend checks the amount again inside its own save (V16).
- */
 export function PaymentForm({ invoice, onClose }: { invoice: InvoiceDetail; onClose: () => void }) {
   const today = useToday();
   const record = useRecordPayment(invoice.id);

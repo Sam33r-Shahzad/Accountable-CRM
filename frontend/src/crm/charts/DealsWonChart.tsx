@@ -21,7 +21,6 @@ const MARGIN = { top: 32, right: 6, bottom: 24, left: 26 };
 
 type Month = Dashboard["months"][number];
 
-/** Whole-number steps, three at most, with the top one at or above the tallest bar. */
 function steps(highest: number): number[] {
   const step = Math.max(1, Math.ceil(highest / 3));
   const ticks = [];

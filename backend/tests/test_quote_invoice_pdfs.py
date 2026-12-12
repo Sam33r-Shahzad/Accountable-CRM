@@ -65,8 +65,6 @@ def a_logo() -> str:
     return base64.b64encode(made.getvalue()).decode()
 
 
-# What each record is made from. The billing fixture saves Plainsong Systems' settings, with
-# Sales tax at 8.875%, and a won deal for Harbor & Pine with Sam Carter as its main contact.
 
 
 def add_quote(billing, deal: int, lines: list[dict[str, Any]]) -> dict[str, Any]:
@@ -191,7 +189,6 @@ def hundred_line_invoice(billing, make) -> bytes:
     return download(billing.api, f"/api/invoices/{invoice['id']}").content
 
 
-# Quotes
 
 
 def test_a_sent_quote_and_the_draft_it_was(billing, open_deal):
@@ -201,7 +198,6 @@ def test_a_sent_quote_and_the_draft_it_was(billing, open_deal):
     ok(billing.api.post(f"{path}/send", json={}))
     sent = read_back(download(billing.api, path).content)
     assert sent == recorded("quote-sent")
-    # The draft differs only in the DRAFT mark under its title.
     assert draft == [page.replace("\nQuote\n", "\nQuote\nDRAFT\n", 1) for page in sent]
 
 
@@ -217,7 +213,6 @@ def test_a_quote_of_100_lines(billing, make, open_deal):
     assert read_back(hundred_line_quote(billing, make, open_deal)) == recorded("quote-100-lines")
 
 
-# Invoices
 
 
 def test_one_invoice_in_each_design_as_the_settings_have_it_at_the_download(billing):
@@ -248,7 +243,6 @@ def test_an_invoice_of_100_lines(billing, make):
     assert read_back(hundred_line_invoice(billing, make)) == recorded("invoice-100-lines")
 
 
-# The files themselves
 
 
 def dictionary(value: Any) -> DictionaryObject:

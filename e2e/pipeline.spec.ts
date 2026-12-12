@@ -27,7 +27,6 @@ async function threeInProposal(request: Parameters<typeof addOrganization>[0]) {
   const organization = await addOrganization(request, "Board Co");
   const contact = await addContact(request, "Board Person", organization.id);
   const links = { organization_id: organization.id, main_contact_id: contact.id };
-  // Each new deal goes in at the top.
   for (const name of ["C", "B", "A"]) await addDeal(request, name, { ...links, stage: "proposal" });
   return links;
 }
@@ -342,7 +341,6 @@ test("a failed save returns the card and says so", async ({ page, request, expec
   await expect(column(page, "proposal").locator("[data-deal]")).toHaveCount(0);
 });
 
-/** Holds every move back until told to go, so a second drop lands while the first is still saving. */
 async function holdMoves(page: Page, answer: (call: number) => "save" | "fail" = () => "save") {
   let release = () => undefined as void;
   const held = new Promise<void>((resolve) => {
@@ -353,7 +351,6 @@ async function holdMoves(page: Page, answer: (call: number) => "save" | "fail" =
     calls += 1;
     const outcome = answer(calls);
     await held;
-    // Not route.continue(): if the page has moved on, it can lose the request.
     if (outcome === "save") await route.fulfill({ response: await route.fetch() });
     else
       await route.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"Something went wrong."}' });
@@ -361,11 +358,6 @@ async function holdMoves(page: Page, answer: (call: number) => "save" | "fail" =
   return release;
 }
 
-/**
- * After a drop, dnd-kit swallows clicks for 50ms so the drop can't count as one. A
- * click on a link in that window never reaches React, so the browser loads the page
- * afresh, which no person's hand is quick enough to do.
- */
 async function leaveTheBoardFor(page: Page, section: string) {
   await page.waitForTimeout(150);
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: section }).click();
@@ -479,7 +471,6 @@ test.describe("moves that overlap", () => {
       await leaveTheBoardFor(page, "Deals");
       expect((await (await request.get(`/api/deals/${deal.id}`)).json()).stage).toBe("new");
     } finally {
-      // Left locked, every test after this one on the same worker would stall.
       release();
     }
 

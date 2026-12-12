@@ -67,7 +67,6 @@ def test_an_invoice_takes_its_number_only_when_its_issued_in_the_order_issued(bi
     assert (issued["number"], issued["issue_order"]) == ("INV-0001", 1)
     ok(api.post(f"/api/invoices/{first_started['id']}/issue", json={"lines": [a_line(billing)]}))
     later = billing.draft()
-    # The list goes by when each draft was started, newest first, so the first started is last.
     assert invoice_numbers(api) == [(None, None), ("INV-0001", 1), ("INV-0002", 2)]
 
     ok(api.post(f"/api/invoices/{issued['id']}/void", json={}))

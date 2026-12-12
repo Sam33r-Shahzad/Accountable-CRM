@@ -23,7 +23,6 @@ const TEAMMATES = [
   { id: "u-robin", name: "robin@accountable.example", email: "robin@accountable.example", initials: "R" },
 ];
 
-/** A fresh copy of the screen, as a page load of the shared app would give. */
 async function loadSharedApp() {
   vi.resetModules();
   vi.stubEnv("VITE_SUPABASE_URL", "https://team.supabase.co");

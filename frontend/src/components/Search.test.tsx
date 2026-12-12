@@ -60,7 +60,6 @@ function typist() {
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck: 0 });
 }
 
-/** Lets time pass, and then whatever it set off finish, such as a reply and the redraw it brings. */
 async function wait(ms: number) {
   await act(() => vi.advanceTimersByTimeAsync(ms));
   await act(() => vi.advanceTimersByTimeAsync(0));
@@ -168,7 +167,6 @@ describe("the results", () => {
     await searchFor("harb");
     const groups = screen.getAllByRole("group");
     expect(groups).toEqual(["Organizations", "Contacts", "Deals"].map((name) => screen.getByRole("group", { name })));
-    // The contacts' sixth is See all.
     expect(groups.map((group) => within(group).getAllByRole("option").length)).toEqual([1, 6, 1]);
   });
 
@@ -296,7 +294,7 @@ describe("opening a result", () => {
 
   it("closes the list when something else on the page is clicked", async () => {
     const { keys } = await showResults();
-    await wait(1); // Radix starts listening for clicks outside a moment after the list opens.
+    await wait(1);
     await keys.click(screen.getByTestId("address"));
     await wait(0);
     expect(list()).toBeNull();

@@ -58,7 +58,6 @@ def test_the_totals_equal_the_books_on_a_small_set_on_every_day_that_matters(bil
     billing.issued(billing.line("Annual support plan"), on=date(2026, 10, 20))
     billing.pay(first, 1000, date(2026, 9, 15))
     billing.pay(first, int(first["total_cents"]) - 1000, date(2026, 10, 5))
-    # Voided today, so its issue entry's own date is the one reversed, and the books never show it.
     assert api.post(f"/api/invoices/{voided['id']}/void", json={}).status_code == 200
     add_bill(api, supplier, "S-1", date(2026, 8, 20), 50_000)
     paid = add_bill(api, supplier, "S-2", date(2026, 9, 1), 70_000, paid_on="2026-10-10")
@@ -79,7 +78,6 @@ def test_the_totals_equal_the_books_on_a_small_set_on_every_day_that_matters(bil
         date(2000, 1, 1),
     ]
     agree_on(api, days)
-    # The totals aren't all zero, so the agreement says something.
     assert aged_total(api, CUSTOMERS, TODAY) > 0 and aged_total(api, SUPPLIERS, TODAY) > 0
     assert aged_total(api, SUPPLIERS, date(2026, 10, 9)) - aged_total(api, SUPPLIERS, date(2026, 10, 10)) == 77_000
     assert paid["paid_on"] == "2026-10-10"

@@ -7,10 +7,8 @@ import { price, shortMoney } from "../../lib/money";
 import type { AccountMonth } from "../queries";
 
 const AXIS_TEXT = { ...CHART_AXIS_TEXT, fontWeight: 500 };
-/** The band under the chart that holds the month names. */
 const MONTH_BAND = 24;
 const MARGIN = { top: 24, right: 0, bottom: 0, left: 0 };
-/** The fill runs half a month before the first, and a month and a half past the last, so the money axis on the right has room beside the end dot. */
 const EDGE = { left: 0.5, right: 1.5 };
 
 type Row = {
@@ -48,17 +46,11 @@ function EndDot({ cx, cy, payload }: DotProps) {
 type TickProps = { x?: number | string; y?: number | string; payload?: { value: number | string } };
 
 const INK = { ...AXIS_TEXT, fill: "var(--color-ink)" };
-// Text on the Sea Green fill is Midnight in both modes, because Sea Mist can't be read on it.
 const ON_FILL = { ...AXIS_TEXT, fill: "var(--color-midnight)" };
-/** A money label's baseline stands this far above its grid line, its figures stand this tall, and it keeps this far off the fill's edge. */
 const LABEL_BASELINE = 5;
 const LABEL_HEIGHT = 9;
 const LABEL_GAP = 3;
 
-/**
- * A money label, in Midnight where its middle stands on the fill, which at the right-hand edge reaches from
- * zero to the last balance, and in ink anywhere else. `where` gives how far down the chart a value sits.
- */
 function moneyTick(where: (value: number) => number, last: number) {
   const fillEnd = where(last);
   const zero = where(0);
@@ -66,7 +58,6 @@ function moneyTick(where: (value: number) => number, last: number) {
     const value = Number(payload?.value ?? 0);
     const baseline = Number(y) - LABEL_BASELINE;
     const middle = baseline - LABEL_HEIGHT / 2;
-    // A label that would cross the fill's top edge, where it can't be read, stands just above it instead.
     const crosses = last > 0 && value > 0 && baseline - LABEL_HEIGHT < fillEnd && baseline > fillEnd;
     const onFill =
       last >= 0 ? value > 0 && middle >= fillEnd && !crosses : value < 0 && middle <= fillEnd && middle >= zero;
@@ -83,7 +74,6 @@ function moneyTick(where: (value: number) => number, last: number) {
   };
 }
 
-/** The axis runs from the lowest balance, or zero, up to a round figure above the highest, or zero. */
 export function balanceRange(values: number[]) {
   const highest = Math.max(0, ...values);
   const lowest = Math.min(0, ...values);
@@ -92,19 +82,12 @@ export function balanceRange(values: number[]) {
   return { top, bottom };
 }
 
-/**
- * An account's balance at the end of each month, as the dashboard's revenue chart draws its months: a
- * Sea Green fill under an ink line, the month labels on the fill, this month's segment dashed and ended in
- * a ringed dot, and the money axis inside on the right (J18). The heights are numbers in dollars. The tooltip
- * and the table behind the chart have the exact figures.
- */
 export function BalanceChart({ months, name }: { months: AccountMonth[]; name: string }) {
   const { ref, size } = useSize();
   const dollars = months.map((month) => Number(month.balance) / 100);
   const { top, bottom } = balanceRange(dollars);
   const last = months.length - 1;
   const shown = size.width > 0 && size.height > MARGIN.top;
-  // How far down the plot a value sits, between the margin above and the band of month names below.
   const where = (value: number) =>
     MARGIN.top + ((top - value) / (top - bottom)) * (size.height - MARGIN.top - MONTH_BAND);
   const ticks = bottom < 0 ? [bottom, 0, top] : [0.25, 0.5, 0.75, 1].map((share) => top * share);
@@ -114,7 +97,6 @@ export function BalanceChart({ months, name }: { months: AccountMonth[]; name: s
     ...months.map((month, index) => ({
       x: index,
       fill: dollars[index],
-      // The current month isn't finished, so its segment is dashed and can't read as a fall.
       solid: index < last ? dollars[index] : undefined,
       dashed: index >= last - 1 ? dollars[index] : undefined,
       label: month.label,
@@ -146,7 +128,6 @@ export function BalanceChart({ months, name }: { months: AccountMonth[]; name: s
               ticks={months.map((_month, index) => index)}
               axisLine={false}
               tickLine={false}
-              // The month names stand in a band under the fill, where the line can't cross them.
               height={MONTH_BAND}
               tickFormatter={(index: number) => months[index]?.label ?? ""}
               tick={{ ...AXIS_TEXT, fill: "var(--color-ink)" }}

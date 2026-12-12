@@ -5,23 +5,17 @@ type Props = {
   title: string;
   message: ReactNode;
   confirmLabel: string;
-  /** Danger, in Raspberry, for a delete. Anything else that can't be undone, such as sending a quote, is primary. */
   tone: "primary" | "danger";
-  /** Something stops it going ahead, which the message says, so the dialog offers only Close (D4). */
   refused?: boolean;
-  /** The confirm button waits, such as while a delete's counts are read or the change is under way. */
   disabled?: boolean;
-  /** Resolves when the change has finished, so a second press can't start another. */
   onConfirm: () => Promise<void>;
   onClose: () => void;
 };
 
-/** Asks before something that can't be undone, such as a delete or sending a quote. */
 export function Confirm({ title, message, confirmLabel, tone, refused, disabled, onConfirm, onClose }: Props) {
   const confirming = useRef(false);
 
   async function confirm() {
-    // The button only disables once the page redraws, which a quick second press can beat.
     if (confirming.current) return;
     confirming.current = true;
     try {

@@ -5,22 +5,16 @@ import { SESSION_KEY, SIGNED_IN, stack, tokenFor } from "./helpers";
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 type Fixtures = {
-  /** Names a console error this test expects. Anything else fails it. */
   expectConsoleError: (pattern: RegExp) => void;
   appChecks: void;
-  /** The made-up teammate this test signs in as, by id or name, or by email for one with no display name. */
   teammate: string;
-  /** Whether the page starts signed in. The sign-in tests start signed out, to use the screen. */
   signedIn: boolean;
-  /** The teammate's token, from the local copy's sign-in route. */
   sessionToken: string;
-  /** The API, signed in as another teammate. */
   requestAs: (teammate: string) => Promise<APIRequestContext>;
 };
 
 type WatchState = { allowed: RegExp[]; problems: string[] };
 
-// Each test gets a new page, so keeping the state with the page keeps it to one test.
 const watchStates = new WeakMap<Page, WatchState>();
 
 function watchStateOf(page: Page): WatchState {
@@ -59,8 +53,6 @@ export const test = base.extend<Fixtures>({
     await use(await tokenOf(playwright, teammate));
   },
 
-  // The page keeps its token where the app keeps it, never in a header the browser
-  // adds for it, so a request the app sends without one can't pass unnoticed.
   storageState: async ({ signedIn, sessionToken }, use) => {
     const localStorage = signedIn ? [{ name: SESSION_KEY, value: sessionToken }] : [];
     await use({ cookies: [], origins: [{ origin: BASE_URL, localStorage }] });

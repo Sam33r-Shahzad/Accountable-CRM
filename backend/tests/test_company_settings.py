@@ -20,7 +20,7 @@ from sqlalchemy.exc import IntegrityError
 SETTINGS = "/api/settings"
 CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "settings-cases.json").read_text())
 ALEX, DANA = TEAMMATES[0], TEAMMATES[1]
-SAVED_AT = "2026-10-31T15:00:00Z"  # conftest's NOW, as replies write it
+SAVED_AT = "2026-10-31T15:00:00Z"
 
 RATE_MESSAGES = {"range": "Enter a rate from 0 to 100%", "decimals": "Use at most three decimal places"}
 TERMS_MESSAGE = "Enter a whole number of days from 0 to 365"
@@ -47,7 +47,6 @@ EVERY_FIELD = {
     "accent_color": "#0E6B6B",
 }
 
-# What JSON can send as the rate that isn't text, and what each gets.
 NUMBERS_ACCEPTED = [(8.875, 8875), (8.5, 8500), (0, 0), (100, 100000), (100.0, 100000), (0.001, 1), (7.25, 7250)]
 NUMBERS_REFUSED = [
     (150, "range"),
@@ -95,7 +94,6 @@ def named(api):
     return api
 
 
-# Starting values and reading
 
 
 def test_a_database_nobody_has_saved_has_the_defaults_and_no_one_recorded(api):
@@ -144,7 +142,6 @@ def test_the_shared_app_saves_them_for_whoever_signed_in(shared_api):
     assert saved(shared_api.get(SETTINGS)) == settings
 
 
-# The company name (B4, B5, B14)
 
 
 def test_while_no_name_is_saved_a_save_without_one_is_refused(api):
@@ -165,7 +162,6 @@ def test_the_name_cant_be_cleared(named, name):
     assert stored()["company_name"] == "Plainsong Systems"
 
 
-# The tax rate (B4, B7)
 
 
 @pytest.mark.parametrize("typed, thousandths, shown", CASES["tax_rates"]["accepted"])
@@ -248,7 +244,6 @@ def test_a_rate_is_written_out_with_no_trailing_zeros(thousandths, text):
     assert schemas.rate_text(thousandths) == text
 
 
-# The opening balance (B23, B24)
 
 OPENING = {
     "not an amount": "Enter an amount in dollars and cents, such as 25,000.00",
@@ -365,7 +360,6 @@ def test_entering_an_opening_balance_records_who_did_and_saving_it_again_changes
     assert stored()["updated_by"] == DANA.id
 
 
-# Payment terms
 
 
 @pytest.mark.parametrize("days", [0, 365])
@@ -381,14 +375,13 @@ def test_payment_terms_past_the_limits_or_not_whole_days_are_refused(named, days
     assert stored()["payment_terms_days"] == 30
 
 
-# Prefixes (B4, B6)
 
 
 @pytest.mark.parametrize("field", ["quote_prefix", "invoice_prefix"])
 @pytest.mark.parametrize("typed, kept", CASES["prefixes"]["accepted"])
 def test_each_accepted_prefix_is_kept_as_typed(named, field, typed, kept):
     other = {"quote_prefix": "invoice_prefix", "invoice_prefix": "quote_prefix"}[field]
-    sent = {field: typed, other: "9"}  # A prefix that clashes with none of the cases.
+    sent = {field: typed, other: "9"}
     assert saved(named.patch(SETTINGS, json=sent))[field] == kept
     assert stored()[field] == kept
 
@@ -459,7 +452,6 @@ def test_a_missing_name_and_a_clash_are_both_reported(api):
     }
 
 
-# The optional fields (B4)
 
 
 def test_spaces_at_the_ends_are_dropped_and_the_address_keeps_its_lines(named):
@@ -509,7 +501,6 @@ def test_every_bad_field_gets_its_own_message(named):
     }
 
 
-# Who last changed them (B8, B9, U7, U10)
 
 
 def test_a_save_that_changes_nothing_leaves_who_and_when_alone(api, sign_in_as, local_app):
@@ -535,7 +526,6 @@ def test_who_saved_comes_from_the_token_never_the_body(api):
     assert stored()["id"] == 1
 
 
-# The one row
 
 
 @pytest.mark.parametrize("values", [{"id": 2}, {}], ids=["with an id", "without"])
@@ -546,7 +536,6 @@ def test_a_second_row_cant_be_added(database, values):
         assert len(conn.execute(select(company_settings)).all()) == 1
 
 
-# How invoices look: the design, the accent color and the logo (B18 to B22)
 
 ACCENT_CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "accent-cases.json").read_text())
 ACCENT_MESSAGES = {

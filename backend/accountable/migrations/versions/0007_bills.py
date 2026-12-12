@@ -18,7 +18,6 @@ down_revision = "0006"
 branch_labels = None
 depends_on = None
 
-# Written out rather than imported, so this migration builds the same table whatever the app later says.
 CATEGORIES = ("software", "contractors", "travel", "office", "marketing", "other")
 
 

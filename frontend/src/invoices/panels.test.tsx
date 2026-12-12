@@ -160,11 +160,9 @@ describe("an organization's Invoices panel", () => {
     const rows = panel().getAllByRole("listitem");
     for (const row of rows) {
       const deal = within(row).getByText("Annual support");
-      // The chip names the status, as the link does for a draft, so it's the one outside the link.
       const chip = within(row)
         .getAllByText(/^(Draft|Part paid)$/)
         .find((word) => !word.closest("a"))!;
-      // Not on the line with the number and the chip, where a long name would be cut short.
       expect(deal.parentElement).not.toBe(chip.parentElement);
     }
     expect(panel().queryByRole("button", { name: "New invoice" })).toBeNull();

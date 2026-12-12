@@ -1,5 +1,3 @@
-// The reviewer subagent's PreToolUse hook: lets its shell run only commands that read.
-// See .claude/agents/reviewer.md.
 
 import { readFileSync } from "node:fs";
 

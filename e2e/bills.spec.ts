@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addOrganization, chooseInPicker, emptyDatabase, isoDay } from "./helpers";
 
-// Bills from suppliers (E1 to E24), on a database holding only what each test adds.
 
 test.beforeEach(emptyDatabase);
 
@@ -31,12 +30,10 @@ function details(page: Page) {
   return page.getByRole("region", { name: "Details" });
 }
 
-/** The page title with its chip and its Edit, Mark paid or Mark unpaid, and Delete buttons. */
 function pageHeader(page: Page) {
   return page.getByRole("main").getByRole("heading", { level: 1 }).locator("xpath=..");
 }
 
-/** A plain date as the app shows it, such as Nov 3, 2026. */
 function shown(iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("en-US", {
@@ -46,7 +43,6 @@ function shown(iso: string) {
   });
 }
 
-/** A plain date, such as 2026-11-05, for a day the test picks. */
 function isoOf(day: Date) {
   return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 }
@@ -56,7 +52,6 @@ function dollars(cents: number) {
 }
 
 function moneyFigure(page: Page, label: RegExp) {
-  // Bills' own panel, since invoices' side of the same section has an Overdue figure too.
   return page.getByRole("region", { name: "What we owe" }).getByRole("link", { name: label });
 }
 
@@ -220,7 +215,6 @@ test("the Money section matches the bills", async ({ page, request }) => {
 
   await page.goto("/");
   const money = page.getByRole("region", { name: "Money" });
-  // Due yesterday, today, in 30 days and in 31, with the last paid.
   await expect(moneyFigure(page, /^What we owe/)).toHaveText("What we owe$1,017.754 unpaid bills");
   await expect(moneyFigure(page, /^Overdue/)).toHaveText("Overdue$100.001 bill");
   await expect(money.getByTestId("due-total")).toHaveText("$517.75");
@@ -231,7 +225,6 @@ test("the Money section matches the bills", async ({ page, request }) => {
     `${shown(isoDay(30))}Northwind SoftwareCOffice$300.00`,
   ]);
 
-  // Each month's spending, by the month of each bill's bill date, paid or not, with tax.
   const now = new Date();
   const months = Array.from({ length: 12 }, (_, back) => new Date(now.getFullYear(), now.getMonth() - 11 + back, 1));
   const rows = months.map((month, index) => {
@@ -252,7 +245,6 @@ test("the Money section matches the bills", async ({ page, request }) => {
 
 test("an organization's page lists its bills and can't delete it while it has them", async ({ page, request }) => {
   const supplier = await addOrganization(request, "Northwind Software");
-  // Due dates of two lengths: the 15th of last month, such as Oct 15, 2026, and the 1st of next, such as Dec 1, 2026.
   const now = new Date();
   const lastMonth = isoOf(new Date(now.getFullYear(), now.getMonth() - 1, 15));
   const nextMonth = isoOf(new Date(now.getFullYear(), now.getMonth() + 1, 1));
@@ -282,7 +274,6 @@ test("an organization's page lists its bills and can't delete it while it has th
   const panel = page.getByRole("region", { name: "Bills" });
   await expect(panel.getByRole("link")).toHaveText(["NS-1", "NS-2", "NS-0"]);
   await expect(panel).toContainText("$4,200.00 unpaid, $1,100.00 of it overdue");
-  // The rows line up, so each due date starts at the same place however long it is.
   const starts = [];
   for (const due of [lastMonth, nextMonth]) starts.push((await panel.getByText(shown(due)).boundingBox())!.x);
   expect(starts[1]).toBe(starts[0]);
@@ -379,7 +370,6 @@ test("a bill's Accounting panel shows each entry and reversal as it is added, pa
 
   expect((await request.patch(`/api/bills/${bill.id}`, { data: { amount_cents: 25000 } })).ok()).toBe(true);
   await page.reload();
-  // Added, paid, then the entry and the paid entry reversed and posted again.
   await expect(panel.getByRole("article")).toHaveCount(6);
   await expect(panel.getByText("Reversal")).toHaveCount(2);
   await expect(panel.getByText("Reversed", { exact: true })).toHaveCount(2);

@@ -85,7 +85,6 @@ export type TimelineEntry = {
   follow_up_date: string | null;
   follow_up_done: boolean;
   about: About;
-  /** Who logged the activity, or moved the deal for a stage change. */
   created_by: Person | null;
 };
 export type Timeline = { entries: TimelineEntry[]; total: number };
@@ -162,7 +161,6 @@ export function useDeal(id: number) {
 export function useDashboard() {
   const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: () => api<Dashboard>("/dashboard") });
 
-  // The backend works the figures out for one day, so a new day means reading them again.
   const today = useToday();
   const figuresFor = dashboard.data?.today;
   const { refetch } = dashboard;
@@ -175,7 +173,6 @@ export function useDashboard() {
 
 const TIMELINE_PAGE = 50;
 
-/** One page at a time, so a timeline of any length can be read to the end. */
 export function useTimeline(kind: RecordKind, id: number) {
   const timeline = useInfiniteQuery({
     queryKey: [kind, id, "timeline"],
@@ -187,9 +184,6 @@ export function useTimeline(kind: RecordKind, id: number) {
     },
   });
 
-  // Pages go by place in the list, so a change made in another window moves what
-  // the next page holds. Totals that differ show that happened, and reading every
-  // page again puts it right.
   const pages = timeline.data?.pages;
   const shifted = pages?.some((page) => page.total !== pages[0].total) ?? false;
   const { refetch } = timeline;
@@ -256,18 +250,8 @@ export function useDeleteActivity() {
 
 const MOVE_KEY = ["move-deal"];
 
-/**
- * The deals as the server last confirmed them, while moves are on their way.
- * It sits outside the hook because moves can finish after the board has gone.
- */
 const confirmedDeals = new WeakMap<QueryClient, Deal[]>();
 
-/**
- * Moves show at once. One scope means they're sent one at a time and in order,
- * and reads are cancelled first so an older reply can't overwrite the new state.
- * The messages live here because these handlers run for every move, where ones
- * passed to mutate only run for the latest.
- */
 export function useMoveDeal() {
   const client = useQueryClient();
   const notify = useNotify();
@@ -275,10 +259,6 @@ export function useMoveDeal() {
 
   const place = (deals: Deal[], move: Move) => applyMove(deals, move, meta.data?.stages ?? [], todayIso());
 
-  /**
-   * The board always shows what's confirmed plus every move still on its way, so
-   * one move finishing can't bring back or undo another.
-   */
   function show(confirmed: Deal[], finished?: Move) {
     const waiting = client
       .getMutationCache()
@@ -331,7 +311,6 @@ export function useMoveDeal() {
 
 const TICK_KEY = ["tick-follow-up"];
 
-/** The shared app is reached over the internet, and the local copy runs on this computer (N5). */
 const TICK_FAILED = isSharedApp
   ? "Couldn't save that. Check your internet connection."
   : "Couldn't save that. Check that Accountable is still running.";
@@ -367,11 +346,6 @@ function byDueDate(a: FollowUp, b: FollowUp) {
   return a.follow_up_date.localeCompare(b.follow_up_date) || a.id - b.id;
 }
 
-/**
- * Ticks update the screen at once. A failed one puts back only its own follow-up,
- * so it can't undo or bring back another, and everything is read again once, after
- * the last, because a read before then would show later ticks as not done yet.
- */
 export function useTickFollowUp() {
   const client = useQueryClient();
   const notify = useNotify();

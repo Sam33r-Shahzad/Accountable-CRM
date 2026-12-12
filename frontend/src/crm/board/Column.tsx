@@ -22,9 +22,7 @@ type Props = {
   today: string;
   draggingId: number | null;
   landedId: number | null;
-  /** Where a dragged card would land in this column, or null if it isn't over it. */
   place: number | null;
-  /** One card's height and gap, in pixels, or 0 if no drag involves this column. */
   step: number;
   pickUp: PickUpListeners;
   onAdd: (stage: Stage) => void;
@@ -91,7 +89,6 @@ export const Column = memo(function Column({
           Add deal
         </button>
       </div>
-      {/* The droppable sits inside the scroller, because dnd-kit only auto-scrolls a droppable's ancestors. */}
       <div
         ref={(element) => listRef(stage, element)}
         data-testid={`cards-${stage}`}

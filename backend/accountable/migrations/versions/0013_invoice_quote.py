@@ -19,7 +19,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Batch mode, which SQLite needs to add a foreign key. Postgres gets plain ALTER statements.
     with op.batch_alter_table("invoices", table_kwargs={"sqlite_autoincrement": True}) as batch_op:
         batch_op.add_column(sa.Column("quote_id", sa.Integer(), nullable=True))
         batch_op.create_foreign_key(op.f("fk_invoices_quote_id_quotes"), "quotes", ["quote_id"], ["id"])

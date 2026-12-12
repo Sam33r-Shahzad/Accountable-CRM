@@ -22,7 +22,6 @@ const LAST_MONTH = (() => {
   return day.toLocaleString("en-US", { month: "long" });
 })();
 
-/** A day in the month before this one. */
 function dayLastMonth() {
   return isoDay(-(new Date().getDate() + 3));
 }
@@ -35,7 +34,6 @@ function dealFor(request: APIRequestContext) {
   };
 }
 
-/** Known answers: two wins this month, one last month, three open deals, one late. */
 async function knownData(request: APIRequestContext) {
   const links = await dealFor(request)();
   await addDeal(request, "Win one", { ...links, stage: "won", value: 30000, close_date: isoDay(0) });
@@ -94,7 +92,6 @@ test.describe("with a small known dataset", () => {
 
   test("the won links show won deals only, whatever anything else is called", async ({ page, request }) => {
     await knownData(request);
-    // Each of these would have matched a text search for "won".
     const { organization, contact } = await addLinkedDeal(request, "Wonderland rollout");
     await addDeal(request, "Renewal", { organization_id: organization.id, main_contact_id: contact.id });
     const other = await addOrganization(request, "Swonky Holdings");
@@ -147,10 +144,8 @@ test.describe("with a small known dataset", () => {
     await knownData(request);
     await page.goto("/");
     const funnel = section(page, "Sales funnel");
-    // Every deal counts for New, and a deal added at Won counts all the way down.
     await expect(funnel.getByText("$68,000")).toBeVisible();
     await expect(funnel.getByText("$49,000", { exact: true })).toHaveCount(2);
-    // $58,000 of $68,000 reached Qualified, and $49,000 of $58,000 reached Negotiation.
     await expect(funnel.getByText("85%")).toBeVisible();
     await expect(funnel.getByText("84%")).toBeVisible();
     for (const stage of ["New", "Qualified", "Proposal", "Negotiation", "Won"]) {
@@ -314,11 +309,9 @@ test.describe("with the sample data", () => {
       windowWidth: window.innerWidth,
     }));
     expect(sizes.width).toBeLessThanOrEqual(sizes.windowWidth);
-    // Sections other areas add come below that screen (H10).
     const moneyBox = (await money.boundingBox())!;
     expect(moneyBox.y).toBeGreaterThanOrEqual(sizes.windowHeight - 40);
 
-    // The heading and the cash flow's row fit a window, and so does everything below the row.
     const cashFlow = page.getByRole("region", { name: "Cash flow" });
     await expect(cashFlow.getByRole("heading", { name: "Cash flow" })).toBeVisible();
     const rowBox = (await cashFlow.boundingBox())!;
@@ -326,12 +319,10 @@ test.describe("with the sample data", () => {
     const sidesTop = (await page.getByRole("region", { name: "Owed to us" }).boundingBox())!.y;
     expect(moneyBox.y + moneyBox.height - sidesTop).toBeLessThanOrEqual(sizes.windowHeight);
 
-    // Scrolled so the section's top is at the window's top, as a reader scrolling to it would.
     await money.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
     await expect(money.getByRole("heading", { level: 2, name: "Money" })).toBeInViewport({ ratio: 1 });
     await expect(cashFlow).toBeInViewport({ ratio: 1 });
 
-    // Invoices' side and bills' beside it show once the page is scrolled to them.
     await page.getByRole("region", { name: "Spending by category" }).scrollIntoViewIfNeeded();
     for (const name of ["Owed to us", "Payments received", "What we owe", "Spending by category"]) {
       await expect(page.getByRole("region", { name }), name).toBeInViewport({ ratio: 1 });
@@ -386,7 +377,6 @@ test.describe("with the sample data", () => {
       /^Over 90 days/,
     ]);
 
-    // Under Owed to us, so it may run past the bottom of the window until scrolled to.
     const received = page.getByRole("region", { name: "Payments received" });
     await received.scrollIntoViewIfNeeded();
     await expect(received.locator(".recharts-bar-rectangle")).toHaveCount(12);

@@ -9,8 +9,6 @@ export function ConnectionMessage() {
   const lost = useConnectionLost();
   const client = useQueryClient();
 
-  // Any good reply can clear this message, not only the check below, and a screen
-  // that lost its read to the connection shows nothing of its own.
   useEffect(() => onReconnect(() => client.invalidateQueries()), [client]);
 
   useEffect(() => {

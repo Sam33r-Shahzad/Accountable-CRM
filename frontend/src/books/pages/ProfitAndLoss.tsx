@@ -12,13 +12,7 @@ import { Statement, registerKey } from "../profit/Statement";
 export const EXPLANATION =
   "Revenue counts on the day an invoice is issued and expenses on the bill date, so profit isn't the same as cash.";
 
-/**
- * The Profit and loss page (X1 to X19): the last 12 months as a chart, then the statement for a month,
- * quarter or year, and under any figure the entries behind it. One read gives the chart and the
- * statement, and the page works out nothing from it.
- */
 export function ProfitAndLoss() {
-  // The kind of period and the day the page is on, which is today until an arrow gives another (X4).
   const [kind, setKind] = useState<PeriodKind>("month");
   const [on, setOn] = useState<string | null>(null);
   const [opened, setOpened] = useState<Target | null>(null);

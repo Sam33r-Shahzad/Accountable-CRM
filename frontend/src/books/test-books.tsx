@@ -1,4 +1,3 @@
-// What the books' tests share: the backend's replies in small, and a way to draw a page at an address.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
@@ -15,7 +14,6 @@ import {
   type LedgerReply,
 } from "./queries";
 
-/** An issued invoice's entry: Receivable debited with the total, Revenue and Tax payable credited. */
 export function entry(over: Partial<Entry> = {}): Entry {
   return {
     id: 1,
@@ -39,7 +37,6 @@ export function entry(over: Partial<Entry> = {}): Entry {
   };
 }
 
-/** `count` entries, newest first, numbered down from `from`. */
 export function manyEntries(count: number, from = count): Entry[] {
   return Array.from({ length: count }, (_unused, place) =>
     entry({ id: from - place, description: `Entry ${from - place}`, document: `DOC-${from - place}` }),
@@ -52,7 +49,6 @@ export function entriesReply(entries: Entry[], total = entries.length): EntriesR
 
 export const NO_FILTERS_SET: EntryFilters = { q: "", account: "", from: "", to: "" };
 
-/** The path the Journal asks for, which tests key their stand-in replies by. */
 export function entriesPath(filters: Partial<EntryFilters> = {}, offset = 0): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) if (value) query.set(name, value);
@@ -96,7 +92,6 @@ export function ledgerReply(over: Partial<LedgerReply> = {}): LedgerReply {
   };
 }
 
-/** Twelve months ending in October 2026, each with the balance given or 0. */
 export function months(balances: (bigint | number)[] = []): AccountMonth[] {
   const labels = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
   return labels.map((label, place) => ({
@@ -106,7 +101,6 @@ export function months(balances: (bigint | number)[] = []): AccountMonth[] {
   }));
 }
 
-/** The /books/months reply for one account. */
 export function monthsReply(key: string, balances: string[]) {
   return {
     months: balances.map((balance, place) => ({
@@ -123,7 +117,6 @@ function Where() {
   return <output data-testid="where">{location.pathname + location.search}</output>;
 }
 
-/** A page at an address, with the address shown, so a test can see what the page wrote to it. */
 export function renderAt(address: string, path: string, page: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: queryDefaults });
   const router = createMemoryRouter(
@@ -151,7 +144,6 @@ export function renderAt(address: string, path: string, page: React.ReactNode) {
   };
 }
 
-/** A stand-in for the browser's IntersectionObserver, which jsdom leaves out: tests call `see` to scroll. */
 export class FakeObserver {
   static all: FakeObserver[] = [];
   constructor(private report: IntersectionObserverCallback) {

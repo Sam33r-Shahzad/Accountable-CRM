@@ -28,5 +28,4 @@ const deals: SearchGroup<DealResult> = {
   chip: (result) => <StageChip stage={result.stage} />,
 };
 
-/** What the top bar's search shows of the CRM's records (K4, K5). */
 export const crmSearchGroups: SearchGroup[] = [organizations, contacts, deals];

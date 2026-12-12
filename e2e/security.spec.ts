@@ -6,13 +6,9 @@ import path from "node:path";
 import { expect, test } from "./fixtures";
 import { ROOT, SESSION_KEY, addActivity, addLinkedDeal, chooseTeammate, stack } from "./helpers";
 
-// Signing in, and these checks around it, are what keep customer data on this computer.
-// They go through the Vite address on purpose: it's the one the browser uses, and the
-// backend's own checks can't see what Vite adds in front of it.
 
 type Reply = { status: number; headers: http.IncomingHttpHeaders; body: Buffer };
 
-/** Sends the path exactly as written, where a browser or a URL parser would tidy it up first. */
 function send(port: number, target: string, headers: http.OutgoingHttpHeaders = {}, method = "GET", body?: string) {
   return new Promise<Reply>((resolve, reject) => {
     const request = http.request({ host: "127.0.0.1", port, path: target, method, headers }, (reply) => {
@@ -29,13 +25,11 @@ function send(port: number, target: string, headers: http.OutgoingHttpHeaders = 
 
 const REFUSED = { detail: "Sign in to use Accountable." };
 
-/** The same token with the first letter of its signature changed. */
 function withSignatureChanged(token: string) {
   const [header, payload, signature] = token.split(".");
   return `${header}.${payload}.${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
 }
 
-/** Every route the API has, against records that exist, so a refused delete would show. */
 function everyRoute(ids: { organization: number; contact: number; deal: number; activity: number }) {
   const records = [
     ["organizations", ids.organization],
@@ -95,8 +89,6 @@ test("every API route refuses a request without a good token, through either ser
     }
   }
 
-  // Signed in, every read answers, so the refusals came from real routes, and the
-  // records the refused deletes named are all still there.
   for (const [method, route] of everyRoute(ids)) {
     if (method === "GET") expect((await request.get(route)).status(), route).toBe(200);
   }
@@ -201,8 +193,6 @@ test("in a real browser, a page from another local address can't reach anything"
           body: planted,
         }),
         file: await attempt(`${base}/@fs${repoFile}`),
-        // The kinds a page can send with no permission asked first. It can't read the
-        // reply, so what matters is that nothing was saved.
         blindText: await attempt(`${base}/api/organizations`, {
           method: "POST",
           mode: "no-cors",
@@ -238,8 +228,6 @@ test("the local addresses are what's accepted", async ({ sessionToken }) => {
   }
 });
 
-// A word from each file, so a reply can be checked for what's in it. A status alone
-// wouldn't do: anything unknown gets the app's own page back, with a 200.
 const OUTSIDE_FRONTEND = [
   ["package.json", '"workspaces"'],
   ["pyproject.toml", "uv_build"],
@@ -250,7 +238,6 @@ const OUTSIDE_FRONTEND = [
   ["e2e/security.spec.ts", "A word from each file"],
 ] as const;
 
-// Ways around Vite's file rules that have worked in the past.
 const SUFFIXES = [
   "",
   "?raw",

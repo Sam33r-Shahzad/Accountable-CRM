@@ -9,7 +9,6 @@ import { plural } from "../lib/words";
 import { AgedBar } from "./AgedBar";
 import type { Aged, AgedItem, AgedRow, PartSum, View } from "./queries";
 
-/** How many organizations show at first, and each time "Show more" is pressed (X16). */
 export const PAGE = 25;
 
 const WORDS: Record<View, { noun: string; items: string; link: string; empty: string }> = {
@@ -83,7 +82,6 @@ function Items({ items, view }: { items: AgedItem[]; view: View }) {
 
 type RowProps = { row: AgedRow; view: View; largest: number; open: boolean; onToggle: () => void };
 
-/** The row opens its items on a click anywhere in it, and by the keyboard through its button. */
 function OrganizationRow({ row, view, largest, open, onToggle }: RowProps) {
   const { noun, items } = WORDS[view];
   const [focused, setFocused] = useState(false);
@@ -147,11 +145,6 @@ function Nothing({ view }: { view: View }) {
   );
 }
 
-/**
- * The view's legend and table: each organization's bar and five parts, 25 at first, and the totals
- * row last, which covers every organization (X11 to X17). Which rows are open and how many show are
- * kept here, and start again when the view or the day changes, as the page gives this a new key.
- */
 export function AgedTable({ aged, view }: { aged: Aged; view: View }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const [shown, setShown] = useState(PAGE);

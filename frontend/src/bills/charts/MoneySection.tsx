@@ -5,7 +5,6 @@ import { useMoney, type MoneyFigures } from "../queries";
 import { DueTimeline } from "./DueTimeline";
 import { Legend, SpendingChart } from "./SpendingChart";
 
-/** A sum from the backend's digits, to the cent, however large (E20). */
 function exact(cents: string) {
   return price(BigInt(cents));
 }
@@ -73,11 +72,6 @@ function Spending({ data }: { data: MoneyFigures }) {
   );
 }
 
-/**
- * Bills' side of the dashboard's Money section, on the right (E20 to E23): what we owe, what's
- * overdue, what's due in the next 30 days, and spending by category, from the bills area's own
- * route.
- */
 export function BillsMoney() {
   const money = useMoney();
   const data = money.data;

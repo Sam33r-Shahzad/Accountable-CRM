@@ -43,7 +43,6 @@ function CardContent({ deal, late }: { deal: Deal; late: boolean }) {
   );
 }
 
-/** How a press or a key on a card picks it up. The board hands every card the same pair. */
 export type PickUpListeners = {
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
@@ -52,17 +51,13 @@ export type PickUpListeners = {
 type CardProps = {
   deal: Deal;
   today: string;
-  /** The card being dragged keeps its place in the list, unseen, until it lands. */
   dragging: boolean;
   landed: boolean;
-  /** Pixels up or down, while another card is dragged. */
   offset: number;
   pickUp: PickUpListeners;
 };
 
 function sameCard(a: CardProps, b: CardProps) {
-  // Only what's shown counts, and the pick-up listeners, which stay the same. A
-  // drop renumbers its column, and that shouldn't redraw every card in it.
   return (
     a.pickUp === b.pickUp &&
     a.today === b.today &&
@@ -102,7 +97,6 @@ export const DealCard = memo(function DealCard({ deal, today, dragging, landed, 
   );
 }, sameCard);
 
-/** What follows the pointer. A dragged card lifts with a soft shadow. */
 export function DealCardLifted({ deal, today }: { deal: Deal; today: string }) {
   const late = isLate(deal, today);
   return (

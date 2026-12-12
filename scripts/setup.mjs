@@ -1,5 +1,3 @@
-// First-run setup and starting servers, shared by dev, start, test, seed and empty.
-// Node built-ins only: on the first run, no npm package is installed yet.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
@@ -10,15 +8,10 @@ import { fileURLToPath } from "node:url";
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const MIN_NODE_MAJOR = 24;
 
-// npm writes package-lock.json and the hidden lockfile within a millisecond of
-// each other, so a straight "is it newer" check could reinstall for no reason,
-// and a needless install is what would break an offline start.
 export const LOCKFILE_MARGIN_MS = 2000;
 
-/** The shared app's settings. With all three, the backend runs as the shared app, against Supabase. */
 export const SHARED_SETTINGS = ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"];
 
-// The names the shared app's build reads, and uv's own way to load a settings file such as .env.
 const LEFT_OUT_LOCALLY = new Set([
   ...SHARED_SETTINGS,
   "VITE_SUPABASE_URL",
@@ -39,14 +32,11 @@ export function uvProblem(uvFound) {
   return uvFound ? null : `Accountable needs uv, which isn't installed. ${UV_HELP}`;
 }
 
-// Times are in milliseconds. installedTime is null when the hidden lockfile is missing.
 export function needsInstall({ hasNodeModules, lockTime, installedTime }) {
   if (!hasNodeModules || installedTime === null) return true;
   return lockTime - installedTime > LOCKFILE_MARGIN_MS;
 }
 
-// What to do when npm install fails. With packages already there, the app can
-// probably still run, so a dropped connection shouldn't stop it.
 export function afterFailedInstall(hasNodeModules) {
   if (hasNodeModules) {
     return { stop: false, message: "Couldn't update the packages, so carrying on with the ones already installed." };
@@ -54,17 +44,10 @@ export function afterFailedInstall(hasNodeModules) {
   return { stop: true, message: "Couldn't install the packages. The first run needs an internet connection." };
 }
 
-/**
- * The environment for every command but npm start: the shell's, without the shared app's
- * settings, so nothing the local commands start can reach Supabase, whatever the shell has.
- */
 export function localEnv(env = process.env) {
-  // Windows ignores case in these names, so database_url there is the same setting.
   return Object.fromEntries(Object.entries(env).filter(([name]) => !LEFT_OUT_LOCALLY.has(name.toUpperCase())));
 }
 
-// The API refuses anyone not signed in, /api/meta included, and its JSON refusal
-// shows it's up just as well as a page does.
 export function isReady(reply) {
   if (reply.ok) return true;
   return reply.status === 401 && (reply.headers.get("content-type") ?? "").startsWith("application/json");
@@ -78,8 +61,6 @@ function portIsFreeOn(port, host) {
   });
 }
 
-// "localhost" can reach either address, so another app on ::1 would take the
-// browser's requests even though 127.0.0.1 looks free.
 export async function portIsFree(port) {
   return (await portIsFreeOn(port, "127.0.0.1")) && (await portIsFreeOn(port, "::1"));
 }
@@ -96,7 +77,6 @@ async function answers(url) {
   }
 }
 
-/** Waits for every address to answer, for as long as isRunning says the servers are still going. */
 export async function waitUntilReady(urls, isRunning, timeoutMs = Infinity) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline && isRunning()) {
@@ -106,7 +86,6 @@ export async function waitUntilReady(urls, isRunning, timeoutMs = Infinity) {
   return false;
 }
 
-// Windows can't run npm.cmd directly with spawn, so every process starts here.
 export function commandFor(name, args, platform = process.platform) {
   if (platform === "win32" && name === "npm") return ["cmd.exe", ["/d", "/s", "/c", "npm", ...args]];
   return [name, args];

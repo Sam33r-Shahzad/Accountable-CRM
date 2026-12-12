@@ -8,7 +8,6 @@ import { CUSTOMER_ROWS, WIDTH, row, sizeTheBars } from "./test-aged";
 beforeEach(sizeTheBars);
 afterEach(() => vi.unstubAllGlobals());
 
-/** The rows as the page reads them: the sums as BigInts. */
 function read(reply: ReturnType<typeof row>): AgedRow {
   return {
     id: reply.id,
@@ -27,7 +26,6 @@ function show(one: AgedRow) {
   return screen.getByTestId(`bar-${one.id}`);
 }
 
-/** The drawn parts, left to right, with where each starts and its width. */
 function parts(bar: HTMLElement) {
   return [...bar.querySelectorAll<SVGPathElement>("path.recharts-rectangle")]
     .map((path) => ({

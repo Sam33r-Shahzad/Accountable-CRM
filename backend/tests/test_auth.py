@@ -60,7 +60,6 @@ def stored_people() -> list[tuple]:
         return [tuple(row) for row in conn.execute(select(users.c.id, users.c.name, users.c.email))]
 
 
-# The local copy
 
 
 def test_the_sign_in_screen_lists_the_four_teammates(local_app):
@@ -111,7 +110,7 @@ def test_two_first_sign_ins_at_once_share_one_key(database, monkeypatch):
     make_slowly = secrets.token_bytes
 
     def slowly(count: int) -> bytes:
-        time.sleep(0.05)  # Long enough for the other request to find no key either
+        time.sleep(0.05)
         return make_slowly(count)
 
     monkeypatch.setattr(secrets, "token_bytes", slowly)
@@ -154,8 +153,6 @@ def test_the_local_sign_in_isnt_there_at_any_other_address(reachable_from_render
     assert elsewhere.post("/api/local/sign-in", json={"user_id": ALEX.id}).status_code == 404
 
 
-# Anyone can send a Host header naming this computer, so the connection has to come from it too.
-# Render's proxy, a computer on the same network, one far away, and a forwarded address that isn't one.
 OTHER_COMPUTERS = ["10.0.0.5", "192.168.1.20", "2001:db8::7", "not-an-address"]
 
 
@@ -173,7 +170,6 @@ def test_the_local_sign_in_isnt_there_from_any_other_computer(reachable_from_ren
     assert elsewhere.post("/api/local/sign-in", json={"user_id": ALEX.id}).status_code == 404
 
 
-# The shared app
 
 
 @pytest.fixture
@@ -208,7 +204,6 @@ def test_someone_already_seen_costs_the_sign_in_check_no_trip_to_the_database(co
     client = copy.client()
     assert client.get("/api/meta").status_code == 200
     with checkouts() as taken:
-        # The meta route reads nothing itself, so any connection taken would be the check's.
         assert client.get("/api/meta").status_code == 200
     assert taken == []
 
@@ -217,7 +212,7 @@ def test_after_a_restart_someone_already_in_the_users_table_still_gets_in(copy):
     client = copy.client()
     first = client.get("/api/me").json()
     people = stored_people()
-    db.dispose()  # As a restart does: a new engine, with nobody seen yet
+    db.dispose()
     assert client.get("/api/me").json() == first
     assert stored_people() == people
 
@@ -262,7 +257,7 @@ def test_the_keys_are_kept_however_long_the_app_runs(keys, supabase, monkeypatch
 
 def test_a_key_it_hasnt_seen_fetches_the_keys_once_more(shared, keys, supabase):
     assert me(shared, supabase.token("current")).status_code == 200
-    keys.served = [supabase.public_key("current"), supabase.public_key("next")]  # Supabase rotates its keys
+    keys.served = [supabase.public_key("current"), supabase.public_key("next")]
     for _ in range(3):
         assert me(shared, supabase.token("next")).status_code == 200
     assert keys.fetches == 2

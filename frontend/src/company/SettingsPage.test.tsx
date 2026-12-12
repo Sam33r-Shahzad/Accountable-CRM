@@ -11,7 +11,6 @@ import { SettingsPage } from "./SettingsPage";
 const DANA = { id: "teammate-dana-whitfield", name: "Dana Whitfield" };
 const ALEX = { id: "teammate-alex-rivera", name: "Alex Rivera" };
 
-// Midday in UTC, so the day is the same in any time zone the tests run in.
 const SAMPLE: CompanySettings = {
   company_name: "Plainsong Systems",
   address: "48 Orchard Row, Suite 210\nBrooklyn, NY 11201",
@@ -31,7 +30,6 @@ const SAMPLE: CompanySettings = {
   updated_by: DANA,
 };
 
-// B13: what a database that already existed starts with.
 const DEFAULTS: CompanySettings = {
   company_name: null,
   address: null,
@@ -51,7 +49,6 @@ const DEFAULTS: CompanySettings = {
   updated_by: null,
 };
 
-/** Stands in for the invoices area's sample, which App.tsx hands the page, saying what it was given. */
 function Preview({ look }: { look: SampleLook }) {
   return (
     <p data-testid="preview">
@@ -82,7 +79,6 @@ function saveButton() {
   return screen.getByRole("button", { name: "Save settings" });
 }
 
-/** The page, once the settings have been read. */
 async function open(routes: Record<string, unknown>) {
   const calls = mockApi({ "GET /settings": SAMPLE, ...routes });
   const view = renderApp(<SettingsPage preview={Preview} />);
@@ -90,14 +86,12 @@ async function open(routes: Record<string, unknown>) {
   return { calls, ...view };
 }
 
-/** Pastes the text in, which is quicker than typing it a key at a time. */
 async function retype(label: string, text: string) {
   const keys = user();
   await keys.clear(box(label));
   if (text) await keys.paste(text);
 }
 
-/** A backend that starts with these settings and, once saved, replies with and keeps the saved ones. */
 function savingBackend(start: CompanySettings, saved: CompanySettings) {
   let current = start;
   return {
@@ -117,10 +111,6 @@ function messageBeside(label: string) {
   return box(label).closest("div.flex-col")?.querySelector('[role="alert"]')?.textContent;
 }
 
-/**
- * Holds back TanStack Query's news that the settings changed, so the page goes on with the ones it
- * last heard of until released. The news comes on a timer, which a save's reply can beat.
- */
 function holdNews() {
   const held: (() => void)[] = [];
   notifyManager.setScheduler((news) => held.push(news));
@@ -132,7 +122,6 @@ function holdNews() {
     });
 }
 
-/** Every value the page puts in a box from now on, so a value it shows only for a moment is caught too. */
 function valuesPutIn(input: HTMLInputElement) {
   const put: string[] = [];
   const { get, set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value") ?? {};
@@ -303,7 +292,6 @@ describe("saving", () => {
     );
     await retype("Tax rate", "8.50");
     const release = holdSaves();
-    // Two presses with nothing between them, before the page can redraw and disable the button.
     fireEvent.click(saveButton());
     fireEvent.click(saveButton());
     release();
@@ -311,7 +299,6 @@ describe("saving", () => {
     await waitFor(() => expect(saved).toHaveBeenCalledWith("Settings saved."));
     expect(patches(calls)).toHaveLength(1);
     expect(screen.getByText(/^Last changed by/).textContent).toBe("Last changed by Alex Rivera on Nov 6, 2026");
-    // The form shows the rate as saved, without its trailing zero (B7).
     expect(box("Tax rate").value).toBe("8.5");
   });
 
@@ -324,7 +311,6 @@ describe("saving", () => {
     await user().click(saveButton());
 
     await waitFor(() => expect(saved).toHaveBeenCalledWith("Settings saved."));
-    // The form has taken the reply, and the page still has the settings from before the save.
     await waitFor(() => expect(box("Tax rate").value).toBe("8.5"));
     await hear();
     expect(screen.getByText(/^Last changed by/).textContent).toMatch(/^Last changed by Alex Rivera/);
@@ -367,7 +353,6 @@ describe("saving", () => {
     expect(box("Tax rate").value).toBe("8.5");
     expect(box("Phone").value).toBe("(718) 555-0199");
 
-    // Not saved yet, so a teammate's newer save leaves it alone (B10), and the next save sends it.
     current = { ...afterSave, updated_by: DANA };
     await act(() => client.refetchQueries());
     await screen.findByText(/^Last changed by Dana Whitfield/);
@@ -435,7 +420,6 @@ describe("the Cash panel", () => {
   });
 
   it("saves other settings with a saved date that's after the page's today, as the backend keeps it", async () => {
-    // Saved while the computer's clock was a day ahead, and it's since been put right.
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 5, 12, 0) });
     onTestFinished(() => void vi.useRealTimers());
     const ahead = { ...SAMPLE, opening_balance_on: "2026-11-06" };

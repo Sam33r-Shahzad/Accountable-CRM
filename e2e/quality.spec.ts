@@ -54,7 +54,6 @@ async function recordPaths(request: APIRequestContext) {
   ];
 }
 
-/** A draft on a deal of its own, with two lines from the sample price list. */
 async function addDraft(request: APIRequestContext, name: string) {
   const { deal } = await addLinkedDeal(request, name, { stage: "proposal" });
   const product = await findProduct(request, "Standard license, per user per year");
@@ -62,7 +61,6 @@ async function addDraft(request: APIRequestContext, name: string) {
   return addQuote(request, deal.id, [line, line]);
 }
 
-/** A draft's page and an issued invoice's, from the sample invoices. */
 async function invoicePaths(request: APIRequestContext) {
   const invoices: { id: number; shows_as: string }[] = await (await request.get("/api/invoices")).json();
   const first = (shows: string) => invoices.find((invoice) => invoice.shows_as === shows)!.id;
@@ -73,7 +71,6 @@ function sidewaysOverflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
-/** The Company settings page, once its form has the settings in it. */
 async function openSettings(page: Page) {
   await page.goto("/settings");
   await expect(page.getByLabel("Company name")).toHaveValue(/./);
@@ -107,7 +104,6 @@ test("the top bar's sections show their icons from 1536px wide, and only their l
 
 test("a walk through every screen and main action logs no console errors", async ({ page, request }) => {
   const { deal, contact, organization } = await addLinkedDeal(request, "Walked");
-  // From a supplier of its own, because a bill holds its organization, whose delete would then be refused.
   const supplier = await addOrganization(request, "Walked Supplies");
   const bill = await addBill(request, { organization_id: supplier.id, bill_number: "WALK-1" });
   for (const path of SECTIONS) {
@@ -146,7 +142,6 @@ test("a walk through every screen and main action logs no console errors", async
   await expect(column(page, "lost").locator('[data-deal="Walked"]')).toBeVisible();
   await page.waitForLoadState("networkidle");
 
-  // A quote: a draft saved, each of its dialogs opened, and a sent one's Accept.
   const draft = await addDraft(request, "Quoted");
   await page.goto(`/quotes/${draft.id}`);
   await page.locator("#quote-line-0-quantity").fill("3");
@@ -176,7 +171,6 @@ test("a walk through every screen and main action logs no console errors", async
   await expect(page.getByRole("dialog", { name: "New quote" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // An invoice: a draft's Add line and Issue invoice, and an issued one's Record payment.
   const [invoiceDraft, issued] = await invoicePaths(request);
   await page.goto(invoiceDraft);
   await page.getByRole("button", { name: "Add line" }).click();
@@ -191,7 +185,6 @@ test("a walk through every screen and main action logs no console errors", async
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // A save with nothing changed, which leaves the settings as they were.
   await openSettings(page);
   const saved = page.waitForResponse(
     (response) => response.request().method() === "PATCH" && new URL(response.url()).pathname === "/api/settings",
@@ -209,7 +202,6 @@ async function tabThrough(page: Page, presses: number) {
       const element = document.activeElement as HTMLElement | null;
       if (!element || element === document.body) return null;
       const style = getComputedStyle(element);
-      // cmdk labels its input through a hidden label element, and a checkbox sits in its label.
       const labelledBy = element.getAttribute("aria-labelledby");
       const label =
         element.getAttribute("aria-label") ??
@@ -230,7 +222,6 @@ async function tabThrough(page: Page, presses: number) {
 test("every control can be reached by Tab and shows a focus ring", async ({ page }) => {
   await page.goto("/organizations");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  // Past the nine sections, the search box, the menu, Add, the table's search and its headings.
   const table = await tabThrough(page, 24);
   for (const name of [
     "A Dashboard",
@@ -283,7 +274,6 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
   expect([...bills].some((name) => name.startsWith("BUTTON Mark paid bill "))).toBe(true);
 });
 
-/** Whether a chip's color differs from the surface behind it, the nearest one that has a color, so its shape shows. */
 function standsOut(chip: Locator) {
   return chip.evaluate((element) => {
     const colorOf = (node: Element) => getComputedStyle(node).backgroundColor;
@@ -330,7 +320,6 @@ test("a draft quote's form can be tabbed through, with a focus ring on each cont
   }
 });
 
-/** How many lines each element's text takes up. */
 function linesOf(elements: Locator) {
   return elements.evaluateAll((found) =>
     found.map((element) => {
@@ -380,7 +369,6 @@ test("the Company settings form can be tabbed through in order, with a focus rin
     .getByRole("banner")
     .getByRole("button", { name: `Menu for ${SIGNED_IN.name}` })
     .focus();
-  // Chrome steps through a date box's month, day and year, then its calendar button, so As of takes four presses.
   const reached = [...(await tabThrough(page, 15))];
   expect(reached).toEqual([
     "BUTTON Save settings",
@@ -426,7 +414,6 @@ test("a draft's form can be tabbed through in order, with a focus ring on each b
   ]);
 });
 
-/** Opens the dashboard from another screen and records the revenue line on every frame while it mounts. */
 async function lineFrames(page: Page) {
   await page.goto("/deals");
   await expect(page.locator("tbody tr").first()).toBeVisible();
@@ -471,8 +458,6 @@ test("after the browser reports offline, a drag and a follow-up tick still save"
 
   await page.goto("/pipeline");
   await expect(card(page, "Offline drag")).toBeVisible();
-  // Only the browser's report changes: the backend is still there on this computer,
-  // and that's exactly what TanStack Query would otherwise wrongly pause for.
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
 
   await dropAtEnd(page, "Offline drag", "qualified");
@@ -511,7 +496,6 @@ test.describe("a tab left open past midnight", () => {
     return day.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
-  /** Only the browser's clock moves, so the backend stays on today, as it does before midnight. */
   async function openBeforeMidnight(page: Page, path: string) {
     const tonight = new Date();
     tonight.setHours(23, 58, 0, 0);
@@ -573,7 +557,6 @@ test.describe("a tab left open past midnight", () => {
     await openBeforeMidnight(page, "/pipeline");
     await expect(card(page, "Due before the laptop slept")).toBeVisible();
 
-    // The clock jumps and no timer runs, which is what sleeping looks like to the page.
     const morning = new Date();
     morning.setDate(morning.getDate() + 1);
     morning.setHours(8, 0, 0, 0);

@@ -7,32 +7,22 @@ import { useNavigate } from "react-router";
 
 import { ApiError, api } from "../lib/api";
 
-/** How long typing has to pause before the search is sent (K3). */
 export const PAUSE_MS = 150;
 const SHOWN = 5;
 const LONGEST = 100;
 
-/** One result: every kind has an id and a name, and each area's results carry more, which its group shows. */
 export type SearchResult = { id: number; name: string; [field: string]: unknown };
 
-/**
- * One kind of record the box finds, as its area describes it. Methods rather than
- * arrow properties, so a group for a narrower result still fits in a list of groups.
- */
 export type SearchGroup<Result extends SearchResult = SearchResult> = {
-  /** Where the reply keeps this kind, which is also its section's address, such as "contacts". */
   kind: string;
   heading: string;
   address(id: number): string;
-  /** The one detail shown in muted ink at the end of the row (K5). */
   detail(result: Result): ReactNode;
-  /** A chip after the name, such as a deal's stage. */
   chip?(result: Result): ReactNode;
 };
 
 export type SearchResults = Record<string, { count: number; results: SearchResult[] }>;
 
-/** A reply with the text it answers, which may be an earlier one than the box now holds. */
 type Found = { text: string; results: SearchResults };
 
 type ShownGroup = { group: SearchGroup; count: number; results: SearchResult[] };
@@ -43,13 +33,11 @@ function shownGroups(groups: SearchGroup[], results: SearchResults): ShownGroup[
     .filter(({ count }) => count > 0);
 }
 
-/** "organizations, contacts and deals", from the groups' headings. */
 function kindsOf(groups: SearchGroup[], last: "and" | "or") {
   const words = groups.map((group) => group.heading.toLowerCase());
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}` : words.join("");
 }
 
-/** Keyed by the text, so a reply to an older search lands under its own key and never replaces a newer one. */
 function useFound(text: string) {
   return useQuery({
     queryKey: ["search", text],
@@ -65,7 +53,6 @@ function escapeForRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** The name with the part that matches in semibold (K5). */
 function Highlighted({ name, text }: { name: string; text: string }) {
   const match = new RegExp(escapeForRegExp(text), "iu").exec(name);
   if (!match) return name;
@@ -80,7 +67,6 @@ function Highlighted({ name, text }: { name: string; text: string }) {
 }
 
 const ROW = "flex cursor-pointer items-center gap-2 rounded-md px-2.5 data-[selected=true]:bg-page";
-// cmdk draws each group's heading itself, so it's styled from the group.
 const HEADING =
   "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-group-heading]]:leading-[18px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted";
 
@@ -155,12 +141,10 @@ function Results({ groups, found, failed, onOpen }: ResultsProps) {
   );
 }
 
-/** A lost connection has its own message across the top (N5), so the list adds none. */
 function failedHere(error: unknown) {
   return Boolean(error) && !(error instanceof ApiError && error.kind === "connection");
 }
 
-/** The search box in the top bar, and its results (K1 to K7), in the groups each area gives it. */
 export function Search({ groups }: { groups: SearchGroup[] }) {
   const navigate = useNavigate();
   const box = useRef<HTMLDivElement>(null);
@@ -171,8 +155,6 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
   const [open, setOpen] = useState(false);
   const search = useFound(wanted);
 
-  // While the next search loads, the last results stay, so the list doesn't blink at
-  // every pause. Clearing the box drops them, so a new search never starts from them.
   const [shown, setShown] = useState<Found>();
   if (search.data && search.data !== shown) setShown(search.data);
 
@@ -196,11 +178,9 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
     navigate(path);
   }
 
-  /** Opens the list, and tries a failed search again (K7). */
   function reopen() {
     if (text.trim() === "") return;
     setOpen(true);
-    // A held-down arrow key repeats, and each press joins the try already on its way.
     if (search.isError) void search.refetch({ cancelRefetch: false });
   }
 
@@ -209,7 +189,6 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
       if (open) setOpen(false);
       else type("");
     } else if (event.key === "ArrowDown") {
-      // cmdk moves through the results as well.
       reopen();
     }
   }
@@ -217,8 +196,6 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
   const failed = failedHere(search.error);
   const showing = open && (failed || shown !== undefined);
 
-  // cmdk always marks its input expanded, after any props given to it, so screen readers would
-  // hear the list as open while it's closed. Set here instead; React leaves it, as cmdk's value never changes.
   useLayoutEffect(() => {
     input.current?.setAttribute("aria-expanded", String(showing));
   }, [showing]);
@@ -245,7 +222,6 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
           <Popover.Content
             align="end"
             sideOffset={6}
-            // Focus stays in the box, where the arrow keys and Escape work, and Escape is handled there.
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => event.preventDefault()}
             onEscapeKeyDown={(event) => event.preventDefault()}

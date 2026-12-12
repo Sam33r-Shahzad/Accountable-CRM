@@ -15,10 +15,8 @@ export const DESIGNS: { key: InvoiceDesign; name: string }[] = [
   { key: "ledger", name: "Ledger" },
 ];
 
-/** The logo's checked type and size. Its bytes come from GET /settings/logo (B22). */
 export type SavedLogo = { media_type: string; width: number; height: number };
 
-/** The company settings (B1), as GET and PATCH /settings reply. The rate is text, such as "8.875" (B7). */
 export type CompanySettings = {
   company_name: string | null;
   address: string | null;
@@ -32,15 +30,12 @@ export type CompanySettings = {
   invoice_design: InvoiceDesign;
   accent_color: string;
   logo: SavedLogo | null;
-  /** The cash at the start of opening_balance_on, in whole cents and below zero if overdrawn. Both null with none (B23). */
   opening_balance_cents: number | null;
   opening_balance_on: string | null;
   updated_at: string;
-  /** Nobody, until someone saves them (B9, B13). */
   updated_by: Person | null;
 };
 
-/** The logo goes as base64 text, or null to remove it, and is left out to keep it. */
 export type SettingsRequest = Omit<CompanySettings, "updated_at" | "updated_by" | "logo"> & { logo?: string | null };
 
 const SETTINGS_KEY = ["settings"];
@@ -49,10 +44,6 @@ export function useCompanySettings() {
   return useQuery({ queryKey: SETTINGS_KEY, queryFn: () => api<CompanySettings>("/settings") });
 }
 
-/**
- * The saved logo as an address an image can show, read with the token. It's a data address,
- * so there's nothing to let go of afterwards. Read again whenever the settings change.
- */
 export function useSavedLogo(settings: CompanySettings | undefined) {
   const query = useQuery({
     queryKey: [...SETTINGS_KEY, "logo", settings?.updated_at],
@@ -66,7 +57,6 @@ export function useSavedLogo(settings: CompanySettings | undefined) {
   return settings?.logo ? (query.data ?? null) : null;
 }
 
-/** Saves the whole form. The reply shows at once, before everything is read again. */
 export function useSaveSettings() {
   const client = useQueryClient();
   return useWrite(async (values: SettingsRequest) => {
@@ -76,7 +66,6 @@ export function useSaveSettings() {
   });
 }
 
-// The backend checks the same rules, from the same cases in shared/settings-cases.json, and has the last word (B5).
 
 export const COMPANY_NAME_MESSAGE = "Enter the company name";
 export const RATE_RANGE_MESSAGE = "Enter a rate from 0 to 100%";
@@ -92,22 +81,16 @@ export const OPENING_AMOUNT_MISSING_MESSAGE = "Enter the opening balance";
 export const OPENING_DATE_MESSAGE = "Choose the date of the opening balance";
 export const OPENING_DATE_FUTURE_MESSAGE = "The date can't be in the future";
 
-// Digits with an optional point, and at least one digit: 8.875, 8, .5 or 5.
 const RATE_DIGITS = /^(?=\.?\d)(\d*)(?:\.(\d*))?$/;
 const MAX_DECIMAL_PLACES = 3;
 const PREFIX = /^[A-Za-z0-9-]{1,10}$/;
 const MAX_PAYMENT_TERMS = 365;
 
-/**
- * What's wrong with a typed tax rate, if anything. It's read from the digits, never
- * through Number(), so 8.875 can't become a binary fraction on the way (B7).
- */
 export function taxRateProblem(text: string): string | undefined {
   const match = RATE_DIGITS.exec(text.trim());
   if (!match) return RATE_RANGE_MESSAGE;
   const whole = match[1].replace(/^0+/, "");
   const places = (match[2] ?? "").replace(/0+$/, "");
-  // Up to two digits is under 100, and the only rate with three is exactly 100.
   const inRange = whole.length < 3 || (whole === "100" && places === "");
   if (!inRange) return RATE_RANGE_MESSAGE;
   if (places.length > MAX_DECIMAL_PLACES) return RATE_DECIMALS_MESSAGE;
@@ -126,17 +109,11 @@ export function prefixProblem(text: string, blankMessage: string): string | unde
 }
 
 function openingAmountProblem(typed: string): string | undefined {
-  // Read with no limit first, so an amount past it gets its own message.
   const cents = parseSignedPrice(typed, Infinity);
   if (cents === null) return OPENING_AMOUNT_MESSAGE;
   return Math.abs(cents) > MAX_CENTS ? OPENING_LIMIT_MESSAGE : undefined;
 }
 
-/**
- * The amount and its date go together, both blank for no opening balance, and a date changed to
- * one after today, the page's own as it's typed, is refused, while the saved one stays fine, as
- * the backend keeps it (B23, B24). Dates are yyyy-MM-dd, so they compare as text.
- */
 export function openingBalanceProblems(amount: string, on: string, today: string, savedOn: string | null): Problems {
   const typed = amount.trim();
   if (typed === "" && on === "") return {};
@@ -147,22 +124,16 @@ export function openingBalanceProblems(amount: string, on: string, today: string
   };
 }
 
-/** Whether a quote's number and an invoice's could ever be the same (B6). */
 export function prefixesClash(quote: string, invoice: string): boolean {
   const [q, i] = [quote.trim().toLowerCase(), invoice.trim().toLowerCase()];
   return q.startsWith(i) || i.startsWith(q);
 }
 
-/**
- * The logo as the form has it: kept as saved, a new file chosen, or removed. Only a new
- * one or a removal is sent (B18, B21). A new one's size is null if the browser can't read it.
- */
 export type LogoChoice =
   | { kind: "kept" }
   | { kind: "removed" }
   | { kind: "new"; name: string; base64: string; url: string; size: { width: number; height: number } | null };
 
-/** The form's boxes, all text as typed, so nothing is rounded or reformatted while it's edited. */
 export type SettingsValues = {
   company_name: string;
   address: string;
@@ -176,14 +147,12 @@ export type SettingsValues = {
   invoice_design: InvoiceDesign;
   accent_color: string;
   logo: LogoChoice;
-  /** Named as the API's fields are, so its messages land beside them, and typed text until it's sent. */
   opening_balance_cents: string;
   opening_balance_on: string;
 };
 
 type Problems = Partial<Record<keyof SettingsValues, string>>;
 
-/** Every field's message at once, the clash included, as the backend would give them (B4 to B6, B24). */
 export function settingsProblems(values: SettingsValues, today: string, savedOn: string | null): Problems {
   const email = values.email.trim();
   const problems: Problems = {
@@ -201,7 +170,6 @@ export function settingsProblems(values: SettingsValues, today: string, savedOn:
   return problems;
 }
 
-/** The form's checks, with today and the saved date for the opening balance's date. */
 export function settingsSchema(today: string, savedOn: string | null) {
   return z
     .object({
@@ -250,11 +218,6 @@ function blankToNull(text: string): string | null {
   return text.trim() || null;
 }
 
-/**
- * The rate goes as the typed text, so it reaches the backend exactly as typed (B7). The opening
- * balance goes as whole cents, or null with its date when both are blank, which removes it (B23).
- * The checks have already refused one without the other.
- */
 export function toRequest(values: SettingsValues): SettingsRequest {
   return {
     company_name: values.company_name.trim(),
@@ -274,7 +237,6 @@ export function toRequest(values: SettingsValues): SettingsRequest {
   };
 }
 
-/** Only a change to the logo is sent, so a save of the other settings never sends its bytes again. */
 function logoRequest(logo: LogoChoice): Pick<SettingsRequest, "logo"> {
   if (logo.kind === "new") return { logo: logo.base64 };
   if (logo.kind === "removed") return { logo: null };

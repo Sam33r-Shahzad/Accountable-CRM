@@ -15,7 +15,7 @@ from accountable.months import last_months, month_key
 router = APIRouter()
 
 RECENT = 10
-FUNNEL_STAGES = rules.STAGES[:5]  # New to Won. Lost isn't a step on the way to a sale.
+FUNNEL_STAGES = rules.STAGES[:5]
 
 
 def whole_percent(part: int, whole: int) -> int:

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { MONEY_LABEL, REVENUE_MARGIN, funnelWidths, moneyLabelOnFill, revenueEdges, revenueY } from "./geometry";
 
-// The mockup's funnel figures, and the funnel's width at each window size.
 const VALUES = [1920500, 1573500, 1100500, 754500, 494500];
 const AT_1440 = 572;
 const AT_1280 = 472;
@@ -69,7 +68,6 @@ describe("revenueY", () => {
 
 describe("moneyLabelOnFill", () => {
   const { rise, height } = MONEY_LABEL;
-  /** The grid line whose label's middle sits this many pixels below the fill's top. */
   const lineBelowTop = (fillTop: number, pixels: number) => fillTop + pixels + rise + height / 2;
 
   it("puts a label well under the fill's top on the fill", () => {
@@ -87,9 +85,7 @@ describe("moneyLabelOnFill", () => {
   });
 
   it("goes by the middle of a label the fill's top runs across", () => {
-    // The grid line is under the fill's top, but most of the label is above it.
     expect(moneyLabelOnFill(100 + rise, 100)).toBe(false);
-    // The fill's top runs through the label's upper half.
     expect(moneyLabelOnFill(100 + rise + height - 1, 100)).toBe(true);
   });
 });

@@ -34,7 +34,6 @@ export type CashFlowReply = {
   months: MonthReply[];
 };
 
-/** One of the 15 months, with its sums read as BigInts. */
 export type CashMonth = {
   month: string;
   label: string;
@@ -50,19 +49,16 @@ export type CashMonth = {
   expectedOutCount: number;
   likely: bigint;
   likelyCount: number;
-  /** At the month's end, or null before the opening balance's month or with none (Y9, Y10). */
   balance: bigint | null;
   balanceWithDeals: bigint | null;
 };
 
-/** The cash flow as the backend works it out for its today (Y1 to Y22). The page adds nothing up. */
 export type CashFlow = {
   today: string;
   opening: { balance: bigint; on: string } | null;
   cashToday: bigint | null;
   forecastEnd: bigint | null;
   forecastEndWithDeals: bigint | null;
-  /** The last 12 months, oldest first, then the 3 after this one. */
   months: CashMonth[];
 };
 
@@ -104,10 +100,6 @@ function readCashFlow(reply: CashFlowReply): CashFlow {
   };
 }
 
-/**
- * Keyed by the day, so it's read again when the day changes (Y19), keeping the chart
- * from the day before on screen until the new one arrives.
- */
 export function useCashFlow() {
   const today = useToday();
   return useQuery({
@@ -132,23 +124,18 @@ export type GroupReply = { total_cents: CentsSum; items: ItemReply[] };
 
 export type ExpectedReply = { month: string; coming_in: GroupReply; going_out: GroupReply; likely_deals: GroupReply };
 
-/** An invoice, a bill or a deal expected in a month, with the day it's expected. */
 export type ExpectedItem = {
   id: number;
-  /** An invoice's number, a bill's bill number or a deal's name. */
   name: string;
   organization: string | null;
-  /** An invoice's or a bill's due date, or a deal's close date. */
   dueOn: string;
   expectedOn: string;
   cents: bigint;
-  /** For an invoice, its customer's average days paid late (Y6). */
   daysPaidLate: number | null;
 };
 
 export type ExpectedGroup = { total: bigint; items: ExpectedItem[] };
 
-/** What's expected in this month or one of the three after it (Y17), each group in expected date order. */
 export type Expected = { month: string; comingIn: ExpectedGroup; goingOut: ExpectedGroup; likelyDeals: ExpectedGroup };
 
 function readGroup(group: GroupReply): ExpectedGroup {
@@ -175,7 +162,6 @@ function readExpected(reply: ExpectedReply): Expected {
   };
 }
 
-/** A month's list, read as its dialog opens (Y17). */
 export function useExpected(month: string) {
   const today = useToday();
   return useQuery({

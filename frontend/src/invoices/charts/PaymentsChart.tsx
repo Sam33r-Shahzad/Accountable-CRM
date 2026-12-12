@@ -18,7 +18,6 @@ import { price } from "../../lib/money";
 import { plural } from "../../lib/words";
 import type { Money } from "../queries";
 
-/** A month, with its sum as a number for drawing its column. */
 type Month = Money["payments"][number] & { drawn: number };
 
 type TipProps = { active?: boolean; payload?: { payload: Month }[]; last: string };
@@ -30,14 +29,9 @@ function Tip({ active, payload, last }: TipProps) {
   return <ChartTooltip value={price(BigInt(month.cents))} label={label} />;
 }
 
-/**
- * The payments received in each of the last 12 months, in ink with this month in the soft bar
- * color, laid out as the spending chart beside it is (V29).
- */
 export function PaymentsChart({ months }: { months: Money["payments"] }) {
   const { ref, size } = useSize();
   const last = months.length - 1;
-  // Near enough for a column's height, however large. The tooltip's figure is exact.
   const data: Month[] = months.map((month) => ({ ...month, drawn: Number(month.cents) }));
   const top = niceTop(Math.max(...data.map((month) => month.drawn), 1));
   const ticks = [top / 2, top];

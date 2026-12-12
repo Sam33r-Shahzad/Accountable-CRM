@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-// The chosen design's own icons, from docs/mockups/shared.js. Icons the design
-// doesn't show, such as edit and delete, come from lucide-react.
 const PATHS = {
   dashboard: (
     <>

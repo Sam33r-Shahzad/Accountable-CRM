@@ -60,7 +60,6 @@ function namesIn(stage: Stage) {
     .map((link) => link.dataset.deal);
 }
 
-/** Focuses the card, then presses each key in turn, as a person would. */
 async function press(name: string, ...keys: string[]) {
   card(name).focus();
   const person = user();
@@ -239,7 +238,6 @@ describe("moving a card with the keyboard", () => {
 });
 
 describe("after a drop", () => {
-  /** A board of three cards, and the order it has once A has moved below B. */
   function threeCards() {
     const [a, b, c] = [deal("A", "proposal"), deal("B", "proposal"), deal("C", "proposal")];
     const board = showBoard([a, b, c]);

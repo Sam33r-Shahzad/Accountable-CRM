@@ -39,7 +39,6 @@ const FORM_ID = "quote-form";
 const VALID_FOR_DAYS = 30;
 const SECONDARY = "btn btn-secondary bg-panel";
 
-/** The Create invoice button and the invoice line, handed in by App.tsx so quotes/ imports nothing of invoices/ (Q38). */
 export type InvoiceControls = {
   Button: ComponentType<InvoiceProps>;
   Line: ComponentType<InvoiceProps>;
@@ -50,14 +49,12 @@ function invoiceProps(quote: QuoteDetail): InvoiceProps {
   return { quoteId: quote.id, number: quote.number, status: quote.status, dealStage: quote.deal.stage };
 }
 
-/** A quote's page, at /quotes/7 (Q28). */
 export function Quote({ invoice }: { invoice?: InvoiceControls }) {
   const id = recordId(useParams().id);
   if (id === null) return <MissingRecord word="quote" to="/quotes" section="Quotes" />;
   return <QuoteRecord key={id} id={id} invoice={invoice} />;
 }
 
-/** A new draft's page, at /quotes/new?deal=12. Nothing is saved, and no number taken, until Save quote (Q9). */
 export function NewDraft() {
   const [params] = useSearchParams();
   const dealId = recordId(params.get("deal") ?? undefined);
@@ -65,7 +62,6 @@ export function NewDraft() {
   return <NewDraftOn key={dealId} dealId={dealId} />;
 }
 
-/** How quotes look, from Company settings as they are now, with the logo's image once it's read (Q31). */
 function useQuoteLook() {
   const settings = useCompanySettings();
   const logoUrl = useSavedLogo(settings.data);
@@ -79,7 +75,6 @@ function useQuoteLook() {
 function QuoteRecord({ id, invoice }: { id: number; invoice?: InvoiceControls }) {
   const quote = useQuote(id);
   const appearance = useQuoteLook();
-  // Whether the draft's form holds changes not yet saved, which a teammate sending the quote mustn't throw away (Q21).
   const [unsaved, setUnsaved] = useState(false);
   if (quote.error instanceof ApiError && quote.error.kind === "missing") {
     return <MissingRecord word="quote" to="/quotes" section="Quotes" />;
@@ -135,7 +130,6 @@ function ClosedDeal({ deal }: { deal: DealLink }) {
 
 type HeaderProps = { title: string; number?: boolean; chip?: ReactNode; deal: DealLink; children?: ReactNode };
 
-/** The quote's number in JetBrains Mono, or "New quote", its chip, its deal under it, and its buttons. */
 function QuoteHeader({ title, number, chip, deal, children }: HeaderProps) {
   return (
     <div className="flex flex-none items-start gap-[18px] px-6 pt-3 pb-2.5">
@@ -154,11 +148,6 @@ function QuoteHeader({ title, number, chip, deal, children }: HeaderProps) {
   );
 }
 
-/**
- * The details panel and the form at 480px, and the preview beside them, staying in view as the form
- * scrolls and scrolling by itself. Its scrollbar is in the paper's colors, because dark mode's would
- * be a dark bar beside the white sheet.
- */
 function QuoteColumns({ side, preview }: { side: ReactNode; preview: ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(0,480px)_minmax(0,1fr)] items-start gap-3 px-5 pb-4">
@@ -181,7 +170,6 @@ function DateDetail({ label, day }: { label: string; day: string }) {
   );
 }
 
-/** Date, Valid until on any quote but a draft, whose form has it, then Sent, Accepted or Declined (Q28). */
 function DetailsPanel({ quote, invoice }: { quote: QuoteDetail; invoice?: InvoiceControls }) {
   return (
     <SidePanel title="Details">
@@ -199,10 +187,6 @@ function DetailsPanel({ quote, invoice }: { quote: QuoteDetail; invoice?: Invoic
   );
 }
 
-/**
- * Saves the form if its checks pass, once however quickly it's asked (F10). Errors go beside their
- * boxes, and anything typed while the save was on its way stays (Q19).
- */
 function useSaveForm(
   { form, takeSaved }: ReturnType<typeof useQuoteForm>,
   target: { dealId: number } | { id: number },
@@ -211,10 +195,8 @@ function useSaveForm(
   const notify = useNotify();
   const saving = useRef(false);
 
-  /** The saved quote and anything typed while the save was on its way, or null if it wasn't saved. */
   async function saveForm(): Promise<{ saved: QuoteDetail; typed: Carried | null } | null> {
     if (!(await form.trigger(undefined, { shouldFocus: true }))) return null;
-    // A copy, because getValues() shares the lines with the form, which go on changing as they're typed in.
     const sent = structuredClone(form.getValues());
     try {
       const saved = await save.mutateAsync(toRequest(sent));
@@ -225,7 +207,6 @@ function useSaveForm(
     }
   }
 
-  /** Save quote, by its button or Enter in a one-line box. */
   async function submit(
     event: FormEvent<HTMLFormElement>,
     onSaved?: (saved: QuoteDetail, typed: Carried | null) => void,
@@ -277,7 +258,6 @@ function NewDraftForm({ start, look }: { start: NewQuote; look: QuoteLook }) {
               form={form}
               id={FORM_ID}
               onSubmit={(event) =>
-                // The saved draft's page takes on anything typed while the save was on its way (Q19).
                 submit(event, (saved, typed) => navigate(`/quotes/${saved.id}`, { replace: true, state: typed }))
               }
             />
@@ -304,11 +284,9 @@ type Dialog = "send" | "accept" | "decline" | null;
 
 type CommonProps = {
   quote: QuoteDetail;
-  /** Saves a changed draft before the download. Resolves false if it couldn't. */
   saveFirst: () => Promise<boolean>;
 };
 
-/** Copy to new draft and Download PDF, which every quote has, Copy only while its deal is open (Q25, Q30). */
 function CommonButtons({ quote, saveFirst }: CommonProps) {
   const copy = useCopyQuote();
   const notify = useNotify();
@@ -373,10 +351,6 @@ function DraftHeader({ quote, pending, saveFirst, onAsk }: DraftHeaderProps) {
   );
 }
 
-/**
- * The header and a notice for a draft that a teammate sent, accepted or declined while something
- * typed here was still unsaved. What was typed stays on screen, with nothing to save it (Q21).
- */
 function ChangedMeanwhile({ quote, onLetGo }: { quote: QuoteDetail; onLetGo: () => void }) {
   const today = useToday();
   return (
@@ -399,7 +373,6 @@ function ChangedMeanwhile({ quote, onLetGo }: { quote: QuoteDetail; onLetGo: () 
   );
 }
 
-/** What a new draft's first save handed to this page in the address's state, if it opened it. */
 function carriedFrom(state: unknown): Carried | null {
   return state !== null && typeof state === "object" && "values" in state ? (state as Carried) : null;
 }
@@ -411,14 +384,9 @@ async function saveNothing(event: FormEvent<HTMLFormElement>) {
 type DraftProps = {
   quote: QuoteDetail;
   look: QuoteLook;
-  /** Says whether the form holds changes not yet saved. */
   onUnsaved: (unsaved: boolean) => void;
 };
 
-/**
- * A draft, its form beside its live preview. If the quote stops being a draft while something
- * typed here is unsaved, such as when a teammate sends it, the form stays until it's let go (Q21).
- */
 function DraftQuote({ quote, look, onUnsaved }: DraftProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -435,12 +403,10 @@ function DraftQuote({ quote, look, onUnsaved }: DraftProps) {
 
   useEffect(() => onUnsaved(isDirty), [isDirty, onUnsaved]);
 
-  // Taken once, so coming back to this address later doesn't bring back what has since been saved.
   useEffect(() => {
     if (carried) navigate(location.pathname, { replace: true, state: null });
   }, [carried, location.pathname, navigate]);
 
-  /** Mark as sent and Download PDF save a changed draft first, so what's sent is what's on screen. */
   async function saveIfChanged() {
     return !form.formState.isDirty || (await saveForm()) !== null;
   }
@@ -514,7 +480,6 @@ function DraftQuote({ quote, look, onUnsaved }: DraftProps) {
   );
 }
 
-/** A sent, accepted or declined quote: the quote with no form, because only a draft can be changed (Q21). */
 function FixedQuote({ quote, look, invoice }: { quote: QuoteDetail; look: QuoteLook; invoice?: InvoiceControls }) {
   const today = useToday();
   const status = shownStatus(quote, today);
@@ -524,7 +489,6 @@ function FixedQuote({ quote, look, invoice }: { quote: QuoteDetail; look: QuoteL
   const notify = useNotify();
   const [dialog, setDialog] = useState<Dialog>(null);
   const waiting = quote.status === "sent";
-  // Unknown until read, so Accept's dialog never leaves out a quote it would decline (Q22, N6).
   const declining =
     dealQuotes.data?.filter((other) => other.status === "sent" && other.id !== quote.id).map((other) => other.number) ??
     null;

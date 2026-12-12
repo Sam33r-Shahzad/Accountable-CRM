@@ -61,7 +61,6 @@ async function chooseSupplier(name: string) {
   await user().click(await screen.findByRole("option", { name }));
 }
 
-/** Everything a new bill needs, leaving the dates as they start. */
 async function fillIn({ amount = "1,240", tax = "" } = {}) {
   await chooseSupplier("Northwind Software");
   await user().type(field("Bill number"), "INV-0042");

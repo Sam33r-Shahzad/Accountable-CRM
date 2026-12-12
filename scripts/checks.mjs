@@ -1,19 +1,3 @@
-// Runs the layers behind npm test and npm run check, in three stages, then one summary.
-// npm run e2e runs only stage 2, for the tests it's given.
-//
-// 1. The quick layers, side by side: the code checks (npm run check only), the type
-//    checks and the unit tests with their coverage.
-// 2. The end-to-end tests, on as many workers as this machine can run well, shared
-//    with any other test runs on it, such as one in another worktree.
-// 3. The speed tests, alone, because their timings need a quiet machine. They wait
-//    until no other run on this computer is busy, and other runs wait for them.
-//
-// No more than two runs on this computer go at once, and the rest wait their turn before
-// stage 1, because more overload it.
-//
-// The database path and the slot, which says which ports this run's servers use, are
-// chosen here, once, because Playwright reads its config again in every worker: a path
-// made there would differ between the servers and the resets.
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -29,15 +13,12 @@ const node = process.execPath;
 const bin = (...parts) => path.join(ROOT, "node_modules", ...parts);
 const playwright = bin("@playwright", "test", "cli.js");
 
-// The root holds TypeScript 6 for typescript-eslint, which can't read TypeScript 7 yet,
-// so the type check asks for the frontend's own TypeScript.
 const frontendRequire = createRequire(path.join(ROOT, "frontend", "package.json"));
 const tsc = path.join(path.dirname(frontendRequire.resolve("typescript/package.json")), "bin", "tsc");
 
 const GITLEAKS_HELP =
   "The secrets check needs gitleaks, which isn't installed. Install it from https://github.com/gitleaks/gitleaks#installing and try again.";
 
-// Captured output loses its color unless the runner is told it's still wanted.
 const color = process.stdout.isTTY && !process.env.NO_COLOR ? { FORCE_COLOR: "1" } : {};
 
 const codeChecks = [
@@ -107,7 +88,6 @@ function browserLayer(name, project, count, report, text) {
     env: {
       ACCOUNTABLE_TEST_WORKERS: String(count),
       ACCOUNTABLE_E2E_REPORT: report(file),
-      // Outside the temporary folder, which goes at the end, so it's still there to read.
       ACCOUNTABLE_E2E_HTML: path.join(ROOT, "playwright-report", project),
     },
     read: () => readPlaywright(text(file)),
@@ -136,7 +116,6 @@ function run(layer, env, failuresOnly) {
     try {
       results = layer.read?.() ?? null;
     } catch {
-      // Nothing written, or something unreadable. Summarize treats both as a failure.
     }
     return { name: layer.name, code, ms: performance.now() - began, runsTests: Boolean(layer.read), results };
   });
@@ -159,7 +138,6 @@ function plural(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-/** The end-to-end tests, sharing the machine with any other busy runs. Playwright's own args, such as a file or -g, pick which. */
 async function runEndToEnd(thisRun, env, report, text, args = []) {
   const otherRuns = await thisRun.otherBusyRuns();
   const workers = chooseBrowserWorkers(otherRuns);
@@ -169,7 +147,6 @@ async function runEndToEnd(thisRun, env, report, text, args = []) {
   return run({ ...layer, args: [...layer.args, ...args] }, env);
 }
 
-/** The end-to-end tests, then the speed tests once the machine is quiet. */
 async function runBrowserTests(thisRun, env, report, text) {
   const endToEnd = await runEndToEnd(thisRun, env, report, text);
 
@@ -193,7 +170,6 @@ function whyWaiting({ waitingFor, ahead }) {
   return `Waiting for a turn. ${TURNS} test runs at a time can go on this computer, and ${place}.`;
 }
 
-/** Waits for this run's turn, saying why each time the reason changes, and how long it waited once it has the turn. */
 async function waitForTurn(thisRun) {
   const began = performance.now();
   let waited = false;
@@ -206,11 +182,6 @@ async function waitForTurn(thisRun) {
   if (waited) console.log(`\nGot a turn after waiting ${duration(performance.now() - began)}.\n`);
 }
 
-/**
- * Takes a slot, makes the temporary folder and the environment every layer runs in, and
- * waits for a turn. mostWorkers is the most this run could have, and their ports
- * have to be free in the slot it takes.
- */
 async function startRun(mostWorkers) {
   setup();
   const startedAt = performance.now();
@@ -222,14 +193,11 @@ async function startRun(mostWorkers) {
   const report = (name) => path.join(folder, name);
   const text = (file) => readFileSync(report(file), "utf8");
 
-  // Without the shared app's settings, so no check or test can reach Supabase.
   const env = {
     ...localEnv(),
     ACCOUNTABLE_DB: report("test.db"),
     ACCOUNTABLE_TEST_SLOT: String(thisRun.slot),
-    // Kept between runs to save filling it each time, and apart from the cache npm run dev uses.
     ACCOUNTABLE_VITE_CACHE: path.join(ROOT, "node_modules", ".vite-test"),
-    // A file saved mid-run, by the person, an agent or a teammate, would otherwise reload pages mid-test.
     ACCOUNTABLE_VITE_WATCH: "off",
   };
 
@@ -244,7 +212,6 @@ function finishRun({ startedAt, folder }, finished, { othersBusy = false } = {})
   process.exit(summary.passed ? 0 : 1);
 }
 
-/** Looks every few seconds for another busy run. Resolves true, once stopped, if it ever saw one. */
 function watchForOtherRuns(thisRun) {
   let seen = false;
   const look = async () => {
@@ -259,15 +226,10 @@ function watchForOtherRuns(thisRun) {
   };
 }
 
-/**
- * Runs the type checks and unit tests, plus the code checks and the browser tests when asked.
- * With failuresOnly, a check that passes shows only its line in the summary.
- */
 export async function runChecks({ withCodeChecks, withBrowserTests, failuresOnly = false }) {
   const started = await startRun(withBrowserTests ? chooseBrowserWorkers() : 0);
   const { thisRun, report, text, env } = started;
 
-  // Another run's tests slow these down, and the summary says so beside the slow ones.
   const stopWatching = watchForOtherRuns(thisRun);
   const quickLayers = [...(withCodeChecks ? codeChecks : []), ...unitLayers(report, text)];
   const finished = await Promise.all(quickLayers.map((layer) => run(layer, env, failuresOnly)));
@@ -277,7 +239,6 @@ export async function runChecks({ withCodeChecks, withBrowserTests, failuresOnly
   finishRun(started, finished, { othersBusy });
 }
 
-/** npm run e2e: only the end-to-end tests that Playwright's args pick, such as a file or -g, on servers and a database of their own. */
 export async function runChosenEndToEnd(args) {
   const started = await startRun(chooseBrowserWorkers());
   const { thisRun, report, text, env } = started;

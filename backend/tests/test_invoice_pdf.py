@@ -132,7 +132,7 @@ def test_the_fonts_are_carried_in_the_file_cut_down_and_its_title_is_the_number(
     for font in used.values():
         descriptor = font.get_object()["/FontDescriptor"].get_object()
         assert "/FontFile2" in descriptor
-        assert "+" in descriptor["/FontName"]  # A subset's name starts with its own tag.
+        assert "+" in descriptor["/FontName"]
 
 
 @pytest.fixture(scope="module")

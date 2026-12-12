@@ -1,6 +1,3 @@
-# The merging agent. After each merge into main, it brings the factory's other open pull requests up
-# to date: it merges main into each branch, resolves any conflicts, fixes what breaks and runs
-# npm run check:quick. Run it by hand for one branch from the Actions tab.
 
 name: Merging agent
 
@@ -33,7 +30,6 @@ jobs:
           if [ -n "$ONE" ]; then
             BRANCHES=$(jq -cn --arg b "$ONE" '[$b]')
           else
-            # Finished factory pull requests only: drafts are still being built.
             BRANCHES=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base "$BASE" --label factory \
               --json headRefName,isDraft --jq '[.[] | select(.isDraft | not) | .headRefName]')
           fi
@@ -84,15 +80,12 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
         if: steps.behind.outputs.behind == 'true'
 
-      # The factory's own scripts and prompts always come from the default branch, never from the
-      # branch being worked on, so a change can't rewrite the factory's rules for itself.
       - name: Use the factory's scripts from the default branch
         if: steps.behind.outputs.behind == 'true'
         run: |
           git archive "origin/$BASE" .github/factory | tar -x -C "$RUNNER_TEMP"
           echo "FACTORY=$RUNNER_TEMP/.github/factory" >> "$GITHUB_ENV"
 
-      # npm run check:quick looks for secrets with gitleaks, as the project's CI does.
       - name: Install gitleaks
         if: steps.behind.outputs.behind == 'true'
         env:

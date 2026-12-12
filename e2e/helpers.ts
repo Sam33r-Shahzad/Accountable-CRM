@@ -11,7 +11,6 @@ import { stackFor } from "../scripts/test-plan.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** This Playwright worker's own servers and database, in the ports this run holds. */
 export const stack = stackFor({
   slot: Number(process.env.ACCOUNTABLE_TEST_SLOT),
   worker: Number(process.env.TEST_PARALLEL_INDEX ?? 0),
@@ -21,10 +20,8 @@ const stackEnv = { ...process.env, ACCOUNTABLE_DB: stack.database };
 
 export const API = "/api";
 
-/** Where the local copy keeps its token in the browser. */
 export const SESSION_KEY = "accountable-session";
 
-/** The made-up teammate each test starts signed in as, unless it says otherwise. */
 export const SIGNED_IN = { id: "teammate-alex-rivera", name: "Alex Rivera" };
 
 function database(command: "seed" | "empty") {
@@ -35,7 +32,6 @@ function database(command: "seed" | "empty") {
   });
 }
 
-/** Puts the test database back to the sample data. */
 export function resetToSampleData() {
   database("seed");
 }
@@ -60,14 +56,12 @@ async function post<T>(request: APIRequestContext, route: string, data: unknown)
 
 export type Teammate = { id: string; name: string; email: string; initials: string };
 
-/** The local copy's made-up teammates. Listing them needs no token. */
 export async function teammates(request: APIRequestContext): Promise<Teammate[]> {
   const reply = await request.get(`${API}/local/teammates`);
   if (!reply.ok()) throw new Error(`GET /local/teammates failed: ${reply.status()} ${await reply.text()}`);
   return reply.json();
 }
 
-/** A token for the teammate with this id or name, or this email for one with no display name. */
 export async function tokenFor(request: APIRequestContext, teammate: string) {
   const found = (await teammates(request)).find((each) => [each.id, each.name, each.email].includes(teammate));
   if (!found) throw new Error(`The local copy has no teammate called ${teammate}`);
@@ -75,14 +69,12 @@ export async function tokenFor(request: APIRequestContext, teammate: string) {
   return token;
 }
 
-/** Signs the page in as another teammate, as if they'd signed in earlier on this browser. Call it once the page is on the app. */
 export async function signInAs(page: Page, teammate: string) {
   const token = await tokenFor(page.request, teammate);
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [SESSION_KEY, token]);
   await page.reload();
 }
 
-/** Signs in on the local copy's sign-in screen, by choosing a teammate. */
 export async function chooseTeammate(page: Page, teammate: string) {
   await page.getByRole("button", { name: teammate }).click();
 }
@@ -117,7 +109,6 @@ export function addActivity(request: APIRequestContext, values: object) {
   return post<{ id: number }>(request, "/activities", values);
 }
 
-/** A product at $100.00 unless the values say otherwise. active: false archives it once it's added. */
 export async function addProduct(request: APIRequestContext, name: string, values: { active?: boolean } & object = {}) {
   const { active = true, ...fields } = values;
   const product = await post<{ id: number; name: string }>(request, "/products", {
@@ -144,7 +135,6 @@ type BillFields = {
   paid_on?: string;
 };
 
-/** A software bill for $100.00, dated today and so due in 30 days, unless the values say otherwise. */
 export function addBill(request: APIRequestContext, values: BillFields) {
   return post<{ id: number; bill_number: string; total_cents: number; paid_on: string | null }>(request, "/bills", {
     bill_number: "INV-0001",
@@ -155,7 +145,6 @@ export function addBill(request: APIRequestContext, values: BillFields) {
   });
 }
 
-/** The opening balance the cash flow counts from, in whole cents, as of a yyyy-MM-dd day, or null for both to remove it (B23). */
 export async function setOpeningBalance(request: APIRequestContext, cents: number | null, on: string | null) {
   const reply = await request.patch(`${API}/settings`, {
     data: { opening_balance_cents: cents, opening_balance_on: on },
@@ -163,7 +152,6 @@ export async function setOpeningBalance(request: APIRequestContext, cents: numbe
   if (!reply.ok()) throw new Error(`PATCH /settings failed: ${reply.status()} ${await reply.text()}`);
 }
 
-/** An organization, a contact and a deal, for tests that need one of each. */
 export async function addLinkedDeal(request: APIRequestContext, name: string, deal: Partial<DealFields> = {}) {
   const organization = await addOrganization(request, `${name} Ltd`);
   const contact = await addContact(request, `${name} Contact`, organization.id);
@@ -175,7 +163,6 @@ export async function addLinkedDeal(request: APIRequestContext, name: string, de
   return { organization, contact, deal: added };
 }
 
-/** A deal by its name, such as one from the sample data. */
 export async function findDeal(request: APIRequestContext, name: string) {
   const reply = await request.get(`${API}/deals`);
   const deals: { id: number; name: string; stage: string; organization_id: number | null }[] = await reply.json();
@@ -184,7 +171,6 @@ export async function findDeal(request: APIRequestContext, name: string) {
   return found;
 }
 
-/** A product from the price list by its name, such as one from the sample data. */
 export async function findProduct(request: APIRequestContext, name: string) {
   const reply = await request.get(`${API}/products`);
   const products: { id: number; name: string; unit_price_cents: number }[] = await reply.json();
@@ -195,7 +181,6 @@ export async function findProduct(request: APIRequestContext, name: string) {
 
 export type QuoteLineFields = { product_id: number; quantity: number; unit_price_cents: number };
 
-/** A new draft on the deal, with these lines, for tests that need a quote in a given state. */
 export function addQuote(request: APIRequestContext, deal_id: number, lines: QuoteLineFields[]) {
   return post<{ id: number; number: string }>(request, "/quotes", { deal_id, lines });
 }
@@ -204,7 +189,6 @@ export function sendQuote(request: APIRequestContext, id: number) {
   return post<{ id: number; number: string }>(request, `/quotes/${id}/send`, {});
 }
 
-/** A downloaded PDF's text, page by page with a form feed between, read back with pypdf. */
 export function pdfText(file: string) {
   return execFileSync("uv", ["run", "--no-sync", "python", "backend/tests/pdf_text.py", file], {
     cwd: ROOT,
@@ -213,7 +197,6 @@ export function pdfText(file: string) {
 }
 
 export async function chooseInPicker(page: Page, label: string, name: string) {
-  // Exact, or "Organization" would also find the top bar's search box.
   await page.getByRole("combobox", { name: label, exact: true }).click();
   await page
     .getByRole("dialog")
@@ -239,7 +222,6 @@ export async function cardOrder(page: Page, stage: string) {
 
 type Spot = { x: number; y: number };
 
-/** Drags with several small moves, because dnd-kit needs to see the pointer travel. */
 export async function dragTo(page: Page, name: string, spot: Spot) {
   const box = (await card(page, name).boundingBox())!;
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -251,13 +233,11 @@ export async function dragTo(page: Page, name: string, spot: Spot) {
   await page.mouse.up();
 }
 
-/** Drops just above the named card. */
 export async function dropAbove(page: Page, name: string, target: string) {
   const box = (await card(page, target).boundingBox())!;
   await dragTo(page, name, { x: box.x + box.width / 2, y: box.y + 4 });
 }
 
-/** Drops at the end of a column, scrolling it there first if it's long. */
 export async function dropAtEnd(page: Page, name: string, stage: string) {
   await page.getByTestId(`cards-${stage}`).evaluate((list) => {
     list.scrollTop = list.scrollHeight;
@@ -266,12 +246,6 @@ export async function dropAtEnd(page: Page, name: string, stage: string) {
   await dragTo(page, name, { x: box.x + box.width / 2, y: box.y + box.height - 20 });
 }
 
-/**
- * Moves a card, by dragging or with the keys, then waits until the server has saved
- * that move. The board shows a move before it's saved, and waiting for the network
- * to go quiet returns at once on a page that has already loaded. Moves are saved one
- * at a time, in order, so this also means every earlier move is saved.
- */
 export async function savedMove(page: Page, name: string, move: () => Promise<void>) {
   const id = await card(page, name).getAttribute("data-deal-id");
   const saved = page.waitForResponse(
@@ -283,7 +257,6 @@ export async function savedMove(page: Page, name: string, move: () => Promise<vo
   if (!reply.ok()) throw new Error(`Moving ${name} failed: ${reply.status()} ${await reply.text()}`);
 }
 
-/** Presses keys at a person's pace, so the board has drawn each step before the next. */
 export async function pressKeys(page: Page, ...keys: string[]) {
   for (const key of keys) {
     await page.keyboard.press(key);
@@ -294,10 +267,8 @@ export async function pressKeys(page: Page, ...keys: string[]) {
 export const COPY_WEB_PORT = stack.copyWebPort;
 export const COPY_API_PORT = stack.copyApiPort;
 export const COPY_URL = `http://127.0.0.1:${COPY_WEB_PORT}`;
-/** The address the app prints. Tests use the number, so a slow name lookup can't stall them. */
 export const COPY_ADDRESS = `http://localhost:${COPY_WEB_PORT}`;
 
-/** A separate copy of the app, for tests that stop and restart it. */
 export type AppCopy = {
   output: () => string;
   stop: (signal?: NodeJS.Signals) => Promise<number | null>;
@@ -341,7 +312,6 @@ export async function startCopy(database: string, extra: Record<string, string> 
   const deadline = Date.now() + 60_000;
   while (!output().includes("Accountable is running at")) {
     if (Date.now() > deadline || child.exitCode !== null) {
-      // Stopped like Ctrl+C, so a slow start doesn't leave servers on this worker's copy ports.
       child.kill("SIGINT");
       await exited;
       throw new Error(`The copy didn't start:\n${output()}`);
@@ -391,10 +361,6 @@ sys.stdin.read()
 connection.execute("COMMIT")
 `;
 
-/**
- * Makes saves really slow, the way a running npm run seed does, with nothing faked
- * in the browser. Saves wait until the function this returns is called.
- */
 export async function holdDatabaseWrites() {
   const child = spawn("uv", ["run", "--no-sync", "python", "-c", HOLD_WRITES], {
     cwd: ROOT,
@@ -413,7 +379,6 @@ export function fillToLimits() {
   });
 }
 
-/** Picks up a card and holds it over a spot, leaving the mouse button down. */
 export async function holdOver(page: Page, name: string, spot: Spot) {
   const box = (await card(page, name).boundingBox())!;
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -427,7 +392,6 @@ export async function holdOver(page: Page, name: string, spot: Spot) {
 type DraftLine = { product_id: number; quantity?: number; unit_price_cents?: number; description?: string | null };
 type Invoice = { id: number; number: string | null; total_cents: number; owed_cents: number };
 
-/** A draft on a won deal, with its Bill to filled in from the deal (V4, V5). */
 export function startInvoice(request: APIRequestContext, dealId: number) {
   return post<Invoice>(request, "/invoices", { deal_id: dealId });
 }
@@ -438,12 +402,10 @@ export async function saveDraft(request: APIRequestContext, invoiceId: number, b
   return (await reply.json()) as Invoice;
 }
 
-/** Issues a draft, saving these lines first if any are given. It's issued today, so it's never overdue. */
 export function issueInvoice(request: APIRequestContext, invoiceId: number, body: { lines?: DraftLine[] } = {}) {
   return post<Invoice>(request, `/invoices/${invoiceId}/issue`, body);
 }
 
-/** A won deal with an issued invoice of one line, for tests that need one. */
 export async function addIssuedInvoice(request: APIRequestContext, name: string, unitPriceCents = 100000) {
   const linked = await addLinkedDeal(request, name, { stage: "won", close_date: isoDay() });
   const product = await addProduct(request, `${name} product`, { unit_price_cents: unitPriceCents });

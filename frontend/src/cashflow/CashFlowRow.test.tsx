@@ -31,7 +31,6 @@ function reads(calls: Call[]) {
   return calls.filter((call) => call.path === "/cash-flow").length;
 }
 
-/** A figure's label, amount and what's under it, as one line. */
 function figure(label: string) {
   return row().getByText(label).parentElement?.textContent;
 }

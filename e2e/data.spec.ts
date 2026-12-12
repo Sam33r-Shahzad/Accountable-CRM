@@ -16,8 +16,6 @@ import {
   type AppCopy,
 } from "./helpers";
 
-// startCopy waits up to 60s for a copy to start on a busy machine, so anything that starts one
-// needs that and time for its own work. Hooks don't take the tests' timeout, so they set it too.
 const ONE_START_MS = 120_000;
 test.describe.configure({ mode: "serial", timeout: ONE_START_MS });
 
@@ -36,7 +34,6 @@ const TEAMMATES = ["Alex Rivera", "Dana Whitfield", "Theo Brandt", "robin@accoun
 
 let folder: ReturnType<typeof makeCopyFolder>;
 let copy: AppCopy;
-/** The copy's API, signed in as one of its teammates. The copy has its own key, so the fixture's token won't do. */
 let api: APIRequestContext;
 
 test.beforeAll(async ({ playwright }) => {
@@ -53,14 +50,12 @@ test.beforeAll(async ({ playwright }) => {
   });
 });
 
-// The copy goes first, and each step allows for beforeAll having stopped partway.
 test.afterAll(async () => {
   await copy?.stop();
   await api?.dispose();
   folder?.remove();
 });
 
-/** Restarts the copy. Left open, the page's Vite client reloads it as the server returns, cutting off the next goto. */
 async function restart(page: Page) {
   await page.goto("about:blank");
   await copy.stop();
@@ -71,13 +66,11 @@ async function goto(page: Page, path: string) {
   await page.goto(`${COPY_URL}${path}`);
 }
 
-/** Opens an address in a browser that hasn't signed in to the copy yet, and signs in there. */
 async function openSignedIn(page: Page, path: string) {
   await goto(page, path);
   await chooseTeammate(page, "Alex Rivera");
 }
 
-/** Checks a browser that has never signed in can still choose any of the four teammates. */
 async function expectAllTeammatesToChooseFrom(browser: Browser) {
   const context = await browser.newContext();
   try {
@@ -91,7 +84,6 @@ async function expectAllTeammatesToChooseFrom(browser: Browser) {
   }
 }
 
-/** Every account's balance in the copy's books, in cents. */
 async function booksOf(copyApi: APIRequestContext) {
   const { accounts } = (await (await copyApi.get("/api/books/balances")).json()) as {
     accounts: { key: string; type: string; balance_cents: string }[];
@@ -113,7 +105,6 @@ test("changes survive a restart, including a card's place on the board and being
   })();
   const [first, second, third] = order as string[];
 
-  // Saved before the restart, which would otherwise cut off the request.
   await savedMove(page, third, () => dropAbove(page, third, first));
   await expect
     .poll(() => cardOrder(page, "negotiation"))
@@ -164,7 +155,6 @@ test("npm run seed with the app running brings back the sample data and keeps th
   await expect(page.locator("tbody tr")).toHaveCount(10);
   await expect(page.getByRole("checkbox", { name: "Show archived (2)" })).not.toBeChecked();
 
-  // The sample quotes and invoices, with payments against them, filling invoices' side of the Money section (M3).
   await goto(page, "/quotes");
   await expect(page.locator("tbody tr").first()).toBeVisible();
   await goto(page, "/invoices");
@@ -174,7 +164,6 @@ test("npm run seed with the app running brings back the sample data and keeps th
   await expect(owed.getByRole("link", { name: /^Overdue/ })).toContainText(/\$[1-9][\d,]*\.\d\d/);
   await expect(page.getByRole("region", { name: "Payments received" }).getByRole("img")).toBeVisible();
 
-  // The sample bills: unpaid ones, overdue ones among them, and every part of the Money section full (M3).
   await goto(page, "/bills");
   await expect(page.getByRole("button", { name: /^All/ })).toHaveAccessibleName("All (85)");
   await expect(page.getByRole("button", { name: /^Overdue/ })).toHaveAccessibleName(/^Overdue \([3-9]\)$/);
@@ -191,7 +180,6 @@ test("npm run seed with the app running brings back the sample data and keeps th
   await expect(months).toHaveCount(12);
   for (const month of await months.all()) await expect(month.locator("td").last()).not.toHaveText("$0.00");
 
-  // The books are posted with the records, and balance (J10).
   const accounts = await booksOf(api);
   expectBalanced(accounts);
   expect(accounts.find(({ key }) => key === "receivable")!.cents).toBeGreaterThan(0n);
@@ -245,7 +233,6 @@ test("npm run empty with the app running keeps the teammates and leaves every sc
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 
-  // Only the opening balance's entry is left, so Cash is the settings' opening balance and the books balance (J10).
   const accounts = await booksOf(api);
   expectBalanced(accounts);
   const settings = (await (await api.get("/api/settings")).json()) as { opening_balance_cents: number };
@@ -315,7 +302,6 @@ test("from an empty database, the first organization, contact, deal, product, bi
   await expect(page.getByText("Quote saved.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "QT-0001" })).toBeVisible();
 
-  // An invoice needs a won deal (V4).
   await page.getByRole("link", { name: "First deal" }).first().click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Stage").selectOption("won");
@@ -328,7 +314,6 @@ test("from an empty database, the first organization, contact, deal, product, bi
   await expect(page.getByText("Draft saved.")).toBeVisible();
 });
 
-/** The first product as a line on a quote's or an invoice's draft, from the button that adds one. */
 async function addFirstProduct(page: Page, button: string) {
   await page.getByRole("button", { name: button }).click();
   await page.getByPlaceholder("Search products").fill("First product");

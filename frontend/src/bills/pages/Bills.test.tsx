@@ -32,7 +32,6 @@ function bill(
   };
 }
 
-// Today is Oct 31, 2026.
 const SUBSCRIPTION = bill(
   1,
   "Northwind Software",
@@ -76,7 +75,6 @@ function Address() {
   return <output data-testid="address">{location.pathname + location.search}</output>;
 }
 
-/** A backend holding these bills, whose saves change what the next read gets. */
 function backend(rows: BillRow[], routes: Record<string, unknown> = {}) {
   let held = rows;
   const saving = (id: number) => (body: unknown) => {

@@ -71,7 +71,6 @@ function issuedValues(invoice: InvoiceDetail, settings: CompanySettings): Docume
   };
 }
 
-/** A draft as it's being typed, with the dates it would have if issued today (V19, V27). */
 function draftValues(invoice: InvoiceDetail, settings: CompanySettings, values: DraftValues, today: string) {
   const lines = typedLines(values.lines).map((line) => ({ ...line, description: line.description.trim() || null }));
   return {
@@ -91,7 +90,6 @@ function draftValues(invoice: InvoiceDetail, settings: CompanySettings, values: 
   } satisfies DocumentValues;
 }
 
-/** An invoice's page (V19): its address can't be an invoice, or names one that no longer exists, says so (N4). */
 export function Invoice() {
   const id = recordId(useParams().id);
   if (id === null) return <MissingRecord word="invoice" to="/invoices" section="Invoices" />;
@@ -118,7 +116,6 @@ function InvoiceRecord({ id }: { id: number }) {
     settings: settings.data,
     logoUrl,
     refetch: () => void invoice.refetch(),
-    // A later read that failed, said under the page's title, with what's on screen kept.
     notice: <LoadFailed onPage keeping error={invoice.error} onRetry={() => invoice.refetch()} />,
   };
   return invoice.data.status === "draft" ? <DraftPage {...shown} /> : <IssuedPage {...shown} />;
@@ -151,7 +148,6 @@ type AskProps = {
   onNo: () => void;
 };
 
-/** A question before something that can't be taken back, such as issuing or voiding. */
 function Ask(props: AskProps) {
   return (
     <AlertDialog.Root open onOpenChange={(open) => !open && props.onNo()}>
@@ -175,10 +171,6 @@ function Ask(props: AskProps) {
   );
 }
 
-/**
- * Asks before leaving a draft with changes not yet saved, by a link or the browser alike (V8).
- * A leave the page means, such as after Delete draft, sets leaving first.
- */
 function LeaveGuard({ dirty, leaving }: { dirty: boolean; leaving: RefObject<boolean> }) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -203,7 +195,6 @@ function LeaveGuard({ dirty, leaving }: { dirty: boolean; leaving: RefObject<boo
   );
 }
 
-/** Runs one at a time, however quickly it's asked for, since a button only disables once the page redraws. */
 function useOnce() {
   const running = useRef(false);
   return async (work: () => Promise<void>) => {
@@ -222,12 +213,9 @@ function useDraftForm(invoice: InvoiceDetail) {
   const { reset, formState, trigger } = form;
   const filledFrom = useRef(invoice);
   const fromQuote = invoice.quote !== null;
-  // A copy of a quote can break a rule a typed draft keeps (V38), so its messages show at once, beside their fields.
   useEffect(() => {
     if (fromQuote) void trigger();
   }, [fromQuote, trigger]);
-  // A newer read, such as a teammate's save, fills the form only if nothing has been typed since it was
-  // filled, as in B10. Only a new reply does: refilling the same one would remount every line's boxes.
   useEffect(() => {
     if (invoice === filledFrom.current) return;
     filledFrom.current = invoice;
@@ -252,7 +240,6 @@ function DraftPage({ invoice, settings, logoUrl, refetch, notice }: Shown) {
 
   function failed(error: unknown) {
     showSaveError(error, { setError: form.setError, getValues: form.getValues, notify });
-    // A teammate may have issued it meanwhile, which a fresh read then shows (V12).
     if (error instanceof ApiError && error.kind === "server") refetch();
   }
 
@@ -264,8 +251,6 @@ function DraftPage({ invoice, settings, logoUrl, refetch, notice }: Shown) {
           const saved = await save.mutateAsync(toDraftRequest(typed));
           if (JSON.stringify(form.getValues()) === sent) form.reset(toDraftValues(saved));
           else {
-            // What was typed while the save was on its way stays, still to be saved, but a new
-            // line it saved takes its id, so the next save keeps its name and product (V6).
             for (const [place, id] of savedIds(typed, saved, form.getValues())) form.setValue(`lines.${place}.id`, id);
           }
           notify.success("Draft saved.");
@@ -367,7 +352,6 @@ function DraftPage({ invoice, settings, logoUrl, refetch, notice }: Shown) {
   );
 }
 
-/** "From quote QT-0004", under the title of an invoice made from a quote, whatever its status (V36). */
 function FromQuote({ invoice }: { invoice: InvoiceDetail }) {
   if (!invoice.quote) return null;
   return (
@@ -379,10 +363,6 @@ function FromQuote({ invoice }: { invoice: InvoiceDetail }) {
   );
 }
 
-/**
- * A draft made from a quote says when the tax rate has changed since, while the two rates differ
- * and it is a draft. The draft's own rate is the settings' as they are now (V35).
- */
 function TaxChanged({ invoice }: { invoice: InvoiceDetail }) {
   const { quote } = invoice;
   if (!quote || quote.tax_rate === invoice.tax_rate) return null;
@@ -394,7 +374,6 @@ function TaxChanged({ invoice }: { invoice: InvoiceDetail }) {
   );
 }
 
-/** A refusal about the draft as a whole, such as a deal with no organization, at the top of the form (V10). */
 function FormError({ form }: { form: UseFormReturn<DraftValues> }) {
   const message = form.formState.errors.root?.[FORM_ERROR]?.message;
   if (!message) return null;
@@ -485,7 +464,6 @@ function IssuedPage({ invoice, settings, logoUrl, notice }: Shown) {
   );
 }
 
-/** How much is paid and what's still owed, paid in Sea Green and owed in the line color, or Raspberry once overdue. */
 function PaidBar({ invoice }: { invoice: InvoiceDetail }) {
   const paid = invoice.total_cents > 0 ? (invoice.paid_cents / invoice.total_cents) * 100 : 0;
   const owedTone = invoice.shows_as === "overdue" ? "bg-raspberry" : "bg-line";
@@ -545,7 +523,6 @@ function Details({ invoice }: { invoice: InvoiceDetail }) {
 function Payments(props: { invoice: InvoiceDetail; onRecord: () => void; onDelete: (payment: Payment) => void }) {
   const { invoice } = props;
   const canPay = invoice.status === "issued" && invoice.owed_cents > 0;
-  // The payments whose entries are showing under their row (V33).
   const [opened, setOpened] = useState<number[]>([]);
   const toggle = (id: number) =>
     setOpened((now) => (now.includes(id) ? now.filter((other) => other !== id) : [...now, id]));

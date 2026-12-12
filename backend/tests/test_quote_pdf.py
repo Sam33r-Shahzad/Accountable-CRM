@@ -86,13 +86,11 @@ def test_the_look_is_the_settings_at_the_download_whatever_the_quotes_status(bil
 
     api.patch("/api/settings", json={"invoice_design": "banner", "logo": a_logo()})
     pdf = downloaded(api, quote)
-    # The banner leads with the title and number, and shows the quote's total where an invoice shows its balance.
     assert "\n".join(pages_text(pdf)).startswith(f"Quote\n{quote['number']}\nDate\nOct 31, 2026\nValid until\n")
     assert f"Total\n{money(quote['total_cents'])}\nPlainsong Systems" in "\n".join(pages_text(pdf))
     assert images_on_first_page(pdf) == 1
 
 
-# Short enough not to wrap anywhere it goes, so the text reads back on one row.
 TYPED = "<b>Rush</b> **bold** {nb}"
 MORE_MARKUP = "__under__ -- &amp; [link](https://x.example)"
 

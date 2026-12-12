@@ -198,7 +198,6 @@ def test_a_payment_counts_from_its_own_day(aged):
     aged.make.payment(invoice, 2500, DAY - timedelta(days=5))
     aged.make.payment(invoice, 1000, DAY)
     aged.make.payment(invoice, 500, DAY + timedelta(days=1))
-    # Payments dated up to and including the day count, so the one dated after doesn't.
     assert aged.total(CUSTOMERS, DAY) == 6500
     assert aged.total(CUSTOMERS, DAY - timedelta(days=5)) == 7500
     assert aged.total(CUSTOMERS, DAY - timedelta(days=6)) == 10_000
@@ -232,7 +231,6 @@ def test_a_bill_is_owed_from_its_date_until_its_paid_day(aged):
     assert aged.total(SUPPLIERS, DAY - timedelta(days=21)) == 0
     assert aged.total(SUPPLIERS, DAY - timedelta(days=20)) == 1100
     assert aged.total(SUPPLIERS, DAY - timedelta(days=1)) == 1100
-    # Paid on the day, so it isn't owed on it.
     assert aged.total(SUPPLIERS, DAY) == 0
 
 

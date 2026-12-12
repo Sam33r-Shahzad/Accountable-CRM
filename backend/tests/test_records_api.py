@@ -36,7 +36,6 @@ def linked(make):
     return organization, contact
 
 
-# Required fields
 
 
 def test_an_organization_needs_a_name(api):
@@ -93,7 +92,6 @@ def test_a_probability_given_on_a_new_deal_is_kept(api, linked):
     assert api.post(DEALS, json=new_deal(*linked, probability=33)).json()["probability"] == 33
 
 
-# Links
 
 
 def test_a_set_link_cannot_be_cleared(api, linked):
@@ -126,7 +124,6 @@ def test_a_blank_link_can_stay_blank_while_editing_something_else(api, make):
     assert reply.json()["name"] == "New name"
 
 
-# Field rules
 
 
 @pytest.mark.parametrize("email", ["sam", "sam@", "@example.com", "sam@example", "sam smith@example.com"])
@@ -203,7 +200,6 @@ def test_a_bad_stage_is_refused(api, linked):
     assert "stage" in error_fields(api.post(DEALS, json=new_deal(*linked, stage="maybe")))
 
 
-# Close dates on closed deals
 
 
 def test_a_future_close_date_is_refused_when_adding_a_won_deal(api, linked):
@@ -239,7 +235,6 @@ def test_an_open_deal_can_have_any_close_date(api, linked):
     assert api.post(DEALS, json=new_deal(*linked, close_date="2040-01-01")).status_code == 201
 
 
-# Editing through the form's route
 
 
 def test_the_form_saves_what_it_showed(api, make):
@@ -284,7 +279,6 @@ def test_patch_only_touches_the_fields_sent(api, make):
     assert body["industry"] == "Energy"
 
 
-# Names and errors
 
 
 def test_two_records_can_share_a_name(api, linked):
@@ -334,7 +328,6 @@ def test_moving_a_missing_deal_is_404(api):
     assert api.post(f"{DEALS}/999/move", json={"stage": "won"}).status_code == 404
 
 
-# Activities
 
 
 def test_an_activity_needs_exactly_one_of_contact_and_deal(api, linked, make):
@@ -393,7 +386,6 @@ def test_a_follow_up_date_can_be_removed(api, make):
     assert api.patch(f"{ACTIVITIES}/{activity}", json={"follow_up_date": None}).json()["follow_up_date"] is None
 
 
-# List replies
 
 
 def test_organization_list_counts(api, make):
@@ -473,7 +465,6 @@ def test_meta_lists_stages_statuses_and_types(api):
     assert body["activity_types"] == ["note", "call", "email"]
 
 
-# Input the database or the calendar can't hold
 
 
 @pytest.mark.parametrize(

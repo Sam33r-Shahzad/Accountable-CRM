@@ -6,7 +6,6 @@ import type { Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, ROOT, SESSION_KEY, SIGNED_IN, resetToSampleData, tokenFor } from "./helpers";
 
-// Each test starts from the sample company, and no other spec reads the settings.
 test.beforeEach(resetToSampleData);
 
 const SAMPLE_COMPANY = {
@@ -24,7 +23,6 @@ type Label = keyof typeof SAMPLE_COMPANY;
 
 const CLASH = "Clashes with the quote prefix. Neither can start with the other, ignoring capitals";
 
-/** Today's date as the page shows it, such as Nov 5, 2026. */
 function today() {
   return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
@@ -52,7 +50,6 @@ function isSettingsSave(response: Response) {
   return response.request().method() === "PATCH" && new URL(response.url()).pathname === "/api/settings";
 }
 
-/** Counts the saves the page sends from now on. */
 function countSaves(page: Page) {
   const sent: string[] = [];
   page.on("request", (request) => {
@@ -61,7 +58,6 @@ function countSaves(page: Page) {
   return sent;
 }
 
-/** Saves with the button and waits for the backend's reply, and the message saying so. */
 async function save(page: Page) {
   const saved = page.waitForResponse(isSettingsSave);
   await saveButton(page).click();
@@ -112,7 +108,6 @@ test("a save is seen by every teammate", async ({ page, browser, baseURL, reques
   await page.reload();
   await expectValues(page, changed);
 
-  // Dana Whitfield, signed in on another browser.
   const token = await tokenFor(request, "Dana Whitfield");
   const elsewhere = await browser.newContext({
     baseURL,
@@ -154,7 +149,6 @@ test("out-of-range values are refused on the page, without sending anything", as
 
 test("the API refuses them too", async ({ request }) => {
   const before = await (await request.get("/api/settings")).json();
-  // The sample invoices start at INV-0001, so a quote prefix of INV- is also the start of their numbers (B6).
   const startOfAnInvoice = "Clashes with invoice INV-0001, which starts with it, ignoring capitals";
   const refused: [object, Record<string, string>][] = [
     [{ tax_rate: 150 }, { tax_rate: "Enter a rate from 0 to 100%" }],
@@ -184,7 +178,6 @@ test("at 1280 by 720 the company and tax panels and the button fit, Enter in the
   for (const panel of ["Company", "Tax", "Quotes and invoices"]) {
     await expect(page.getByRole("region", { name: panel, exact: true }), panel).toBeInViewport({ ratio: 1 });
   }
-  // The page scrolls to the Documents panel below them.
   await expect(page.getByRole("region", { name: "Documents" })).not.toBeInViewport({ ratio: 1 });
 
   const saves = countSaves(page);
@@ -216,10 +209,8 @@ test("choosing a design and an accent color changes the sample before saving, an
   await openSettings(page);
   const saves = countSaves(page);
   const title = sample(page).locator("svg text", { hasText: /^Invoice$/ });
-  // Banner, the sample company's, sets Invoice in white on a band of the accent color.
   await expect(title).toHaveAttribute("fill", "#FFFFFF");
 
-  // The radio itself is for screen readers, and the card is what a person clicks.
   await page.getByRole("group", { name: "Design" }).getByText("Ledger", { exact: true }).click();
   await expect(page.getByRole("radio", { name: "Ledger" })).toBeChecked();
   await page.getByLabel("Accent color", { exact: true }).fill("#107fa4");
@@ -257,7 +248,6 @@ test("a file that isn't a PNG or JPEG is refused by the backend, though it's nam
   await openSettings(page);
   const before = await page.getByAltText("Logo").getAttribute("src");
   await page.getByLabel("Logo file").setInputFiles(NOT_A_PICTURE);
-  // The page reads the file before it puts it in the form, so a save sent sooner would carry no logo.
   const chosen = readFileSync(NOT_A_PICTURE).toString("base64");
   await expect(page.getByAltText("Logo")).toHaveAttribute("src", `data:image/png;base64,${chosen}`);
   const refused = page.waitForResponse(isSettingsSave);

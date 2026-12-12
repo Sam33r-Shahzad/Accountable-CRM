@@ -20,7 +20,6 @@ down_revision = "0013"
 branch_labels = None
 depends_on = None
 
-# (the words before the document number, the words after) for each event, and the words with no number.
 WITH_DOCUMENT = {
     "invoice_issued": ("Invoice ", " issued"),
     "payment_recorded": ("Payment received on ", ""),
@@ -83,7 +82,6 @@ def _documents() -> list[sa.Update]:
 
 
 def _description() -> sa.ColumnElement:
-    # One join, so the subquery has a single correlation to the entry being filled in.
     supplier = (
         sa.select(_organizations.c.name)
         .select_from(_bills.join(_organizations, _organizations.c.id == _bills.c.organization_id))
@@ -112,8 +110,6 @@ def fill(conn: sa.Connection) -> None:
 
 
 def upgrade() -> None:
-    # Required, with an empty default that only a row written around the app ever takes: posting
-    # always writes the sentence, and test_books_checks.py, which may not be edited, writes bare rows.
     with op.batch_alter_table("journal_entries", table_kwargs={"sqlite_autoincrement": True}) as batch_op:
         batch_op.add_column(sa.Column("description", sa.Text(), nullable=False, server_default=""))
         batch_op.add_column(sa.Column("document", sa.Text(), nullable=True))

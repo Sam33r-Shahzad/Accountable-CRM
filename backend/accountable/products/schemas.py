@@ -10,8 +10,6 @@ from accountable.who import Authorship
 NAME_TAKEN = "A product with this name already exists"
 ARCHIVED_NAME_TAKEN = "An archived product has this name. Restore it or choose another."
 
-# No character's key is more than 12 bytes, so a name of 200 keeps its key well inside
-# what Postgres can index (tables.INDEXED_KEY_BYTES). A longer one would be a 500 there (G2).
 MAX_NAME_LENGTH = 200
 NAME_TOO_LONG = f"Keep the name to {MAX_NAME_LENGTH} characters or fewer"
 
@@ -22,10 +20,8 @@ def _fits(name: str) -> str:
     return name
 
 
-# Spaces at the ends are dropped first, so they don't count.
 ProductName = Annotated[api.Name, AfterValidator(_fits)]
 
-# A description is optional, so a bad one gets the default "Check this field".
 FIELD_MESSAGES = {
     "name": api.NAME_MESSAGE,
     "unit_price_cents": "Enter a price in dollars and cents, such as 49.50",

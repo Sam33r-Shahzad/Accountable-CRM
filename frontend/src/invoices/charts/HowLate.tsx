@@ -3,13 +3,7 @@ import { price } from "../../lib/money";
 import { plural } from "../../lib/words";
 import type { Money } from "../queries";
 
-/**
- * What's owed in five groups by days late (V29): bars sized against the largest, each group in its
- * own color from Cerulean to Deep Raspberry (X12), and named beside its bar.
- * The rows spread over the panel's height, as the timeline beside it does.
- */
 export function HowLate({ groups }: { groups: Money["groups"] }) {
-  // Near enough for a bar's width, however large. The figures beside them are exact.
   const drawn = groups.map((group) => Number(group.cents));
   const largest = Math.max(...drawn, 1);
   return (

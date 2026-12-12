@@ -15,7 +15,6 @@ const WIDTH = 800;
 const HEIGHT = 300;
 let chartSize = { width: WIDTH, height: HEIGHT };
 
-/** jsdom lays nothing out, so this reports every watched element at the chosen size. */
 class SizedObserver implements ResizeObserver {
   constructor(private report: ResizeObserverCallback) {}
   observe(target: Element) {
@@ -50,7 +49,6 @@ const MONTH_NAMES = [
   ["2026-10", "Oct"],
 ];
 
-/** A year ending this October, with what was won in each month. */
 function year(revenue: number[], deals: number[]): Dashboard["months"] {
   return MONTH_NAMES.map(([month, label], index) => ({ month, label, revenue: revenue[index], deals: deals[index] }));
 }
@@ -59,7 +57,6 @@ const REVENUE = [8000, 12000, 0, 15000, 9000, 21000, 18000, 0, 26000, 30000, 700
 const DEALS = [1, 2, 0, 3, 1, 2, 2, 0, 3, 4, 1, 2];
 const MONTHS = year(REVENUE, DEALS);
 
-/** Eleven months of the same, then this month's best. */
 function quietThen(quiet: number, best: number) {
   return [...Array.from({ length: 11 }, () => quiet), best];
 }
@@ -67,13 +64,11 @@ function quietThen(quiet: number, best: number) {
 const MIDNIGHT = "var(--color-midnight)";
 const INK = "var(--color-ink)";
 
-/** The color an SVG text is drawn in, whether Recharts set it as an attribute or a style. */
 function fillOf(element: HTMLElement) {
   const text = element.closest("text")!;
   return text.style.fill || text.getAttribute("fill");
 }
 
-/** Moves the mouse across a chart, the way Recharts tracks it. */
 function pointAt(chart: HTMLElement, clientX: number) {
   fireEvent.mouseMove(within(chart).getByRole("application"), { clientX, clientY: HEIGHT / 2 });
 }
@@ -129,7 +124,6 @@ describe("the revenue chart", () => {
     pointAt(revenueChart(), REVENUE_MARGIN.left);
     const tip = within(revenueChart());
     expect(await tip.findByText("$8,000")).toBeTruthy();
-    // One on the axis, and one in the tip.
     expect(tip.getAllByText("Nov")).toHaveLength(2);
   });
 
@@ -175,7 +169,6 @@ describe("the revenue chart", () => {
     });
 
     it("puts the money labels below the fill's top in Midnight, and those above it in ink", () => {
-      // The scale reaches $50k, and this month's $42,000 brings the fill's top between $37.5k and $50k.
       render(<RevenueChart months={MONTHS} />);
       expect(moneyLabelColors()).toEqual({ "$12.5k": MIDNIGHT, $25k: MIDNIGHT, "$37.5k": MIDNIGHT, $50k: INK });
     });

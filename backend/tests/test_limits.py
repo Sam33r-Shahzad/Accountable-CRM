@@ -64,7 +64,6 @@ def test_the_data_really_is_at_the_limits(full):
         assert conn.scalar(select(func.count()).select_from(invoice_lines)) == 3000
         assert conn.scalar(select(func.count()).select_from(payments)) == 1500
         assert conn.scalar(select(func.count()).select_from(bills)) == 1000
-        # One for each issued and void invoice, a reversal for each void one, each payment, bill and paid bill, and the opening balance.
         assert (conn.scalar(select(func.count()).select_from(journal_entries)) or 0) > 4000
         statuses = set(conn.scalars(select(invoices.c.status)))
     assert statuses == {"draft", "issued", "void"}
@@ -72,7 +71,6 @@ def test_the_data_really_is_at_the_limits(full):
     assert shown == {"draft", "issued", "part_paid", "overdue", "paid", "void"}
 
 
-# November is the first forecast month, since conftest's today is Oct 31, 2026.
 CASH_FLOW_MONTH = "/api/cash-flow/expected?month=2026-11"
 
 
@@ -81,7 +79,6 @@ BOOKS = [
     "/api/books/balances",
     "/api/books/months",
     "/api/books/entries",
-    # A search and a filter together, and the biggest ledger's page (J14).
     "/api/books/entries?q=limits&account=cash&from=2025-01-01&to=2026-12-31",
     "/api/books/entries?kind=invoice&source_id=5",
     "/api/books/accounts/cash/ledger",
@@ -141,8 +138,6 @@ def test_a_timeline_on_a_busy_organization_is_quick(full):
     assert elapsed < LIST_LIMIT_MS
 
 
-# Each query is a round trip to the shared app's database, 80ms or more away, so
-# every screen's reads keep to a few, however many records there are.
 QUERIES = {
     "/api/dashboard": 3,
     "/api/organizations": 1,
@@ -159,37 +154,23 @@ QUERIES = {
     "/api/bills": 1,
     "/api/bills/{bill}": 1,
     "/api/bills?organization_id={organization}": 1,
-    # What's unpaid, and the 12 months' spending (E20).
     "/api/bills/dashboard": 2,
-    # Every kind at once (K8).
     "/api/search?q=a": 1,
-    # The tax a draft's total takes, then the quotes.
     "/api/quotes": 2,
     "/api/quotes?deal_id={deal}": 2,
-    # The quote with its deal, the settings a draft follows, and its lines.
     "/api/quotes/{quote}": 3,
     "/api/quotes/new/{deal}": 2,
-    # The invoices and their paid totals, then the rate for the drafts.
     "/api/invoices": 2,
     "/api/invoices/money": 2,
-    # The invoice, its lines, its payments, and the settings a draft follows.
     "/api/invoices/{invoice}": 4,
-    # The settings, the payments, the invoices, the paid bills, the unpaid bills and the open deals (Y22).
     "/api/cash-flow": 6,
-    # The settings, the invoices, the unpaid bills and the open deals.
     CASH_FLOW_MONTH: 4,
-    # The books: the balances are one grouped query, the months two, and a page of entries the page,
-    # the count, the lines of the page's entries and a name for each kind of record on it (J14).
     "/api/books/balances": 1,
     "/api/books/months": 2,
     "/api/books/entries": 5,
-    # The ranked page and the count with the account's totals.
     "/api/books/accounts/cash/ledger": 2,
-    # The 12 months, the period, the one before, and the earliest entry (X18).
     "/api/books/profit-and-loss": 4,
-    # The page with its count, the figure's total, the lines, and a name for each of invoices and bills.
     "/api/books/profit-and-loss/entries?figure=profit&from=2026-01-01&to=2026-12-31": 5,
-    # Each view is one grouped read of the invoices and payments, or of the bills (X20).
     "/api/aged-balances/customers": 1,
     "/api/aged-balances/suppliers": 1,
 }

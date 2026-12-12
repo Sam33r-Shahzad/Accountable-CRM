@@ -1,8 +1,6 @@
-// Reads what each test runner wrote and turns it into the summary that ends npm test.
 
 const MOST_NAMES_SHOWN = 15;
 
-// Every unit test should take under a second here, because CI runs on a much slower machine.
 export const SLOW_UNIT_TEST_MS = 1000;
 
 function unescapeXml(text) {
@@ -21,7 +19,6 @@ export function readPytest(xml) {
   const tests = xml.split("<testcase ").slice(1);
   const nameOf = (test) => [attribute(test, "classname"), attribute(test, "name")].filter(Boolean).join("::");
 
-  // A test that passed closes itself with "/>", so only these go straight into a problem.
   const failures = tests.filter((test) => /^[^>]*[^/]>\s*<(failure|error)\b/.test(test)).map(nameOf);
   const slow = slowest(tests.map((test) => ({ name: nameOf(test), ms: Number(attribute(test, "time")) * 1000 })));
 
@@ -30,7 +27,6 @@ export function readPytest(xml) {
   return { passed: total("tests") - failed - skipped, failed, skipped, failures, slow };
 }
 
-/** The tests that took a second or more, slowest first. */
 function slowest(timings) {
   return timings.filter(({ ms }) => ms >= SLOW_UNIT_TEST_MS).sort((a, b) => b.ms - a.ms);
 }
@@ -41,7 +37,6 @@ export function readVitest(json, root) {
 
   const failures = report.testResults.flatMap((file) => {
     const failedTests = file.assertionResults.filter((test) => test.status === "failed");
-    // A file that can't load has no tests to name, so the file stands in for them.
     if (failedTests.length === 0) return file.status === "failed" ? [relative(file.name)] : [];
     return failedTests.map((test) => `${relative(file.name)} > ${test.fullName}`);
   });
@@ -74,7 +69,6 @@ export function readPlaywright(json) {
   }
   for (const suite of report.suites ?? []) walk(suite);
 
-  // Problems outside any test, such as a spec file that can't load.
   for (const error of report.errors ?? []) failures.push(error.message.split("\n")[0]);
 
   return { passed: report.stats.expected, failed: failures.length, skipped: report.stats.skipped, failures };
@@ -89,7 +83,6 @@ export function duration(ms) {
   return total < 60 ? `${total}s` : `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, "0")}s`;
 }
 
-/** A layer passes only if it exited cleanly, reported no failures and, if it runs tests, ran some. */
 function didPass({ code, results, runsTests }) {
   if (code !== 0) return false;
   if (!runsTests) return true;
@@ -108,7 +101,6 @@ function resultText(layer, passed) {
   return parts.join(", ");
 }
 
-/** Information only: a slow test doesn't fail the run. */
 function slowLines(counted, othersBusy) {
   const slow = counted
     .flatMap((row) => (row.results.slow ?? []).map((test) => ({ ...test, layer: row.name })))
@@ -121,10 +113,6 @@ function slowLines(counted, othersBusy) {
   return ["Unit tests that took a second or more", ...listed, ...note, ""];
 }
 
-/**
- * Layers are { name, code, ms, runsTests, results }, where results is null if none were written.
- * othersBusy says another test run on this computer was busy while the unit tests ran.
- */
 export function summarize(layers, elapsedMs, { othersBusy = false } = {}) {
   const rows = layers.map((layer) => {
     const passed = didPass(layer);

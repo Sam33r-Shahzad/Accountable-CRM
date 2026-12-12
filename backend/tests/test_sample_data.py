@@ -80,7 +80,6 @@ def seeded(request, rows_by_day, database):
             }
             for check in CHECKS:
                 check(conn)
-        # What the dashboard and its Money section show that day.
         rows_by_day[today]["dashboard"] = dashboard.dashboard(today, datetime.combine(today, time(12)))
         rows_by_day[today]["money"] = money.money(today)
         rows_by_day[today]["cash_flow"] = cash_flow.cash_flow([area.cash for area in AREAS if area.cash], today)
@@ -135,7 +134,6 @@ def test_archived_products_were_last_changed_by_another_teammate(seeded):
             assert row.updated_at > row.created_at, row.name
 
 
-# Bills (M3)
 
 
 def test_six_suppliers_with_bills_and_no_deals_and_customers_that_send_bills_too(seeded):
@@ -440,7 +438,6 @@ def test_records_nobody_changed_have_one_moment_for_both_times(seeded, kind):
     assert all(row.updated_by == row.created_by for row in unchanged)
 
 
-# B12, as the spec lists it.
 SAMPLE_COMPANY: dict[str, Any] = {
     "company_name": "Plainsong Systems",
     "address": "48 Orchard Row, Suite 210\nBrooklyn, NY 11201",
@@ -490,10 +487,9 @@ def test_the_sample_cash_balance_covers_the_year_and_the_forecast_and_stays_abov
 
 def test_the_sample_company_points_at_nothing_real():
     assert SAMPLE_COMPANY["email"].endswith(".example")
-    assert re.fullmatch(r"\(\d{3}\) 555-01\d\d", SAMPLE_COMPANY["phone"])  # 555-0100 to 555-0199
+    assert re.fullmatch(r"\(\d{3}\) 555-01\d\d", SAMPLE_COMPANY["phone"])
 
 
-# The sample quotes (M3, M4, M8)
 
 
 def lines_by_quote(seeded) -> dict[int, list]:
@@ -637,7 +633,6 @@ def test_a_quotes_lines_were_added_with_it(seeded):
         assert line.created_at == line.updated_at == added[line.quote_id]
 
 
-# Invoices and payments (M3, M7, V29)
 
 
 def paid_on(seeded) -> dict[int, int]:
@@ -813,7 +808,6 @@ def test_the_sample_logo_passes_the_logo_check(seeded):
     assert (kept.media_type, kept.width, kept.height) == ("image/png", 600, 200)
 
 
-# One story: each recent win's accepted quote, its invoice and the dashboard agree (M3, M4)
 
 
 def lines_of(rows, owner: str) -> dict[int, list[tuple]]:
@@ -875,7 +869,6 @@ def test_the_dashboard_agrees_with_the_invoices_and_the_accepted_quotes(seeded):
     assert money_shown.owed.cents + sum(month.cents for month in money_shown.payments) == issued
 
 
-# The books (J9, J13)
 
 
 def entries_of(seeded, kind: str) -> dict[int, list]:

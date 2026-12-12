@@ -34,7 +34,6 @@ function measure(fill: string) {
     });
 }
 
-/** Each bar's top and bottom, left bar first, from the segments x-position. */
 function bars() {
   const all = segments().map((segment) => ({
     x: Number(segment.getAttribute("x")),

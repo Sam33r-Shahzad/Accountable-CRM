@@ -5,9 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { joinTestRuns } from "./test-runs.mjs";
 
 const POLL_MS = 10;
-// Long enough that a run nothing was holding back would have gone on by then.
 const SETTLE_MS = 100;
-// For a run that looks rarely, so that a run polling every POLL_MS has every chance to get in before it.
 const SLOW_POLL_MS = 300;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,7 +22,6 @@ function close(server) {
   return new Promise((resolve) => server.close(resolve));
 }
 
-/** Listens on a port the system picks, answering with nothing, like a program that isn't a test run. */
 function listenAnywhere() {
   return new Promise((resolve) => {
     const server = net.createServer((socket) => socket.end());
@@ -32,7 +29,6 @@ function listenAnywhere() {
   });
 }
 
-/** Listens on a turn's port as a run does, answering "turn". */
 function holdTurn(port) {
   return new Promise((resolve) => {
     const server = net.createServer((socket) => socket.end("turn"));
@@ -47,7 +43,6 @@ async function anotherProgramsPort() {
   return server.address().port;
 }
 
-/** Ports the system says are free, so these tests never touch a real run's ports. */
 async function someFreePorts(count) {
   const held = await Promise.all(Array.from({ length: count }, listenAnywhere));
   const ports = held.map((server) => server.address().port);
@@ -55,7 +50,6 @@ async function someFreePorts(count) {
   return ports;
 }
 
-/** The speed tests' turn, the slots and the two turns to go. */
 async function testPorts({ slots = 2 } = {}) {
   const [speedTurn, ...others] = await someFreePorts(1 + slots + 2);
   return { speedTurn, slots: others.slice(0, slots), turns: others.slice(slots) };
@@ -67,7 +61,6 @@ async function join(ports, options = {}) {
   return run;
 }
 
-/** Whether the promise has settled within SETTLE_MS. */
 async function settles(promise) {
   let settled = false;
   promise.then(() => (settled = true));
@@ -229,7 +222,6 @@ describe("joinTestRuns", () => {
     const onWait = vi.fn();
     const turn = waiting.takeTurn(onWait);
     const secondSpeedTurn = second.takeSpeedTurn();
-    // A run waiting for a turn isn't busy, so the speed tests don't wait for it.
     await (
       await firstSpeedTurn
     )();
@@ -259,7 +251,6 @@ describe("joinTestRuns", () => {
 
   it("takes the turn from a run handing it back, which can drop a connection without answering", async () => {
     const ports = await testPorts();
-    // As a run closes its turn, a connection the system has already taken can end with no answer.
     const handingBack = net.createServer((socket) => {
       socket.end();
       handingBack.close();

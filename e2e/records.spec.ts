@@ -32,7 +32,6 @@ function dialog(page: Page) {
   return page.getByRole("dialog");
 }
 
-/** Today's date as the record pages show it, such as Nov 3, 2026. */
 function today() {
   return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }

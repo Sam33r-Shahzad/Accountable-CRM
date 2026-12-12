@@ -4,7 +4,6 @@ import { DocumentDrawing } from "../company/DocumentDrawing";
 import type { DocumentLook, DocumentValues } from "../company/layout";
 import type { Company, PreparedFor } from "./queries";
 
-/** How a quote looks, from Company settings as they are now (Q31): the design, accent color and logo, and the logo's image. */
 export type QuoteLook = DocumentLook & { logoUrl: string | null };
 
 export type PreviewLine = { name: string; description: string | null; quantity: number; unit_price_cents: number };
@@ -13,11 +12,9 @@ export type PreviewFigures = { subtotal_cents: number; tax_cents: number; total_
 
 type Props = {
   look: QuoteLook;
-  /** None on a new draft, which takes its number when it's first saved (Q9). */
   number: string | null;
   draft: boolean;
   quoteDate: string;
-  /** Blank while the draft's date box is. */
   validUntil: string;
   company: Company;
   preparedFor: PreparedFor;
@@ -27,16 +24,11 @@ type Props = {
   figures: PreviewFigures;
 };
 
-/** Who the quote is prepared for, on its lines, leaving out any that's blank, as the backend's PDF writes it (Q18). */
 export function recipient(preparedFor: PreparedFor): string | null {
   const parts = [preparedFor.organization, preparedFor.contact, preparedFor.email];
   return parts.filter(Boolean).join("\n") || null;
 }
 
-/**
- * The quote as the customer will see it, laid out as its PDF is, in the design, accent color and
- * logo Company settings have (Q31). A draft is marked as one, and no other status is (Q30).
- */
 export function QuotePreview({
   look,
   number,

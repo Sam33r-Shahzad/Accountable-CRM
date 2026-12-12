@@ -32,7 +32,6 @@ describe("useToday", () => {
     vi.useFakeTimers({ now: BEFORE_MIDNIGHT });
     const { result } = renderHook(() => useToday());
 
-    // The clock jumps and no timer has run, which is what sleeping looks like from here.
     vi.setSystemTime(NEXT_MORNING);
     expect(result.current).toBe("2026-10-31");
 

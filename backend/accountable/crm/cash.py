@@ -38,7 +38,6 @@ def _expected(conn: Connection, settings: Row) -> list[Item]:
             organization=row.organization,
             due_on=row.close_date,
             pays_on=_pays_on(row.close_date, terms),
-            # Whole dollars, as Terms rounds each deal, in cents as the rest of the cash flow is.
             cents=rules.expected_revenue(row.value, row.probability) * 100,
         )
         for row in rows

@@ -12,10 +12,8 @@ from accountable.company import documents, logo, schemas
 from accountable.company.tables import company_logo, company_settings
 from accountable.users import person, users
 
-# The rate can come as a JSON number, which has to keep every digit for its checks (B7).
 router = APIRouter(prefix="/settings", route_class=api.ExactNumbersRoute)
 
-# The one row there is, added by the migration (B13).
 _the_row = company_settings.c.id == 1
 
 
@@ -84,8 +82,6 @@ def _refuse_what_breaks_the_rules(
         problems["company_name"] = schemas.COMPANY_NAME_MESSAGE
     if schemas.prefixes_clash(after["quote_prefix"], after["invoice_prefix"]):
         problems["invoice_prefix"] = schemas.CLASH_MESSAGE
-    # A changed prefix is checked against the numbers the other kind took under its old
-    # prefixes too, which the other prefix as it is now no longer shows.
     for field, other in (("quote_prefix", "invoice"), ("invoice_prefix", "quote")):
         if field in problems or after[field] == saved._mapping[field]:
             continue
@@ -147,10 +143,8 @@ def save_settings(
     numbered: documents.AppNumbered,
 ) -> schemas.CompanySettings:
     sent = body.model_dump(exclude_unset=True)
-    # Pillow reads the file before the write lock is taken, so a big logo holds up no one else's save.
     checked = logo.check(sent["logo"]) if sent.get("logo") is not None else None
     fields = {name: value for name, value in sent.items() if name != "logo"}
-    # Read, checked and written under the write lock, so two quick saves can't each pass against the old values.
     with db.writing() as conn:
         saved = _read(conn)
         _refuse_what_breaks_the_rules(conn, saved, fields, today, numbered)

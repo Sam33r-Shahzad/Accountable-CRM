@@ -11,11 +11,8 @@ const KINDS: { value: PeriodKind; label: string }[] = [
 type Props = {
   kind: PeriodKind;
   onKind: (kind: PeriodKind) => void;
-  /** The period shown, such as "March 2026". */
   label: string;
-  /** It's the current period, which isn't over (X6). */
   current: boolean;
-  /** The days the arrows go to, as the backend gave them, or null where an arrow is off (X5). */
   backOn: string | null;
   forwardOn: string | null;
   onDay: (day: string) => void;
@@ -23,10 +20,6 @@ type Props = {
 
 const ARROW = "inline-flex size-9 items-center justify-center rounded-control bg-page enabled:hover:text-ink";
 
-/**
- * The Month, Quarter and Year switch, the arrows and the period's label (X4 to X6). The switch keeps
- * the page's day, and an arrow sends the day the backend gave it, so this works out no date.
- */
 export function PeriodSwitch({ kind, onKind, label, current, backOn, forwardOn, onDay }: Props) {
   return (
     <div className="flex items-center gap-3">

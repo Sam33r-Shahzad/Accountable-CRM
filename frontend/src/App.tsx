@@ -48,8 +48,6 @@ import { dealQuotesPanel, organizationQuotesPanel } from "./quotes/panels";
 
 const ICON_SIZE = 17;
 
-// The top bar's sections, area by area. The design reference has icons for the CRM's.
-// Products, Quotes, Invoices and Bills take lucide's, drawn as Icon draws its own.
 const SECTIONS: Section[] = [
   { to: "/", label: "Dashboard", icon: <Icon name="dashboard" size={ICON_SIZE} /> },
   { to: "/organizations", label: "Organizations", icon: <Icon name="organizations" size={ICON_SIZE} /> },
@@ -80,8 +78,6 @@ const SECTIONS: Section[] = [
 
 const SEARCH_GROUPS = [...crmSearchGroups, ...productsSearchGroups];
 
-// What later areas add to the CRM's pages, such as a deal's quotes, an organization's bills
-// or a section of the dashboard (R7, H10).
 const DEAL_PANELS: RecordPanel<DealDetail>[] = [dealQuotesPanel, { name: "invoices", Panel: DealInvoices }];
 const ORGANIZATION_PANELS: RecordPanel<OrganizationDetail>[] = [
   organizationQuotesPanel,
@@ -89,10 +85,6 @@ const ORGANIZATION_PANELS: RecordPanel<OrganizationDetail>[] = [
   { name: "bills", Panel: BillsPanel },
 ];
 
-/**
- * One Money section, below the dashboard's own part: the cash flow across its top, then what
- * customers owe us, from invoices, beside what we owe, from bills.
- */
 function Money() {
   return (
     <MoneySection lead={<CashFlowRow />}>
@@ -104,11 +96,10 @@ function Money() {
 
 const DASHBOARD_SECTIONS: DashboardSection[] = [{ name: "money", Section: Money }];
 
-// Each group of links in the user's menu, after the themes.
 const MENU_LINKS = [ACCOUNTING_LINKS];
 
 function AppShell() {
-  useMeta(); // Fetched early, because it never changes and forms need it straight away.
+  useMeta();
   return <Shell sections={SECTIONS} search={<Search groups={SEARCH_GROUPS} />} menuLinks={MENU_LINKS} />;
 }
 
@@ -146,11 +137,8 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-  // index.html has already put the saved theme's mode on the page. This keeps System following the device.
   useEffect(() => applyTheme(savedTheme()), []);
 
-  // The router is made once, outside SignedIn, so signing in opens the address the app was opened at.
-  // SignedIn gives each session its own query cache.
   return (
     <SignedIn>
       <RouterProvider router={router} />

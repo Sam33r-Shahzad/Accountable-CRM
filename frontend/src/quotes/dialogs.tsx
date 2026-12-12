@@ -12,10 +12,6 @@ import { acceptChanges } from "./status";
 
 const CHOOSE_A_DEAL = "Choose an open deal";
 
-/**
- * New quote, from the Quotes section, asks which open deal first, with no offer to add one (Q8).
- * If the deals can't be read it closes and says so, rather than offering none (F11).
- */
 export function NewQuoteDialog({ onClose }: { onClose: () => void }) {
   const deals = useDeals();
   useCloseIfUnreadable([deals], onClose);
@@ -54,12 +50,10 @@ export function NewQuoteDialog({ onClose }: { onClose: () => void }) {
 type AskFirst = {
   number: string;
   pending?: boolean;
-  /** Resolves when the change has finished, so a second press can't start another. */
   onConfirm: () => Promise<void>;
   onClose: () => void;
 };
 
-/** Mark as sent asks first, because a sent quote can't be changed (Q20). */
 export function SendDialog({ number, pending, ...actions }: AskFirst) {
   return (
     <Confirm
@@ -76,17 +70,11 @@ export function SendDialog({ number, pending, ...actions }: AskFirst) {
 type AcceptProps = AskFirst & {
   deal: string;
   subtotalCents: number;
-  /** The deal's other sent quotes, which accepting declines, or null until they've been read. */
   declining: string[] | null;
-  /** They couldn't be read. */
   readFailed: boolean;
   onRetry: () => void;
 };
 
-/**
- * Accept names everything it will change on the deal, so it waits until it knows which of the
- * deal's quotes it will decline, and won't go ahead if they can't be read (Q22, N6).
- */
 export function AcceptDialog({
   number,
   deal,
@@ -121,7 +109,6 @@ export function AcceptDialog({
   );
 }
 
-/** Decline isn't a delete, so its button isn't Raspberry (Q24). */
 export function DeclineDialog({ number, pending, ...actions }: AskFirst) {
   return (
     <Confirm

@@ -16,13 +16,9 @@ import {
   startCopy,
 } from "./helpers";
 
-// startCopy waits up to 60s for a copy to start on a busy machine, so a test that starts one
-// needs that and time for its own work.
 const ONE_START_MS = 120_000;
 test.describe.configure({ timeout: ONE_START_MS });
 
-// The settings that would make a copy the shared app, pointed at a port where nothing listens.
-// npm run dev leaves them out, so with them in the shell it still starts the local copy.
 const SHARED_APP_SETTINGS = {
   DATABASE_URL: "postgresql://nobody@127.0.0.1:9/nothing",
   SUPABASE_URL: "http://127.0.0.1:9",
@@ -135,7 +131,6 @@ test.describe("a copy of the app of its own", () => {
   test("after a restart with every network route and the shared app's settings pointed at a dead port, the browser is still signed in and nothing loads from outside", async ({
     page,
   }) => {
-    // Two starts.
     test.setTimeout(ONE_START_MS + 60_000);
     const folder = makeCopyFolder();
     try {
@@ -144,7 +139,6 @@ test.describe("a copy of the app of its own", () => {
         await page.goto(COPY_URL);
         await chooseTeammate(page, "Dana Whitfield");
         await expect(page.getByTestId("follow-up").first()).toBeVisible();
-        // Left open, the page's Vite client reloads it as the server returns, cutting off the next goto.
         await page.goto("about:blank");
       } finally {
         await first.stop();
@@ -169,7 +163,6 @@ test.describe("a copy of the app of its own", () => {
         await expect(page.getByTestId("follow-up").first()).toBeVisible();
         await expect(page.getByRole("heading", { name: "Sign in" })).toHaveCount(0);
 
-        // Every request is checked by the base test. These confirm the fonts came too.
         const loaded = await page.evaluate(async () => {
           await document.fonts.ready;
           return [...document.fonts]

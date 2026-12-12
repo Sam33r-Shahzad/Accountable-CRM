@@ -165,7 +165,6 @@ def _matching(
         contains = holding(text)
         conditions.append(or_(contains(journal_entries.c.description), contains(journal_entries.c.document)))
     if kind is not None and source_id is not None:
-        # A bill's paid entries have the bill as their source too.
         kinds = [BILL, BILL_PAYMENT] if kind == BILL else [kind]
         conditions.append(journal_entries.c.kind.in_(kinds))
         conditions.append(journal_entries.c.source_id == source_id)

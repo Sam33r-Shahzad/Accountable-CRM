@@ -4,7 +4,6 @@ import { api } from "../lib/api";
 import { useNotify } from "../lib/notify";
 import { useWrite, type Authorship } from "../lib/records";
 
-/** A unit price is always whole cents, never a decimal (G3). */
 export type Product = {
   id: number;
   name: string;
@@ -17,7 +16,6 @@ export type ProductDetail = Product & Authorship;
 
 type ProductValues = { name: string; description: string | null; unit_price_cents: number };
 
-/** Long enough to reach Restore on the message from the keyboard, which doesn't pause it (G9). */
 export const ARCHIVED_MESSAGE_MS = 10_000;
 
 export function useProducts() {
@@ -36,11 +34,6 @@ export function useSaveProduct(id?: number) {
   );
 }
 
-/**
- * Archives or restores a product, and says so (G9). Each happens once however quickly
- * it's asked for, because a button only disables once the page redraws. Archiving's
- * message has Restore on it, so a slip takes one click to put right.
- */
 export function useSetActive() {
   const save = useWrite(({ id, active }: { id: number; active: boolean }) =>
     api<ProductDetail>(`/products/${id}`, { method: "PATCH", body: { active } }),

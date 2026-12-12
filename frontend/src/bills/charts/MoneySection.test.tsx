@@ -11,7 +11,6 @@ import { LEAST_HEIGHT, StackSegment, stackScale } from "../../components/charts/
 const WIDTH = 600;
 const HEIGHT = 240;
 
-/** jsdom lays nothing out, so this reports every watched element at one size. */
 class SizedObserver implements ResizeObserver {
   constructor(private report: ResizeObserverCallback) {}
   observe(target: Element) {
@@ -35,7 +34,6 @@ afterEach(() => {
 const NOTHING: Record<Category, number> = { software: 0, contractors: 0, travel: 0, office: 0, marketing: 0, other: 0 };
 const LABELS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 
-/** Each month's spending, sent as digits as the backend sends it. */
 function year(spent: Partial<Record<string, Partial<Record<Category, number | bigint>>>> = {}): SpendingMonth[] {
   return LABELS.map((label, index) => {
     const month = `${index < 2 ? 2025 : 2026}-${String(((index + 10) % 12) + 1).padStart(2, "0")}`;
@@ -94,10 +92,6 @@ function segments(chart: HTMLElement) {
   return [...chart.querySelectorAll("path.recharts-rectangle")] as SVGPathElement[];
 }
 
-/**
- * Recharts draws a chart's axes, bars and labels a render after the figures above it, and on
- * a busy test run that render can come late, so a test waits for the segments it reads.
- */
 async function drawnSegments(chart: () => HTMLElement, count: number) {
   await waitFor(() => expect(segments(chart())).toHaveLength(count));
   return segments(chart());
@@ -107,7 +101,6 @@ function leftEdge(segment: SVGPathElement) {
   return Number(/^M\s*([\d.]+)/.exec(segment.getAttribute("d") ?? "")?.[1]);
 }
 
-/** A segment with square corners is drawn as a box: across, down its height, back. */
 function heightOf(segment: SVGPathElement) {
   return Number(/v\s*([\d.]+)/.exec(segment.getAttribute("d") ?? "")?.[1]);
 }
@@ -131,7 +124,6 @@ describe("bills' side of the Money section", () => {
   });
 
   it("shows sums past what a JavaScript number holds to the cent", async () => {
-    // 46 bills at the most an amount and its tax can each be, and one for a cent.
     const exact = "9200000000000001";
     show({
       ...FIGURES,
@@ -211,7 +203,6 @@ describe("due in the next 30 days", () => {
       "var(--color-marigold)",
       "var(--color-coral)",
     ]);
-    // The office and travel bills are both due Nov 2, so they share a column.
     expect(leftEdge(drawn[3])).toBe(leftEdge(drawn[1]));
     expect(leftEdge(drawn[0])).toBeLessThan(leftEdge(drawn[1]));
   });
@@ -225,7 +216,6 @@ describe("due in the next 30 days", () => {
   });
 
   it("draws a small bill on a day with a large one tall enough to see and point at", async () => {
-    // At this size, $49 on a $4,500 day is under 2px, less than the gap above the bill under it.
     const under = due(5, "Inkwell Print", "IP-87", "2026-11-02", "marketing", 4900);
     const over = due(6, "Inkwell Print", "IP-88", "2026-11-02", "marketing", 4900);
     show({ ...FIGURES, due: { total_cents: "459800", count: 3, bills: [under, DUE[1], over] } });
@@ -363,7 +353,6 @@ describe("stacked columns", () => {
   });
 
   it("raise the top when the least heights carry a column past it", () => {
-    // 1,000,000 is a round top already, so six small values on it need the next one.
     const column = [999994, 1, 1, 1, 1, 1, 1];
     const { top, drawn } = stackScale([column], PLOT);
     expect(top).toBe(2000000);

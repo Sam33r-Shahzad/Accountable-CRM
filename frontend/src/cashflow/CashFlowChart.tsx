@@ -23,19 +23,14 @@ import { plural } from "../lib/words";
 import type { CashFlow, CashMonth } from "./queries";
 
 export const CHART = {
-  /** Room above the plot for "Forecast" over the three forecast months. */
   top: 24,
-  /** Room under the plot for the lower half of the axis's lowest figure, which sits on the plot's bottom edge. */
   bottom: 8,
   axisWidth: 56,
   columnWidth: 18,
-  /** The gap in the panel color between what's moved this month and what's still expected. */
   gap: 2,
-  /** The least length of a bar with money in it, its gap included, so it can be seen and pointed at. */
   least: 6,
 };
 
-/** The fills, as Visual design's Charts gives them: soft for what's expected. */
 export const FILLS = {
   in: "var(--color-sea-green)",
   expectedIn: "var(--color-sea-green-soft)",
@@ -45,21 +40,14 @@ export const FILLS = {
   line: "var(--color-ink)",
 };
 
-/**
- * A month as the chart draws it, in numbers, which are close enough for heights at any size,
- * with the month's exact sums kept for every figure shown. Money out is below zero.
- */
 type Column = {
   month: CashMonth;
   in: number;
   expectedIn: number;
   out: number;
   expectedOut: number;
-  /** The balance, up to last month's point. */
   solid: number | null;
-  /** The balance from last month's point on, through what's expected. */
   dashed: number | null;
-  /** From the balance up to the balance with the likely deals, from last month's point on. */
   band: [number, number] | null;
 };
 
@@ -87,11 +75,6 @@ function columnsOf(months: CashMonth[], withDeals: boolean, least: (value: numbe
 
 type Scale = { top: number; bottom: number };
 
-/**
- * One money axis for the bars and the line, running below zero for money out and any balance
- * below it. It fits what's shown, so the bars can be read with the switch off, and grows to make
- * room for the likely deals' band when the switch is on, which leaves every figure as it was (Y14).
- */
 function scaleOf(columns: Column[]): Scale {
   const values = columns.flatMap((column) => [
     column.in + column.expectedIn,
@@ -107,13 +90,8 @@ function scaleOf(columns: Column[]): Scale {
   return { top, bottom };
 }
 
-/** The least room between two of the axis's figures, which are 12px tall, so 8px clear between them. */
 const TICK_ROOM = 20;
 
-/**
- * The axis's figures: $0, then each end, then halfway to each, each only where it has room, so
- * a short run below zero for money out never crowds $0 and the axis never drops its figures itself.
- */
 function ticksOf(scale: Scale, plotHeight: number) {
   const y = (value: number) => ((scale.top - value) * plotHeight) / (scale.top - scale.bottom);
   const wanted = [0, scale.bottom, scale.top, scale.top / 2, scale.bottom / 2];
@@ -124,7 +102,6 @@ function ticksOf(scale: Scale, plotHeight: number) {
   return kept.sort((a, b) => a - b);
 }
 
-/** The value a bar's least length stands for at this scale, for a chart this tall. */
 function leastValue(scale: Scale, plotHeight: number) {
   return (CHART.least * (scale.top - scale.bottom)) / Math.max(plotHeight, 1);
 }
@@ -138,7 +115,6 @@ const PARTS: Record<Part, { rising: boolean; expected: boolean }> = {
   expectedOut: { rising: false, expected: true },
 };
 
-/** A bar's part as a box with its top edge and a length, whichever way Recharts measured it. */
 type Box = { x: number; top: number; width: number; length: number };
 
 function boxOf(props: BarShapeProps): Box | null {
@@ -153,7 +129,6 @@ function boxOf(props: BarShapeProps): Box | null {
   };
 }
 
-/** Leaves the gap on the side nearer the zero line, taking at most half the part, so it never vanishes. */
 function afterGap(box: Box, rising: boolean): Box {
   const gap = Math.min(CHART.gap, box.length / 2);
   return { ...box, top: rising ? box.top : box.top + gap, length: box.length - gap };
@@ -164,11 +139,6 @@ function corners(outermost: boolean, rising: boolean): [number, number, number, 
   return rising ? [4, 4, 0, 0] : [0, 0, 4, 4];
 }
 
-/**
- * One part of a month's bar. Money in rises from the zero line and money out drops below it,
- * each with 4px rounded ends away from the line. What's still expected carries on past what's
- * moved, after a 2px gap in the panel color (Visual design, Charts).
- */
 function partShape(part: Part, columns: Column[]) {
   const { rising, expected } = PARTS[part];
   return function PartShape(props: BarShapeProps) {
@@ -247,7 +217,6 @@ function tipRows(month: CashMonth, withDeals: boolean): { title?: string; rows: 
 
 type TipProps = { active?: boolean; payload?: { payload: Column }[]; withDeals: boolean };
 
-/** The month pointed at: what came in and went out, or what's expected, and its balance at the end (Y17). */
 function Tip({ active, payload, withDeals }: TipProps) {
   const month = payload?.[0]?.payload.month;
   if (!active || !month) return null;
@@ -290,11 +259,6 @@ type LabelsProps = {
   onOpen: (month: CashMonth) => void;
 };
 
-/**
- * The months' names under their columns: the first three letters, with the year under the
- * first month and each January, and "so far" under this month. This month's and the forecast's
- * are buttons, which open what's expected in them, so the keyboard reaches them too (Y17).
- */
 function MonthLabels({ months, labelRefs, onOpen }: LabelsProps) {
   return (
     <ol
@@ -343,12 +307,6 @@ type Props = {
   onOpen: (month: CashMonth) => void;
 };
 
-/**
- * The money in and out each month, with the cash balance at each month's end, carried on as
- * a forecast for the three months after this one (Y1 to Y14). It draws what the reply says,
- * adding nothing up itself (Y19). Clicking this month's column or a forecast month's opens
- * what's expected in it, as its label does.
- */
 export function CashFlowChart({ flow, withDeals, labelRefs, onOpen }: Props) {
   const { ref, size } = useSize();
   const { months } = flow;

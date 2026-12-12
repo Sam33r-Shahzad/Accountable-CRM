@@ -14,7 +14,6 @@ describe("isEmail", () => {
 });
 
 describe("isWebsite", () => {
-  // The backend's tests read the same file, so the two can't drift apart.
   it.each(cases.accepted)("accepts %j", (value) => {
     expect(isWebsite(value)).toBe(true);
   });

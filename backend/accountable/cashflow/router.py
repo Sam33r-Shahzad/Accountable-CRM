@@ -75,7 +75,6 @@ def _fold_moved(
     before = 0
     for area in cash:
         for day in area.moved(conn, since) if area.moved else ():
-            # The saves refuse a payment or a paid bill after today, so nothing has moved in the forecast.
             if day.on > today:
                 continue
             counted = _net(area.flow, day.cents) if opening is not None and day.on >= opening.on else 0
@@ -100,7 +99,6 @@ def _fold_expected(
 ) -> None:
     for flow, on, item in _expected(conn, cash, settings, today):
         tally = tallies.get(months.month_key(on))
-        # Anything expected after the third forecast month is left out, though it's still owed (Y8).
         if tally is not None:
             tally.expected[flow].add(item.cents)
 
@@ -159,7 +157,6 @@ def cash_flow(cash: AppCash, today: api.Today) -> schemas.CashFlow:
         return schemas.CashFlow(
             today=today, opening=None, cash_today=None, forecast_end=None, forecast_end_with_deals=None, months=reply
         )
-    # The line starts in the opening balance's month, and the months before it have no balance.
     starts = next((index for index, month in enumerate(shown) if month.last_day >= opening.on), len(shown))
     _add_balances(reply[starts:], shown[starts:], tallies, opening.cents + before)
     return schemas.CashFlow(

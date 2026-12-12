@@ -16,10 +16,6 @@ export function isOpen(stage: Stage): boolean {
   return OPEN_STAGES.includes(stage);
 }
 
-/**
- * Value times probability, to the nearest dollar, with halves rounding up.
- * Whole-number arithmetic, so it agrees with the backend to the dollar.
- */
 export function expectedRevenue(value: number, probability: number): number {
   const scaled = value * probability + 50;
   return (scaled - (scaled % 100)) / 100;
@@ -52,14 +48,6 @@ export function columns(deals: Deal[]): Record<Stage, Deal[]> {
   return result;
 }
 
-/**
- * How many places a card moves up or down while another is dragged, so the
- * column shows where the dragged card will land.
- *
- * draggedIndex is -1 if the dragged card started in another column. place is
- * where it would land, counting the column without it, or null if it isn't over
- * this column.
- */
 export function slideSteps(index: number, draggedIndex: number, place: number | null): number {
   const withoutDragged = draggedIndex !== -1 && index > draggedIndex ? index - 1 : index;
   const wanted = place !== null && withoutDragged >= place ? withoutDragged + 1 : withoutDragged;
@@ -68,7 +56,6 @@ export function slideSteps(index: number, draggedIndex: number, place: number | 
 
 export type Move = { dealId: number; stage: Stage; beforeDealId: number | null };
 
-/** What else a move changed, for a drop on Won or Lost. Null for any other move. */
 export function moveMessage({ deal, changes }: MoveResult): string | null {
   if (changes.close_date === null) return null;
   const parts = [`Marked as ${STAGE_NAMES[deal.stage]}.`, "Close date set to today."];
@@ -76,10 +63,6 @@ export function moveMessage({ deal, changes }: MoveResult): string | null {
   return parts.join(" ");
 }
 
-/**
- * The board's best guess at what a move will do, so it can show straight away.
- * The server's reply always replaces it.
- */
 export function applyMove(deals: Deal[], move: Move, usual: Meta["stages"], today: string): Deal[] {
   const moving = deals.find((deal) => deal.id === move.dealId);
   if (!moving) return deals;

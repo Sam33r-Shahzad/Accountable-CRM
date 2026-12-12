@@ -8,7 +8,6 @@ import { api } from "../lib/api";
 import { signOut } from "../lib/session";
 import { THEMES, savedTheme, setTheme, type Theme } from "../lib/theme";
 
-/** The signed-in person, from GET /me. The name already falls back to the email (U8). */
 type Me = { id: string; name: string; email: string; initials: string };
 
 const THEME_CHOICES: Record<Theme, { label: string; Icon: LucideIcon }> = {
@@ -23,7 +22,6 @@ function isTheme(value: string): value is Theme {
   return (THEMES as string[]).includes(value);
 }
 
-/** A labeled group of links in the menu, such as Accounting's pages (J15). They come from App.tsx, so this names no area. */
 export type MenuGroup = { label: string; links: { label: string; to: string }[] };
 
 function LinkGroup({ group }: { group: MenuGroup }) {
@@ -46,7 +44,6 @@ function LinkGroup({ group }: { group: MenuGroup }) {
   );
 }
 
-/** The initials button at the end of the top bar, and its menu: who's signed in, the theme, the groups of links, Company settings and Sign out (N7). */
 export function UserMenu({ groups }: { groups: MenuGroup[] }) {
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/me") });
   const [theme, setShownTheme] = useState(savedTheme);
@@ -60,7 +57,6 @@ export function UserMenu({ groups }: { groups: MenuGroup[] }) {
   }
 
   function signOutHere() {
-    // The router outlives the session, so it moves too, or signing in again would reopen this page (U5).
     void navigate("/");
     void signOut();
   }
@@ -69,7 +65,6 @@ export function UserMenu({ groups }: { groups: MenuGroup[] }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        // Until the backend says who's signed in, or if it can't, the menu still holds the theme (L1).
         aria-label={person ? `Menu for ${person.name}` : "Menu"}
         className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-marigold text-[13px] leading-[18px] font-semibold text-midnight"
       >

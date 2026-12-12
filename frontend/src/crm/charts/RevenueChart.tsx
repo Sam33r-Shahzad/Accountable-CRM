@@ -9,7 +9,6 @@ import { MONEY_LABEL, REVENUE_MARGIN, moneyLabelOnFill, revenueEdges, revenueY }
 import { MonthsTable } from "./MonthsTable";
 
 const AXIS_TEXT = { ...CHART_AXIS_TEXT, fontWeight: 500 };
-// Text on the Sea Green fill is Midnight in both modes, because Sea Mist can't be read on it.
 const ON_FILL = "var(--color-midnight)";
 const MONTH_TEXT = { ...AXIS_TEXT, fill: ON_FILL };
 
@@ -63,7 +62,6 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
     ...months.map((month, index) => ({
       x: index,
       fill: month.revenue,
-      // The current month isn't finished, so its segment is dashed and can't read as a fall.
       solid: index < last ? month.revenue : undefined,
       dashed: index >= last - 1 ? month.revenue : undefined,
       label: month.label,

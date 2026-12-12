@@ -15,7 +15,6 @@ import { useLoadMore } from "../useLoadMore";
 
 const MONEY = "num w-36 pl-3 text-right text-[14px]";
 
-/** A debit or a credit in its own column, and the other side left empty (J18). */
 function Cell({ cents }: { cents: number }) {
   return <td className={MONEY}>{cents > 0 ? price(cents) : null}</td>;
 }
@@ -150,7 +149,6 @@ function Missing() {
   return <MissingRecord word="account" to="/accounting/journal" section="Journal" />;
 }
 
-/** One account's ledger: its balance, a chart of its balance by month, and every line that touched it (J18). */
 export function LedgerPage() {
   const account = findAccount(useParams().key ?? "");
   return account ? <Ledger account={account} /> : <Missing />;

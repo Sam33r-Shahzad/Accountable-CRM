@@ -427,7 +427,6 @@ describe("rows", () => {
   });
 });
 
-/** A table whose rows only open their page, as Quotes' do (Q33). */
 function showWithoutButtons(rows: Row[] | undefined, address = "/", extra = {}) {
   const onAdd = vi.fn();
   render(
@@ -491,7 +490,6 @@ describe("a table's own words for no rows", () => {
   });
 });
 
-// Lost things stay out of the table until Show lost is ticked, as archived products do.
 const LOST: HiddenRows<Row> = {
   which: (row) => row.stage === "lost",
   param: "lost",
@@ -513,7 +511,6 @@ function archiving(row: Row): RowAction {
   return { label: "Archive", icon: <span aria-hidden="true" />, onClick: () => archived.push(row.id) };
 }
 
-/** A table with Archive in place of Delete and lost things hidden. update() gives it new rows. */
 function showHiding(rows: Row[], address = "/") {
   archived = [];
   const element = (current: Row[]) => (
@@ -676,7 +673,6 @@ describe("a row's own button and Delete together", () => {
   });
 });
 
-/** Won things only, until the address says to show all, as Bills opens on Unpaid. */
 function WonThings({ all }: { all: Row[] | undefined }) {
   const [params] = useSearchParams();
   const showingAll = params.get("stage") === "all";

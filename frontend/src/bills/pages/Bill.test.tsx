@@ -15,7 +15,6 @@ const DANA = { id: "dana", name: "Dana Whitfield" };
 const ADDED = "2026-10-12T12:00:00Z";
 const CHANGED = "2026-10-30T12:00:00Z";
 
-// Today is Oct 31, 2026.
 const SUBSCRIPTION: BillDetail = {
   id: 9,
   organization: { id: 1, name: "Northwind Software" },
@@ -62,7 +61,6 @@ function show(address = "/bills/9") {
   );
 }
 
-/** A backend holding this bill, whose saves change what the next read gets. */
 function backend(bill: BillDetail, routes: Record<string, unknown> = {}) {
   let held = bill;
   return mockApi({

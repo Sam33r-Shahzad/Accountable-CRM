@@ -31,8 +31,6 @@ from accountable.users import person, users
 
 DEFAULT_LIMIT = 50
 
-# Both joins are spelled out. Left to guess, SQLAlchemy can reach deals through
-# the contact's deals instead of the activity's own deal.
 activities_with_names = activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
     deals, activities.c.deal_id == deals.c.id
 )
@@ -109,7 +107,6 @@ def _entry(row: Any) -> schemas.TimelineEntry:
     )
 
 
-# Columns that come through a union lose their types, so SQLite hands back text.
 def _as_time(value: datetime | str) -> datetime:
     return datetime.fromisoformat(value) if isinstance(value, str) else value
 
@@ -185,8 +182,6 @@ def recent(conn: Connection, now: datetime, limit: int) -> list[schemas.Timeline
     return [_entry(row) for row in conn.execute(_newest_first(merged.subquery(), limit, 0))]
 
 
-# Last activity: the time of the newest entry on each record's timeline, for the
-# tables. Each is a subquery of (id, at), so a table's rows come in one query.
 
 
 def _newest(key: str, *sources: Select) -> Subquery:

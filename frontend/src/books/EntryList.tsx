@@ -8,10 +8,8 @@ import type { Entry } from "./queries";
 
 const MONEY_COLUMN = "w-36 pl-3 text-right";
 
-/** What the link of the opening balance's entry says, since it has no number (J17). */
 export const OPENING_BALANCE_LINK = "Company settings";
 
-/** An amount in its own column, and the other side left empty, never $0.00 (J17). */
 function Money({ cents }: { cents: number }) {
   return <td className={`${MONEY_COLUMN} num text-[14px]`}>{cents > 0 ? price(cents) : null}</td>;
 }
@@ -89,11 +87,6 @@ function EntryBlock({ entry, showWho }: { entry: Entry; showWho: boolean }) {
   );
 }
 
-/**
- * Entries as an accountant reads them: each with its lines in a Debit and a Credit column and the totals
- * under them (J17, J19). The Journal and the Accounting panels draw an entry here and nowhere else.
- * `showWho` adds who made the entry and when, which the Journal shows and a panel doesn't.
- */
 export function EntryList({ entries, showWho = false }: { entries: Entry[]; showWho?: boolean }) {
   return (
     <div className="flex flex-col gap-6">

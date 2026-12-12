@@ -14,7 +14,6 @@ function storageRefuses(method: "getItem" | "setItem") {
   });
 }
 
-/** Stands in for the device's light or dark setting, which jsdom doesn't have. */
 function standInDevice(dark: boolean) {
   const listeners = new Set<() => void>();
   const setting = {
@@ -117,11 +116,9 @@ describe("the script at the top of index.html", () => {
   const script = page.match(/<script>([\s\S]*?)<\/script>/)![1];
 
   function runScript() {
-    // Indirect eval runs it as the page would: as a classic script, at the top level.
     (0, eval)(script);
   }
 
-  /** What the page shows before the app starts, where nothing set means light. */
   function modeBeforeTheApp() {
     return root.dataset.mode ?? "light";
   }

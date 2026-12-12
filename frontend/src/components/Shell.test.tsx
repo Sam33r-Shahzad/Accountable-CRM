@@ -26,7 +26,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The shell around a page per section, opened at one address. */
 function openAt(path: string) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
@@ -52,7 +51,6 @@ function openAt(path: string) {
   );
 }
 
-/** The names of these elements, in the order they come in the page. */
 function inPageOrder(elements: Record<string, Element>) {
   const comesAfter = (a: Element, b: Element) =>
     Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);

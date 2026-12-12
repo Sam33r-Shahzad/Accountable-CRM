@@ -45,7 +45,6 @@ function entry(id: number, description: string, extra: Partial<TimelineEntry> = 
   };
 }
 
-/** A month with known answers: $42,000 won from two deals, against $7,000 from one in September. */
 function figures(extra: Partial<Figures> = {}): Figures {
   return {
     today: TODAY,
@@ -107,7 +106,6 @@ const NOTHING_YET = figures({
 const SERVER_ERROR = { status: 500, body: { detail: "Something went wrong." } };
 
 beforeEach(() => {
-  // Only the date is fixed, so the figures are for today and aren't read again for a new day.
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 9, 31, 12, 0) });
 });
 
@@ -125,7 +123,6 @@ function region(name: string) {
   return within(screen.getByRole("region", { name }));
 }
 
-/** A stage's block in the pipeline band, line by line. */
 function stageInBand(stage: string) {
   return Array.from(screen.getByTestId(`band-${stage}`).children, (line) => line.textContent);
 }

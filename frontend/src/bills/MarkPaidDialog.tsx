@@ -23,16 +23,13 @@ type Values = z.infer<ReturnType<typeof paidSchema>>;
 type Props = {
   bill: Pick<Bill, "id" | "bill_number" | "bill_date">;
   onClose: () => void;
-  /** Where focus goes if the button that opened the dialog has gone, such as when its row leaves the table. */
   onOpenerGone?: () => void;
 };
 
-/** Asks the date the bill was paid, with today filled in, and marks it paid on that date (E9). */
 export function MarkPaidDialog({ bill, onClose, onOpenerGone }: Props) {
   const today = useToday();
   const { markPaid, pending } = usePaid();
   const notify = useNotify();
-  // Read as the dialog opens, before it takes focus, so focus can go back there (Q3).
   const [opener] = useState(() => document.activeElement);
   const {
     register,

@@ -14,7 +14,6 @@ export default defineConfig([
     ".venv/",
     "course/",
     "docs/",
-    // Claude Code's worktrees: other checkouts of this repo, which git ignores and which run their own checks.
     ".claude/worktrees/",
   ]),
   js.configs.recommended,
@@ -26,8 +25,6 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    // Sonner keeps its messages for the whole page, so a message straight from it can
-    // reach whoever signs in next (U5). lib/notify.ts keeps each to its session.
     files: ["frontend/src/**/*.{ts,tsx}"],
     ignores: ["frontend/src/lib/notify.ts", "frontend/src/**/*.test.{ts,tsx}", "frontend/src/test-setup.ts"],
     rules: {

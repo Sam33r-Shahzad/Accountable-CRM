@@ -7,19 +7,15 @@ test.beforeAll(fillToLimits);
 
 test.describe.configure({ timeout: 120_000 });
 
-// The project owner's limit for dragging at this size. They accepted 241ms in place
-// of the plan's first target of 100ms, so that cards can slide apart during a drag.
 const DRAG_LIMIT_MS = 250;
 
 function median(readings: number[]) {
   return [...readings].sort((a, b) => a - b)[Math.floor(readings.length / 2)];
 }
 
-// The dashboard's own figures, and the Money section's, which the bills area reads for itself (E24).
 for (const [name, route] of [
   ["The dashboard's", "/api/dashboard"],
   ["The Money section's", "/api/bills/dashboard"],
-  // The Journal with a search and a filter together, and a page of the Cash ledger, with its running balances (J14).
   ["A filtered and searched page of the Journal's", "/api/books/entries?q=limits&account=cash&limit=100"],
   ["A page of the Cash ledger's", "/api/books/accounts/cash/ledger?limit=100"],
 ]) {
@@ -42,7 +38,6 @@ for (const [name, route] of [
       },
       [sessionToken, route],
     );
-    // A refused read comes back fast too, so only real data counts.
     expect(statuses).toEqual([200, 200, 200, 200, 200]);
     console.log(`${name} data: ${median(readings).toFixed(1)}ms`);
     expect(median(readings)).toBeLessThan(200);
@@ -73,7 +68,6 @@ for (const [name, path] of [
   });
 }
 
-/** The median of five reads of an API route from the page, with the token, each read to its last byte. */
 async function medianRead(page: Page, token: string, route: string) {
   const { readings, statuses } = await page.evaluate(
     async ([path, bearer]) => {
@@ -90,7 +84,6 @@ async function medianRead(page: Page, token: string, route: string) {
     },
     [route, token],
   );
-  // A refused read comes back fast too, so only real data counts.
   expect(statuses).toEqual([200, 200, 200, 200, 200]);
   return median(readings);
 }
@@ -103,7 +96,6 @@ test("the Money section's data arrives in under 200ms", async ({ page, sessionTo
   expect(elapsed).toBeLessThan(200);
 });
 
-// The cash flow's figures and a month's list, this month's, from every payment and bill (Q1, Y22).
 for (const [name, route] of [
   ["The cash flow's", "/api/cash-flow"],
   ["A month's list's", `/api/cash-flow/expected?month=${isoDay().slice(0, 7)}`],
@@ -117,7 +109,6 @@ for (const [name, route] of [
   });
 }
 
-// The books' balances, totals by month and a page of entries, from the entries of every invoice, payment and bill (Q1, J14).
 for (const [name, route] of [
   ["The books' balances", "/api/books/balances"],
   ["The books' totals by month", "/api/books/months"],
@@ -127,7 +118,6 @@ for (const [name, route] of [
     "A page of the entries behind a figure",
     `/api/books/profit-and-loss/entries?figure=profit&from=${isoDay(-90)}&to=${isoDay()}`,
   ],
-  // The balance sheet's Profit to date: Revenue and the six expense accounts in one read (X15).
   [
     "Profit to date's entries, with seven accounts given,",
     `/api/books/entries?${["revenue", "software", "contractors", "travel", "office", "marketing", "other"]
@@ -145,7 +135,6 @@ for (const [name, route] of [
   });
 }
 
-// The aged balances, both views, from every invoice, payment and bill (Q1, X20).
 for (const [name, view] of [
   ["Customers", "customers"],
   ["Suppliers", "suppliers"],
@@ -166,7 +155,6 @@ for (const [name, view] of [
       const start = Date.now();
       await page.goto(`/accounting/aged-balances?view=${view}`);
       await expect(page.getByRole("button", { name: /^(Invoices|Bills) of / })).toHaveCount(25);
-      // Show more names how many are left, up to 25.
       await expect(page.getByRole("button", { name: /^Show \d+ more$/ })).toBeVisible();
       readings.push(Date.now() - start);
     }
@@ -202,13 +190,11 @@ async function keystrokeTime(page: Page, text: string) {
   }, text);
 }
 
-/** The limits data's 100-line draft (Q1). */
 async function longestQuote(request: APIRequestContext) {
   const quotes: { id: number; number: string }[] = await (await request.get("/api/quotes")).json();
   return quotes.find((quote) => quote.number === "QT-1000")!;
 }
 
-/** From a keystroke in a line's Quantity to the preview's new subtotal on screen. */
 async function previewKeystrokeTime(page: Page, box: string, text: string) {
   return page.evaluate(
     async ([id, value]) => {
@@ -279,12 +265,10 @@ test("typing at full speed loses no characters", async ({ page }) => {
   await expect(page).toHaveURL(/q=contact/);
 });
 
-/** From a keystroke in the top bar's search to its results on screen, the 150ms pause included. */
 async function topBarSearchTime(page: Page, text: string) {
   return page.evaluate(async (value) => {
     const input = document.querySelector<HTMLInputElement>("input[cmdk-input]")!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-    // The first result's matching part, which is in semibold, shows whose results are on screen.
     const showing = () => document.querySelector("[cmdk-item] strong")?.textContent?.toLowerCase();
     const start = performance.now();
     setValue.call(input, value);
@@ -303,7 +287,6 @@ test("the top bar's search shows its results within 300ms of the last keystroke"
   await expect(page.getByTestId("revenue-this-month")).toBeVisible();
   await page.getByRole("combobox", { name: "Search organizations, contacts, deals and products" }).focus();
   const readings: number[] = [];
-  // Each letter is in nearly every name, the most a search can find at these limits.
   for (const text of ["o", "a", "n", "t", "c"]) {
     readings.push(await topBarSearchTime(page, text));
     await expect(page.locator("[cmdk-item] strong").first()).toHaveText(new RegExp(`^${text}$`, "i"));
@@ -337,7 +320,6 @@ test(`dragging a card, including into a long Won column, has no task over ${DRAG
     await page.mouse.move(won.x + 110, won.y + 420, { steps: 8 });
     await page.mouse.up();
 
-    // The card has to really move, or a drag that never started would measure as fast.
     await expect(column(page, "won").locator("[data-deal]")).toHaveCount(before + 1);
     await page.waitForLoadState("networkidle");
 

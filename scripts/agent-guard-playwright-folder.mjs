@@ -1,5 +1,3 @@
-// The ui-check subagent's PreToolUse hook: keeps every file a Playwright tool saves in
-// .playwright-mcp/, which git ignores. See .claude/agents/ui-check.md.
 
 import { readFileSync } from "node:fs";
 

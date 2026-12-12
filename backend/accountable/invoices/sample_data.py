@@ -36,7 +36,6 @@ from accountable.quotes.tables import quotes
 from accountable.sample import Line, moment, sold_lines
 from accountable.users import add_missing_teammates, teammate
 
-# Days late for the overdue invoices, two in each group of How late, and the share of each paid.
 OVERDUE = [(10, 0), (22, 30), (45, 40), (55, 0), (75, 0), (85, 50), (120, 25), (150, 0)]
 VOIDED_DAYS_AGO = 120
 PART_PAID_NOT_DUE = 2
@@ -45,8 +44,6 @@ KEPT_ISSUED = 2
 DRAFTS = (2, 3)
 """At least 2 drafts, and at most 3, from this month's wins of the last few days."""
 METHODS = ["bank_transfer", "card", "check"]
-# A sample invoice is added no sooner than an hour after its deal was won, issued an hour after
-# it's added, and paid no sooner than an hour after that.
 AN_HOUR = timedelta(hours=1)
 
 
@@ -174,18 +171,14 @@ class _Plan:
         total = self.totals[oldest.deal.id]
         oldest.paid = [(oldest.issue_date, total // 2), (oldest.issue_date + timedelta(days=12), total - total // 2)]
         self._overdue()
-        # Last month's first, then this month's, leaving some issued with nothing paid.
         not_due = [plan for plan in self._issued() if self._due(plan) >= self.today]
         part_paid = max(min(PART_PAID_NOT_DUE, len(not_due) - KEPT_ISSUED), 0)
         for number, plan in enumerate(not_due[:part_paid]):
             self._part_paid(plan, 30 + number * 5, 5 + number)
-        # The ones between are paid early, leaving the latest issued.
         paid_early = not_due[part_paid : max(len(not_due) - KEPT_ISSUED, part_paid)]
         past_due = [plan for plan in self._issued() if plan in paid_early or self._due(plan) < self.today]
         for number, plan in enumerate(past_due):
             _paid_in_full(plan, self.totals[plan.deal.id], number, self.today)
-        # One paid late, today, so this month has a payment even on the 1st. Not a month's latest
-        # win, whose payment is the next month's.
         late = [plan for plan in past_due if plan.deal.id not in self.latest]
         if late:
             late[-1].paid = [(self.today, self.totals[late[-1].deal.id])]
@@ -224,11 +217,9 @@ def fill(conn: Connection, today: date) -> None:
     lines = {deal.id: sold_lines(price_list, deal.value) for deal in wins}
     totals = {deal.id: tax.totals(lines[deal.id], settings.tax_rate).total_cents for deal in wins}
     planned = _Plan(wins, today, settings.payment_terms_days, totals).plans
-    # Numbers go in the order the invoices were issued, so INV-0001 is the oldest (B15).
     in_order = sorted(planned, key=lambda plan: (plan.issue_date or date.max, plan.deal.id))
     accepted = _accepted_quotes(conn)
     for number, plan in enumerate(in_order):
-        # A deal invoiced twice has its quote linked to the first only (V37).
         quote_id = accepted.pop(plan.deal.id, None)
         _write(conn, plan, lines[plan.deal.id], settings, number, quote_id)
 

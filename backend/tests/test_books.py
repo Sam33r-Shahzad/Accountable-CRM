@@ -18,7 +18,7 @@ from sqlalchemy import Connection, func, select
 from test_books_checks import hold
 
 ALEX, DANA = TEAMMATES[0], TEAMMATES[1]
-TOTAL = 391950  # One annual support plan, $3,600.00, with 8.875% tax.
+TOTAL = 391950
 SUBTOTAL, TAX = 360000, 31950
 ON = date(2026, 10, 1)
 
@@ -56,7 +56,6 @@ def swapped(lines: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
     return sorted((account, credit, debit) for account, debit, credit in lines)
 
 
-# The core
 
 
 @pytest.fixture
@@ -133,7 +132,6 @@ def test_nothing_is_reversed_when_the_source_has_no_entry(conn):
     assert post.reverse(conn, source=post.bill_source(99), event="bill_deleted", user=None, now=NOW) is None
 
 
-# Each event's exact entry
 
 
 def test_an_issued_invoices_three_lines(billing):
@@ -252,7 +250,6 @@ def test_an_opening_balance_of_zero_posts_no_entry(billing):
     assert journal() == []
 
 
-# Reversals through the routes
 
 
 def test_voiding_an_invoice_reverses_its_issue_entry_on_the_issue_date(billing):
@@ -410,7 +407,6 @@ def test_clearing_the_opening_balance_reverses_it(billing):
     )
 
 
-# What posts nothing
 
 
 def test_a_draft_a_deleted_draft_and_a_quote_post_nothing(billing, open_deal):
@@ -446,7 +442,6 @@ def test_a_settings_save_that_leaves_the_opening_balance_posts_nothing(billing):
     assert since(start) == []
 
 
-# The same transaction
 
 
 def count(table) -> int:
@@ -539,7 +534,6 @@ def test_twenty_payments_and_bills_at_once_keep_the_four_checks(billing):
     hold()
 
 
-# Who made each change
 
 
 def test_each_entry_is_put_down_to_the_signed_in_person_whatever_the_request_says(billing, sign_in_as):
@@ -565,7 +559,6 @@ def test_the_books_have_no_route_that_writes(api, method, path):
     assert getattr(api, method)(f"/api/books/{path}", **({} if method == "delete" else {"json": {}})).status_code == 405
 
 
-# The wording (J4)
 
 WORDS = [
     ("invoice_issued", "INV-0007", None, "Invoice INV-0007 issued"),

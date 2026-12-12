@@ -16,7 +16,6 @@ const ROBIN = { id: "robin", name: "robin@accountable.example", email: "robin@ac
 const root = document.documentElement;
 const ACCOUNTING = ["Profit and loss", "Balance sheet", "Journal", "Aged balances"];
 
-/** Where the app is and whether anyone is signed in, as the rest of the page would see them. */
 function Surroundings() {
   const { pathname } = useLocation();
   const { status } = useSession();
@@ -55,7 +54,6 @@ function menu() {
   return within(screen.getByRole("menu"));
 }
 
-/** The menu's plain items, in order, after the themes. */
 function items() {
   return menu()
     .getAllByRole("menuitem")
@@ -68,7 +66,6 @@ function themes() {
     .map((item) => `${item.textContent}${item.getAttribute("aria-checked") === "true" ? " (checked)" : ""}`);
 }
 
-/** Stands in for the device's light or dark setting, which jsdom doesn't have. */
 function standInDevice(dark: boolean) {
   vi.stubGlobal("matchMedia", () => ({ matches: dark, addEventListener() {}, removeEventListener() {} }));
 }

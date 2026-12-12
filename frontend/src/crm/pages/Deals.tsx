@@ -24,7 +24,6 @@ export function Deals() {
   const [deleting, setDeleting] = useState<Deal | null>(null);
   const today = useToday();
 
-  // Only the dashboard's won links set this, so it only shows after following one.
   const stage = STAGES.find((item) => item === params.get("stage")) ?? null;
 
   const rows = useMemo(

@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addProduct, emptyDatabase } from "./helpers";
 
-// The price list (G1 to G12), on a database holding only what each test adds.
 
 test.beforeEach(emptyDatabase);
 
@@ -14,7 +13,6 @@ function heading(page: Page, name: string) {
   return page.getByRole("heading", { level: 1, name });
 }
 
-/** The page title with its chip and its Edit, Archive and Restore buttons. */
 function pageHeader(page: Page) {
   return page.getByRole("main").getByRole("heading", { level: 1 }).locator("xpath=..");
 }
@@ -46,7 +44,6 @@ function productResults(page: Page) {
     .getByRole("option");
 }
 
-/** Today's date as the record pages show it, such as Nov 3, 2026. */
 function today() {
   return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }

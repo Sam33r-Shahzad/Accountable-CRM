@@ -172,8 +172,6 @@
   $("wonhead").innerHTML =
     `<h2>Deals won in October</h2><span class="value">${M.thisMonth.deals}</span><span class="context">September ${M.lastMonth.deals}</span>`;
 
-  /* A top-down funnel: the top edge of each stage is as wide as the value that reached it.
-     The percentages sit on the joins, because each one describes a step between two stages. */
   function drawFunnel(w, h) {
     const side = 196;
     const fw = w - side;

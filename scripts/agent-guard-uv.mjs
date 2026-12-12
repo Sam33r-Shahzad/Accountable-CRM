@@ -1,5 +1,3 @@
-// The coding agent's PreToolUse hook: stops a shell command that runs python or pip
-// without uv. See .claude/settings.json.
 
 import { readFileSync } from "node:fs";
 

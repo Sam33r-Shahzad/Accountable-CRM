@@ -1,5 +1,3 @@
-// Starts one backend and one Vite server for each Playwright worker, all at once.
-// Playwright's own webServer list starts them one after another, at about 1.4s each.
 
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -20,7 +18,6 @@ function stopEverything(message) {
   process.exit(1);
 }
 
-// Servers sharing an empty cache would all try to fill it, so it's filled first.
 if (runSync(process.execPath, [vite, "optimize", "frontend", "--logLevel", "warn"]).status !== 0) {
   stopEverything("Couldn't prepare the frontend for the tests.");
 }

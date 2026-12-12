@@ -35,8 +35,6 @@ TODAY = date(2026, 10, 31)
 NOW = datetime(2026, 10, 31, 15, 0, 0)
 
 
-# The shared app's settings. Any one of them would point the tests, the ones that wipe
-# tables included, at the team's data, or stop the backend for want of the others (C9).
 SHARED_APP_SETTINGS = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
 
 
@@ -65,18 +63,13 @@ from accountable.invoices.tables import invoices, payments
 from accountable.products.tables import name_key, products
 
 LOCAL = "http://localhost"
-# Where a request from this computer comes from. The local copy's sign-in accepts no
-# other, and TestClient's own, "testclient", isn't an address.
 THIS_COMPUTER = ("127.0.0.1", 50000)
 
-# The shared app's settings, for tests that build it. Its database is never used:
-# make_app takes the database from the environment, which the tests point at SQLite.
 PROJECT = settings.Shared(
     database_url=make_url("postgresql+psycopg://stand-in@localhost/stand-in"),
     supabase_url="https://stand-in-project.supabase.co",
     supabase_publishable_key="stand-in-publishable-key",
 )
-# Someone added in the stand-in Supabase project, who isn't a made-up teammate.
 SUPABASE_PERSON = {"id": "9a7f6c1e-3b2d-4c5e-8f90-1a2b3c4d5e6f", "name": "Pat Quinn", "email": "pat.quinn@team.example"}
 
 
@@ -249,7 +242,6 @@ def sign_in_as(api) -> Callable[[str], TestClient]:
     return switch
 
 
-# The shared app, with Supabase stood in for
 
 
 class StandInKeys(auth.SupabaseKeys):
@@ -275,10 +267,8 @@ class StandInSupabase:
         self.private_keys = {
             "current": ec.generate_private_key(ec.SECP256R1()),
             "rsa": rsa.generate_private_key(public_exponent=65537, key_size=2048),
-            # Published once Supabase rotates its keys.
             "next": ec.generate_private_key(ec.SECP256R1()),
         }
-        # Not the project's, so nothing it signs should be accepted.
         self.impostor = ec.generate_private_key(ec.SECP256R1())
 
     def public_key(self, kid: str) -> dict[str, Any]:
@@ -370,7 +360,6 @@ def shared_api(database, shared_app, supabase) -> TestClient:
     return TestClient(shared_app, base_url=LOCAL, headers=bearer(supabase.token()))
 
 
-# Both copies, for checks every route has to pass in each
 
 
 @dataclass
@@ -456,7 +445,6 @@ def copy(request, database, supabase) -> Iterator[Copy]:
         yield shared_copy(request.getfixturevalue("shared_app"), supabase)
 
 
-# Invoices, for the tests of invoices, payments, the Money section and the PDF
 
 
 @dataclass

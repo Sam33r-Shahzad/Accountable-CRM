@@ -1,4 +1,3 @@
-// npm run dev: setup, port check, both servers, then the address.
 
 import path from "node:path";
 
@@ -17,9 +16,6 @@ const concurrently = path.join(ROOT, "node_modules", "concurrently", "dist", "bi
 const vite = JSON.stringify(path.join(ROOT, "node_modules", "vite", "bin", "vite.js"));
 const frontend = JSON.stringify(path.join(ROOT, "frontend"));
 
-// concurrently runs each server through a shell. On Linux that shell stays in between,
-// and a stop ends it at once, so this script would exit while a server still held its port.
-// exec makes the shell become the server. Windows's cmd.exe has no exec.
 const exec = process.platform === "win32" ? "" : "exec ";
 
 const servers = start(
@@ -40,8 +36,6 @@ servers.on("exit", (code) => {
   process.exit(code ?? 0);
 });
 
-// Ctrl+C reaches every process in the window on Mac and Linux, but a signal sent
-// to this process alone would not, so pass it on and wait for the servers to go.
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => servers.kill(signal));
 }

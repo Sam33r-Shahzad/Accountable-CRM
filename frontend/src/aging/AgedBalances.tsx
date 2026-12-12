@@ -15,7 +15,6 @@ const VIEWS: { key: View; label: string; says: string }[] = [
   { key: "suppliers", label: "Suppliers", says: "Money the business owes on bills, by how late it is." },
 ];
 
-/** A day before today, written YYYY-MM-DD, which is the only kind the address keeps (X8). */
 function isEarlierDay(text: string | null, today: string): text is string {
   if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const day = parseISO(text);
@@ -39,10 +38,6 @@ function Placeholder() {
   );
 }
 
-/**
- * Who owes the business, and whom it owes, by how late (X1 to X20). The view and a chosen day are
- * kept in the address, as `view` and `on`, and today isn't, so a link doesn't open at yesterday (X8).
- */
 export function AgedBalances() {
   const today = useToday();
   const { params, update } = useAddress();
@@ -52,7 +47,6 @@ export function AgedBalances() {
   const { data, error, isPending, refetch } = useAged(view, on);
   const says = VIEWS.find((one) => one.key === view)!.says;
 
-  // A day that isn't a date, or isn't before today, is dropped and the report shows today.
   useEffect(() => {
     if (chosen !== null && !isEarlierDay(chosen, today)) update((next) => next.delete("on"));
   }, [chosen, today, update]);
@@ -63,7 +57,6 @@ export function AgedBalances() {
   }
 
   function chooseView(next: string) {
-    // Pressing the current view again would leave none chosen.
     if (!next) return;
     update((address) => (next === "suppliers" ? address.set("view", next) : address.delete("view")));
   }

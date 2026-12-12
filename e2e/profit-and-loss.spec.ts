@@ -3,7 +3,6 @@ import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-// The Profit and loss page (X1 to X19), on a fresh copy with the sample data.
 
 test.beforeEach(resetToSampleData);
 
@@ -51,14 +50,12 @@ function months(page: Page) {
   return page.getByRole("table", { name: "Profit and loss for the last 12 months" });
 }
 
-/** The page, once its read has arrived and the chart is drawn. */
 async function open(page: Page) {
   await page.goto("/accounting/profit-and-loss");
   await expect(statement(page).getByRole("button", { name: /^Revenue, / })).toBeVisible();
   await expect(page.locator("path.recharts-rectangle").first()).toBeVisible();
 }
 
-/** Whole cents from an amount as the page shows it, such as -$4,250.00. */
 function cents(text: string | null): bigint {
   const found = /(-?)\$([\d,]+)\.(\d\d)/.exec(text ?? "");
   if (!found) throw new Error(`No amount in ${text}`);
@@ -76,11 +73,9 @@ function monthName(day: Date) {
   return day.toLocaleString("en-US", { month: "long", year: "numeric" });
 }
 
-/** The dialog's headline figure and the sum of its rows' amounts. */
 async function dialogSums(dialog: Locator) {
   await expect(dialog.getByRole("listitem").first()).toBeVisible();
   const headline = cents(await dialog.locator("span.num").first().textContent());
-  // Each row ends with its own amount, after its date and the link.
   const amounts = await dialog.getByRole("listitem").locator("xpath=./span[last()]").allTextContents();
   return { headline, rows: amounts.length, sum: amounts.reduce((total, each) => total + cents(each), 0n) };
 }
@@ -116,14 +111,12 @@ test("the chart has the last 12 months and each month's revenue and expenses are
     expect(cells[8], month.month).toBe(dollars(expenses));
     expect(cells[9], month.month).toBe(dollars(revenue - expenses));
   }
-  // The sample data gives every one of the 12 months revenue and expenses (X19).
   const shown = await read(request);
   expect(shown.months).toHaveLength(12);
   for (const each of shown.months) {
     expect(BigInt(each.revenue_cents), each.month).toBeGreaterThan(0n);
     expect(BigInt(each.expenses_cents), each.month).toBeGreaterThan(0n);
   }
-  // This month says "so far" in the period switch, under its column and in the chart's table for screen readers.
   await expect(page.getByText("so far")).toHaveCount(3);
 });
 
@@ -208,7 +201,6 @@ test("a statement amount, the margin and each part of the chart open the entries
   expect(profit.sum).toBe(profit.headline);
   await dialog.getByRole("button", { name: "Close" }).click();
 
-  // The table behind the chart is for the keyboard and screen readers, so it opens with Enter.
   const march = months(page).getByRole("row").nth(6);
   await march.getByRole("button").first().focus();
   await page.keyboard.press("Enter");

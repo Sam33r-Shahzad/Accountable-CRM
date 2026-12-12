@@ -6,13 +6,9 @@ import type { Figure, ShownPeriod } from "./queries";
 
 type Props = {
   period: ShownPeriod;
-  /** The period before's name, for the change column's heading. Null where there is none. */
   previousLabel: string | null;
-  /** The switch, the arrows and the label, at the left of the header. */
   switcher: ReactNode;
-  /** Opens the entries behind a figure (X13). */
   onOpen: (figure: Figure, name: string, opener: HTMLButtonElement) => void;
-  /** Registers each amount's button, so focus can come back to it. */
   register: (key: string, element: HTMLButtonElement | null) => void;
 };
 
@@ -29,7 +25,6 @@ type Row = {
 
 export const registerKey = (figure: Figure, first: string) => `${figure}|${first}`;
 
-/** The rows in the order of X2, as the backend gave them. */
 function rowsOf(period: ShownPeriod): Row[] {
   return [
     {
@@ -70,11 +65,6 @@ function rowsOf(period: ShownPeriod): Row[] {
 
 const FIGURE_BUTTON = "num cursor-pointer rounded-control hover:underline focus-visible:underline";
 
-/**
- * The statement (X2, X11, X12): a header with the switch and the heading for the change column, then
- * the figures, each amount a button and each change text. It shows what the backend sent and adds
- * nothing up, even if a reply's profit isn't its revenue less its expenses.
- */
 export function Statement({ period, previousLabel, switcher, onOpen, register }: Props) {
   return (
     <>

@@ -101,7 +101,6 @@ def margin_change(earlier: int | None, now: int | None) -> Change:
     return Change("points", now - earlier)
 
 
-# The figures (X2). Each one's sign is the books' own: Revenue is credits less debits, an expense debits less credits.
 Totals = Mapping[str, tuple[int, int]]
 """An account's debits and credits, by its key."""
 ACCOUNTS = (accounts.REVENUE_ACCOUNT, *accounts.EXPENSE_ACCOUNTS)

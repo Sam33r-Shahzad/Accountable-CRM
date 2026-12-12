@@ -80,7 +80,6 @@ _DRAW = {"text": _text, "block": _block, "logo": _logo}
 def draw(pages: list[Page], *, title: str, logo: bytes | None) -> bytes:
     """The PDF's bytes. Invariant, so the same invoice gives the same file, with no date in it."""
     made = io.BytesIO()
-    # Started in the invoice's own font, so the file names no font it doesn't carry, such as Helvetica.
     starting_font = _font_names()["sans"]
     pdf = Canvas(
         made,

@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-// The Balance sheet page (X1 to X18), on a fresh copy with the sample data.
 
 test.beforeEach(resetToSampleData);
 
@@ -22,7 +21,6 @@ const slider = (page: Page) => page.getByRole("slider", { name: "Date" });
 const panel = (page: Page) => page.getByRole("region", { name: "Balance sheet" });
 const chart = (page: Page) => panel(page).getByRole("img", { name: /^The two sides of the balance sheet/ });
 
-/** An account's figure, which is a button named by the account and the figure. */
 function figure(page: Page, name: string) {
   return panel(page).getByRole("button", { name: new RegExp(`^${name}: `) });
 }
@@ -31,7 +29,6 @@ function menuButton(page: Page) {
   return page.getByRole("banner").getByRole("button", { name: /^Menu( for .+)?$/ });
 }
 
-/** Whole cents from an amount as the page shows it, such as -$4,250.00. */
 function cents(text: string | null): bigint {
   const found = /(-?)\$([\d,]+)\.(\d\d)/.exec(text ?? "");
   if (!found) throw new Error(`No amount in ${text}`);
@@ -39,7 +36,6 @@ function cents(text: string | null): bigint {
   return found[1] ? -size : size;
 }
 
-/** A day written out, such as Oct 31, 2026, as 2026-10-31. */
 function isoOf(written: string | null) {
   const found = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(written ?? "");
   if (!found) throw new Error(`No day in ${written}`);
@@ -55,7 +51,6 @@ async function booksOn(request: APIRequestContext, day: string): Promise<Books> 
   return Object.fromEntries(accounts.map((account) => [account.key, BigInt(account.balance_cents)]));
 }
 
-/** What the six figures should read, from the books. */
 function expected(books: Books): Record<(typeof ACCOUNTS)[number], bigint> {
   return {
     Cash: books.cash,
@@ -81,7 +76,6 @@ async function total(page: Page, name: string) {
   return cents(await column(page, name).getByText("Total").locator("xpath=..").textContent());
 }
 
-/** Each bar's top and bottom as drawn, left then right. */
 async function bars(page: Page) {
   return chart(page)
     .locator("path.recharts-rectangle")
@@ -99,7 +93,6 @@ async function bars(page: Page) {
     });
 }
 
-/** Opens the page and waits for the figures of today to be drawn. */
 async function open(page: Page) {
   await page.goto("/accounting/balance-sheet");
   await expect(figure(page, "Cash")).toBeVisible();
@@ -143,7 +136,6 @@ test("at each of the 12 stops every figure is above zero and the books' own, the
       (await slider(page).getAttribute("aria-valuetext"))!,
     );
     const want = expected(await booksOn(request, day));
-    // The figures for the day have arrived when Cash is the books' Cash.
     await expect(async () => expect((await figures(page)).Cash).toBe(want.Cash)).toPass();
     expect(await figures(page), day).toEqual(want);
     for (const name of ACCOUNTS) expect(want[name], `${name} on ${day}`).toBeGreaterThan(0n);
@@ -182,8 +174,6 @@ test("the slider is named Date with the day as its value, moves by keyboard and 
   await page.keyboard.press("End");
   await expect(slider(page)).toHaveValue("11");
 
-  // Chrome doesn't give a slider thumb's computed style, so this checks the slider shows keyboard focus,
-  // the thumb's ring rule is in the page's styles, and its color is the app's focus color.
   const ring = await slider(page).evaluate((input) => {
     const flat = (rules: CSSRuleList): CSSRule[] =>
       [...rules].flatMap((rule) => (rule instanceof CSSGroupingRule ? flat(rule.cssRules) : [rule]));
@@ -318,7 +308,6 @@ test("the money axis's labels fit inside the chart, the top one with its k", asy
   const surface = (await chart(page).locator("svg.recharts-surface").boundingBox())!;
   const labels = chart(page).locator(".recharts-cartesian-axis-tick-value").filter({ hasText: /^\$/ });
   await expect(labels).toHaveCount(3);
-  // The sample data's total is in the hundreds of thousands, the longest label the axis gets from it.
   await expect(labels.filter({ hasText: /^\$\d+\.\dk$/ })).not.toHaveCount(0);
   for (const label of await labels.all()) {
     const box = (await label.boundingBox())!;

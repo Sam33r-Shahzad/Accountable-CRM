@@ -17,17 +17,10 @@ function code(folder: string) {
   return filesIn(path.join(SOURCE, folder)).filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
 }
 
-// Each business area's folder, found by its queries, so a later area is held to the rules too.
-// The books read from books/profit/, with no queries.ts at their top, so they are listed by name.
 const AREAS = readdirSync(SOURCE).filter(
   (name) => name === "books" || existsSync(path.join(SOURCE, name, "queries.ts")),
 );
-// The areas the later ones build on. A later area, such as invoices, may import their
-// queries, for their types and reads, and the CRM's deals.ts, such as which stages are
-// open, and nothing else of theirs. Later areas never import each other, and the first
-// ones never import them.
 const FIRST_AREAS = ["crm", "products"];
-// The one part of the books any area may import: the Accounting panel on its records (J19).
 const SHARED_FROM_BOOKS = "books/AccountingPanel.tsx";
 const BUILT_ON: Record<string, string[]> = {
   crm: ["crm/queries.ts", "crm/deals.ts"],
@@ -49,7 +42,6 @@ function laterAreaMayImport(target: string) {
   return Object.values(BUILT_ON).some((files) => files.includes(target));
 }
 
-/** The file an import names, as a path from src, such as "crm/queries.ts". */
 function resolved(file: string, specifier: string) {
   const target = path.relative(SOURCE, path.resolve(path.dirname(path.join(SOURCE, file)), specifier));
   const found = ["", ".ts", ".tsx"].find((ending) => {
@@ -59,13 +51,11 @@ function resolved(file: string, specifier: string) {
   return target + (found ?? "");
 }
 
-/** Every file in src that a file imports, as paths from src. */
 function imported(file: string) {
   const source = readFileSync(path.join(SOURCE, file), "utf8");
   return [...source.matchAll(/from "(\.[^"]*)"/g)].map(([, specifier]) => resolved(file, specifier));
 }
 
-/** The app's own code, as paths from src, leaving out the tests' helpers. */
 function appCode() {
   return code(".")
     .map((file) => path.relative(SOURCE, file))
@@ -102,7 +92,7 @@ describe("the layout rules", () => {
         .filter((file) => areaOf(file) !== area)
         .flatMap((file) => imported(file).map((target) => ({ file, target })))
         .filter(({ target }) => target.startsWith(`${area}/`));
-      expect(importing.map(({ file }) => file)).toContain("App.tsx"); // The check is looking in the right place.
+      expect(importing.map(({ file }) => file)).toContain("App.tsx");
       const wrong = importing.filter(
         ({ file, target }) => file !== "App.tsx" && !(isLaterArea(file) && laterAreaMayImport(target)),
       );
@@ -114,7 +104,7 @@ describe("the layout rules", () => {
     const importing = appCode()
       .filter((file) => areaOf(file) === area)
       .flatMap((file) => imported(file).map((target) => ({ file, target })));
-    expect(importing.some(({ target }) => target.startsWith(`${area}/`))).toBe(true); // Looking in the right place.
+    expect(importing.some(({ target }) => target.startsWith(`${area}/`))).toBe(true);
     expect(importing.filter(({ target }) => ![undefined, area].includes(areaOf(target)))).toEqual([]);
   });
 
@@ -123,12 +113,11 @@ describe("the layout rules", () => {
       .filter((file) => areaOf(file) === "invoices")
       .flatMap((file) => imported(file))
       .filter((target) => !target.startsWith("invoices/") && areaOf(target) !== undefined);
-    expect(importing).toContain("crm/queries.ts"); // The check is looking in the right place.
+    expect(importing).toContain("crm/queries.ts");
     expect(importing.filter((target) => !laterAreaMayImport(target))).toEqual([]);
   });
 
   it("never let a later area import another", () => {
-    // The check is looking in the right place.
     expect(appCode().filter(isLaterArea)).toEqual(
       expect.arrayContaining(["bills/queries.ts", "invoices/queries.ts", "quotes/queries.ts"]),
     );
@@ -148,7 +137,7 @@ describe("quotes and invoices", () => {
       .flatMap((file) => imported(file));
 
   it("import nothing of each other, so the quote's page is handed its invoice controls", () => {
-    expect(importedBy("quotes").some((target) => target.startsWith("quotes/"))).toBe(true); // Looking in the right place.
+    expect(importedBy("quotes").some((target) => target.startsWith("quotes/"))).toBe(true);
     expect(importedBy("quotes").filter((target) => areaOf(target) === "invoices")).toEqual([]);
     expect(importedBy("invoices").filter((target) => areaOf(target) === "quotes")).toEqual([]);
   });
@@ -164,7 +153,7 @@ describe("the cash flow", () => {
     const importing = appCode()
       .filter((file) => areaOf(file) === "cashflow")
       .flatMap((file) => imported(file).map((target) => ({ file, target })));
-    expect(importing.some(({ target }) => target.startsWith("cashflow/"))).toBe(true); // Looking in the right place.
+    expect(importing.some(({ target }) => target.startsWith("cashflow/"))).toBe(true);
     expect(importing.filter(({ target }) => ![undefined, "cashflow"].includes(areaOf(target)))).toEqual([]);
   });
 });
@@ -172,7 +161,7 @@ describe("the cash flow", () => {
 describe("the aged balances", () => {
   it("import no other area, and only App.tsx names them", () => {
     const own = appCode().filter((file) => areaOf(file) === "aging");
-    expect(own).toContain("aging/AgedTable.tsx"); // The check is looking in the right place.
+    expect(own).toContain("aging/AgedTable.tsx");
     const importing = own.flatMap((file) => imported(file));
     expect(importing.filter((target) => ![undefined, "aging"].includes(areaOf(target)))).toEqual([]);
     const naming = appCode()
@@ -196,7 +185,7 @@ describe("the books", () => {
       .filter(({ target }) => areaOf(target) === "books");
 
   it("import no other area", () => {
-    expect(own()).toContain("books/AccountingPanel.tsx"); // The check is looking in the right place.
+    expect(own()).toContain("books/AccountingPanel.tsx");
     const importing = own().flatMap((file) => imported(file));
     expect(importing.filter((target) => ![undefined, "books"].includes(areaOf(target)))).toEqual([]);
   });
@@ -214,9 +203,8 @@ describe("the books", () => {
 
   it("let any area import the Accounting panel and nothing else of theirs", () => {
     const outside = outsideImportsOfBooks().filter(({ file }) => file !== "App.tsx");
-    expect(outside.length).toBeGreaterThan(0); // The check is looking in the right place.
+    expect(outside.length).toBeGreaterThan(0);
     expect(outside.every(({ target }) => target === SHARED_FROM_BOOKS)).toBe(true);
-    // Anything else of the books named from another area would show up here.
     expect(outside.filter(({ target }) => target.startsWith("books/queries"))).toEqual([]);
   });
 
@@ -231,7 +219,7 @@ describe("the company settings", () => {
     const importing = appCode()
       .filter((file) => file.startsWith("company/"))
       .flatMap((file) => imported(file).map((target) => ({ file, target })));
-    expect(importing.some(({ target }) => target.startsWith("company/"))).toBe(true); // Looking in the right place.
+    expect(importing.some(({ target }) => target.startsWith("company/"))).toBe(true);
     expect(importing.filter(({ target }) => areaOf(target) !== undefined)).toEqual([]);
   });
 
@@ -240,7 +228,7 @@ describe("the company settings", () => {
       .map((file) => path.relative(SOURCE, file))
       .filter((file) => !file.includes("/") || file.startsWith("components/") || file.startsWith("lib/"))
       .filter((file) => !path.basename(file).startsWith("test-"));
-    expect(shared).toContain("components/UserMenu.tsx"); // The check is looking in the right place.
+    expect(shared).toContain("components/UserMenu.tsx");
     const namingCompany = shared.filter((file) =>
       /from "[^"]*\/company\//.test(readFileSync(path.join(SOURCE, file), "utf8")),
     );
@@ -260,7 +248,7 @@ describe("talking to the backend", () => {
 
 describe("files that read data", () => {
   it("never pass a plain date to new Date, which reads it as UTC", () => {
-    const allowed = /new Date\((\)|shown\))/; // shown comes from a date and time box, which has no zone either way.
+    const allowed = /new Date\((\)|shown\))/;
     for (const file of code(".")) {
       for (const line of readFileSync(file, "utf8").split("\n")) {
         if (line.includes("new Date(")) expect(line, file).toMatch(allowed);

@@ -14,7 +14,6 @@ const ROWS: Row[] = [
   { id: 2, name: "Alpha" },
 ];
 
-/** Changes the address the way the rest of the app and the browser do. */
 function Elsewhere() {
   const navigate = useNavigate();
   return (

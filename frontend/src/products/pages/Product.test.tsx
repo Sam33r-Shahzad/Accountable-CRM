@@ -55,7 +55,6 @@ function show(address: string) {
   return client;
 }
 
-/** A backend holding this product, whose saves change what the next read gets. */
 function backend(product: ProductDetail, routes: Record<string, unknown> = {}) {
   let held = product;
   return mockApi({
@@ -85,7 +84,6 @@ function whoLines() {
     .map((line) => line.textContent);
 }
 
-/** The page title, with its chip and buttons. */
 function header() {
   return within(screen.getByRole("heading", { level: 1 }).parentElement!);
 }

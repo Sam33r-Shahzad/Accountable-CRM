@@ -141,13 +141,13 @@ def test_marking_a_bill_paid_takes_it_out_of_what_we_owe(api, make, northwind):
 def test_spending_puts_each_bill_in_its_bill_dates_month_paid_or_not_across_a_year(api, make, northwind, today_is):
     today_is(date(2027, 1, 15))
     dated = [
-        (date(2026, 1, 31), "software", 999, 0, None),  # Before the 12 months.
+        (date(2026, 1, 31), "software", 999, 0, None),
         (date(2026, 2, 1), "software", 1000, 100, None),
         (date(2026, 2, 28), "marketing", 500, 0, date(2026, 3, 1)),
         (date(2026, 12, 31), "contractors", 5000, 0, date(2027, 1, 2)),
         (date(2027, 1, 1), "travel", 2000, 160, None),
-        (date(2027, 1, 20), "office", 300, 0, None),  # Later this month still counts in it.
-        (date(2027, 2, 1), "other", 777, 0, None),  # A later month isn't on the chart yet.
+        (date(2027, 1, 20), "office", 300, 0, None),
+        (date(2027, 2, 1), "other", 777, 0, None),
     ]
     for number, (bill_date, category, amount, tax, paid_on) in enumerate(dated):
         make.bill(

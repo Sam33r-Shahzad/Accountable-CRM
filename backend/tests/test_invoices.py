@@ -30,7 +30,6 @@ def numbers_taken() -> int | None:
         return conn.scalar(select(number_counters.c.last_number).where(number_counters.c.kind == "invoice"))
 
 
-# Starting a draft (V4, V5)
 
 
 def test_a_draft_starts_on_a_won_deal_with_its_bill_to_filled_in(billing):
@@ -70,7 +69,6 @@ def test_a_missing_invoice_is_a_404(api):
     assert api.patch("/api/invoices/999", json={}).status_code == 404
 
 
-# Saving a draft (V6 to V9)
 
 
 def test_lines_take_their_products_name_price_and_description(billing):
@@ -294,7 +292,6 @@ def test_a_field_not_sent_keeps_what_is_saved(billing):
     assert ([line["name"] for line in kept["lines"]], kept["bill_to"]) == (["Pro license"], "Someone else")
 
 
-# Issuing (V10, V11)
 
 
 def test_issuing_gives_the_number_dates_organization_and_copies(billing):
@@ -422,7 +419,6 @@ def test_a_deal_out_of_won_keeps_its_draft_working(billing):
     assert reply.status_code == 409
 
 
-# An issued invoice never changes (V12)
 
 
 def every_write(invoice: dict, billing) -> list[tuple[str, str, dict]]:
@@ -490,7 +486,6 @@ def test_an_issued_invoice_stays_with_its_organization_after_the_deal_changes(bi
     assert billing.api.delete(f"/api/organizations/{billing.organization}").status_code == 409
 
 
-# Voiding and deleting (V8, V14)
 
 
 def test_voiding_keeps_the_number_and_owes_nothing(billing, sign_in_as):
@@ -530,7 +525,6 @@ def test_a_draft_can_be_deleted_with_its_lines(billing):
     assert (row_count(invoices), row_count(invoice_lines)) == (0, 0)
 
 
-# The list (V20 to V22)
 
 
 def test_the_list_has_each_invoices_figures_newest_first(billing):
@@ -575,7 +569,6 @@ def test_an_overdue_invoice_shows_overdue_in_the_list_and_on_its_page(billing):
     assert (listed["shows_as"], page["shows_as"], page["days_late"]) == ("overdue", "overdue", 15)
 
 
-# Who did each (U7, U10)
 
 
 def test_who_added_changed_and_issued_each(billing, sign_in_as):
@@ -607,7 +600,6 @@ def test_times_are_utc(billing):
     assert billing.draft()["created_at"] == f"{NOW.isoformat()}Z"
 
 
-# Characters the fonts can't draw (V9, V10)
 
 UNPRINTABLE = {"an emoji": "\U0001f600", "a Chinese character": "漢", "an Arabic one": "ي"}
 

@@ -1,7 +1,3 @@
-# The review agent: a shared agent in the cloud that reviews every pull request a person opens on
-# this repo, with the same reviewer the developers run themselves (.claude/agents/reviewer.md).
-# The factory reviews its own pull requests as one of its stages.
-# It needs the same secret as the factory, CLAUDE_CODE_OAUTH_TOKEN.
 
 name: Review agent
 
@@ -15,7 +11,6 @@ permissions:
 
 jobs:
   review:
-    # Pull requests from branches in this repo only, never from someone else's fork.
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -36,8 +31,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The factory's own scripts and prompts always come from the default branch, never from the
-      # branch being worked on, so a change can't rewrite the factory's rules for itself.
       - name: Use the factory's scripts from the default branch
         run: |
           git archive "origin/$BASE" .github/factory | tar -x -C "$RUNNER_TEMP"

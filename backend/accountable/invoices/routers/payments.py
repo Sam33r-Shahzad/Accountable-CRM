@@ -18,7 +18,6 @@ from accountable.invoices.tables import ISSUED, payments
 
 router = APIRouter(prefix="/invoices")
 
-# The fields a payment needs, with their message when one isn't sent.
 _NEEDED = {"paid_on": schemas.DATE_MESSAGE, "amount_cents": schemas.AMOUNT_MESSAGE, "method": schemas.METHOD_MESSAGE}
 
 

@@ -9,24 +9,18 @@ import type { AgedRow } from "./queries";
 
 export const BAR = {
   height: 14,
-  /** The gap in the panel color between two parts. */
   gap: 2,
-  /** The least width of a part with money in it, so it can be seen and pointed at (X11). */
   least: 3,
   radius: 4,
 };
 
 type Props = {
   row: AgedRow;
-  /** The largest total in the view, in cents: every bar is sized against it (X11). */
   largest: number;
-  /** What a part counts: "invoice" or "bill". */
   noun: string;
-  /** The row has the keyboard's focus, which shows every part's figures as pointing at the bar does (X13, Q3). */
   focused?: boolean;
 };
 
-/** A part's width, never less than the least, but nothing for a part with nothing in it. */
 function drawnValue(cents: bigint, leastCents: number) {
   const value = Number(cents);
   return value > 0 ? Math.max(value, leastCents) : 0;
@@ -36,7 +30,6 @@ function corners(first: boolean, last: boolean): [number, number, number, number
   return [first ? BAR.radius : 0, last ? BAR.radius : 0, last ? BAR.radius : 0, first ? BAR.radius : 0];
 }
 
-/** One part of the bar, with the gap in the panel color after it and 4px rounded ends at the bar's ends. */
 function partShape(first: LatePart, last: LatePart, fill: string, part: LatePart) {
   return function PartShape(props: BarShapeProps) {
     const width = Number(props.width ?? 0);
@@ -62,7 +55,6 @@ type TipProps = {
   noun: string;
 };
 
-/** The part pointed at: the organization, the part with its swatch, what's owed in it and how many, in that order (X13). */
 function Tip({ active, payload, row, noun }: TipProps) {
   const key = payload?.[0]?.dataKey;
   const part = LATE_PARTS.find((late) => late.key === key);
@@ -85,7 +77,6 @@ function Tip({ active, payload, row, noun }: TipProps) {
   );
 }
 
-/** What the tooltip says for a focused row, where no one part is pointed at: each part with money in it. */
 function FocusedTip({ row, noun }: { row: AgedRow; noun: string }) {
   const present = LATE_PARTS.filter((part) => row.parts.some((owed) => owed.key === part.key && owed.cents > 0n));
   return (
@@ -116,11 +107,6 @@ function FocusedTip({ row, noun }: { row: AgedRow; noun: string }) {
   );
 }
 
-/**
- * One organization's bar: its five parts side by side, Not yet due at the left, each as wide as its
- * amount on a scale shared by the whole view. It draws what the reply says, and the parts are also
- * in the list behind it for a screen reader, where a color alone would say nothing.
- */
 export function AgedBar({ row, largest, noun, focused = false }: Props) {
   const { ref, size } = useSize();
   const leastCents = (BAR.least * Math.max(largest, 1)) / Math.max(size.width, 1);

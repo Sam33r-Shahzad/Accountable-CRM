@@ -17,7 +17,6 @@ const COLUMNS: TableColumn<InvoiceRow>[] = [
     header: "Number",
     value: (row) => row.number,
     searchable: true,
-    // In the order issued, whatever the prefix, with drafts last (V22).
     sortValue: (row) => row.issue_order ?? Number.MAX_SAFE_INTEGER,
     width: "w-[130px]",
     cell: (row) =>
@@ -65,11 +64,9 @@ const COLUMNS: TableColumn<InvoiceRow>[] = [
     width: "w-[140px]",
     cell: (row) => <span className={row.owed_cents === 0 ? "text-muted" : ""}>{price(row.owed_cents)}</span>,
   },
-  // Searched, but not a column (V22).
   { id: "bill_to", header: "Bill to", value: (row) => row.bill_to, searchable: true, hidden: true },
 ];
 
-/** The Invoices table (V22, V23), with a filter by what each shows as, kept in the address like Contacts' (T6). */
 export function Invoices() {
   const invoices = useInvoices();
   const [params] = useSearchParams();

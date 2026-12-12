@@ -134,7 +134,6 @@ def test_the_payable_check_fails_for_an_unpaid_bill_with_no_entry(make):
         payable_is_what_unpaid_bills_total(conn)
 
 
-# One scenario: every kind of change in J5 and J6, one after another, with the four checks after each.
 
 
 def an_invoice_on(billing, tax_rate: str, *, on: date = TODAY) -> dict:

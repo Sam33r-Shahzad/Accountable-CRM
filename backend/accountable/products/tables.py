@@ -10,7 +10,6 @@ products = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("name", Text, nullable=False),
-    # Set from the name on every save. Its unique index is what keeps names unique (G2).
     Column("name_key", Text, nullable=False),
     Column("description", Text),
     Column("unit_price_cents", BigInteger, nullable=False),
@@ -20,13 +19,9 @@ products = Table(
     **TABLE_OPTIONS,
 )
 
-# The price list's records, which npm run seed and npm run empty count before they delete them (C4).
 RECORDS = (products,)
 
 
-# The most bytes a key can have and still go in the unique index on Postgres, which
-# refuses an entry over 2,704 bytes, its own few included: 2,690 was the most it took,
-# measured on Postgres 16. SQLite has no such limit, so its tests can't show one.
 INDEXED_KEY_BYTES = 2690
 
 

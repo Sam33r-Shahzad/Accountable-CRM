@@ -94,7 +94,6 @@ function panel(name: string) {
   return within(screen.getByRole("region", { name }));
 }
 
-/** The lines at the foot of the details panel saying who added and changed the record. */
 function whoLines() {
   return panel("Details")
     .queryAllByText(/^(Added|Last changed)\b/)

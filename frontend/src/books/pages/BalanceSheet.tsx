@@ -12,14 +12,9 @@ import { EntriesDialog, type Opened } from "../EntriesDialog";
 import { DateSlider } from "../DateSlider";
 import { balancesQuery, useBalances } from "../queries";
 
-/**
- * What the business owns and what it owes on a day chosen from the last 12 months (X1 to X18).
- * It keeps no records: every figure is a balance read from the books, and every figure opens the entries behind it.
- */
 export function BalanceSheet() {
   const today = useToday();
   const all = useMemo(() => stops(today), [today]);
-  // Counted back from today, so the slider keeps its place when the day changes (X2).
   const [back, setBack] = useState(0);
   const index = all.length - 1 - back;
   const day = all[index].day;

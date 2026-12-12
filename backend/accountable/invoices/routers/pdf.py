@@ -16,7 +16,6 @@ from accountable.invoices.routers.invoices import detail, refuse
 
 router = APIRouter(prefix="/invoices")
 
-# What each invoice shows as, as the mark near its title (V27). Issued and part paid have none.
 MARKS = {"draft": "draft", "paid": "paid", "overdue": "overdue", "void": "void"}
 
 

@@ -14,16 +14,13 @@ import {
   startInvoice,
 } from "./helpers";
 
-// The sample company issues invoices, and some tests need the sample invoices, so each starts from them.
 test.beforeEach(resetToSampleData);
 
-/** $1,250.00, from whole cents, as the app writes money on invoices. */
 function dollars(cents: number) {
   const rest = cents % 100;
   return `$${((cents - rest) / 100).toLocaleString("en-US")}.${String(rest).padStart(2, "0")}`;
 }
 
-/** A date as the page writes it, such as Dec 5, 2026. */
 function shown(iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("en-US", {
@@ -37,7 +34,6 @@ function isWrite(method: string, path: RegExp) {
   return (response: Response) => response.request().method() === method && path.test(new URL(response.url()).pathname);
 }
 
-/** Counts what the page sends to this path from now on. */
 function countWrites(page: Page, method: string, path: RegExp) {
   const sent: string[] = [];
   page.on("request", (request) => {
@@ -61,7 +57,6 @@ function header(page: Page) {
   return page.getByRole("heading", { level: 1 });
 }
 
-/** The chip beside the page's title, which the preview's own words can't be taken for. */
 function chip(page: Page, text: string) {
   return header(page).locator("..").getByText(text, { exact: true });
 }
@@ -89,7 +84,6 @@ test("a won deal's invoice, from draft to paid", async ({ page, request }) => {
   await addLine(page, "Flow training");
   await card(page, 0).getByLabel("Quantity").fill("2");
   await card(page, 2).getByLabel("Unit price").fill("1257.00");
-  // 2 x $49.50 + $3,600.00 + $1,257.00 = $4,956.00, and 8.875% of it is $439.845, which rounds up.
   const figures = page.getByTestId("draft-figures");
   await expect(figures).toContainText("$4,956.00");
   await expect(figures).toContainText("$439.85");
@@ -281,7 +275,6 @@ test("an issued invoice's Accounting panel shows its entry, a payment's button i
   await expect(page.getByTestId("payment").getByRole("article")).toContainText(
     `Payment received on ${issued.invoice.number}`,
   );
-  // The invoice's own panel shows the invoice's entries only.
   await expect(panel.getByRole("article")).toHaveCount(1);
 
   const deleting = page.waitForResponse(isWrite("DELETE", /\/payments\/\d+$/));
@@ -316,7 +309,6 @@ test("the sample data fills every part", async ({ page, request }) => {
     page.getByRole("region", { name: "Invoices" }).getByRole("link", { name: issued.number! }),
   ).toBeVisible();
 
-  // Its sums come as digits, because they can pass what a JavaScript number holds exactly.
   const money = await (await request.get(`${API}/invoices/money`)).json();
   expect(Number(money.owed.cents)).toBeGreaterThan(0);
   expect(money.groups.map((group: { cents: string }) => Number(group.cents) > 0)).toEqual([

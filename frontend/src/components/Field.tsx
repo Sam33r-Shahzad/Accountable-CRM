@@ -4,12 +4,10 @@ type Props = {
   label: string;
   htmlFor?: string;
   error?: string;
-  /** Shown under the box in muted ink. An error takes its place while there is one. */
   hint?: string;
   children: ReactNode;
 };
 
-/** The id of the line under a box, its hint or its error, for the box's aria-describedby. */
 export function messageId(htmlFor: string) {
   return `${htmlFor}-message`;
 }

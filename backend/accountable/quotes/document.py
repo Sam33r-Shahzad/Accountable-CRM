@@ -22,7 +22,6 @@ from accountable.quotes.tables import quote_lines, quotes
 _deal_and_who = deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
     contacts, deals.c.main_contact_id == contacts.c.id
 )
-# The deal's organization and main contact as they are now, which a draft is prepared for (Q18).
 _WHO_NOW = (
     organizations.c.name.label("organization_now"),
     contacts.c.name.label("contact_now"),

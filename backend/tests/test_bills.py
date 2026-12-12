@@ -78,7 +78,6 @@ def later_as(api, sign_in_as):
     return switch
 
 
-# Adding, reading, editing, paying and deleting (E1, E4, E5, E9 to E12, E17)
 
 
 def test_an_add_gives_the_bill_with_its_supplier_its_total_and_who_added_it(api, supplier):
@@ -174,7 +173,6 @@ def test_a_body_naming_someone_or_a_key_changes_nothing(api, supplier):
     assert who_and_when(added) == (named(ALEX), NOW_TEXT, named(ALEX), NOW_TEXT)
     edited = api.patch(f"{BILLS}/{added['id']}", json={"amount_cents": 1, **planted}).json()
     assert edited["updated_by"] == named(ALEX)
-    # The key is still the number's own, so the number still clashes.
     assert error_fields(api.post(BILLS, json=a_bill(supplier, bill_number="inv-0042"))) == {"bill_number": TAKEN}
 
 
@@ -193,7 +191,6 @@ def test_a_missing_bill_is_a_404(api):
     assert api.delete(f"{BILLS}/999").status_code == 404
 
 
-# The list and an organization's bills (E19)
 
 
 def test_the_list_is_every_bill_by_due_date_then_id_with_its_supplier_and_total(api, make):
@@ -238,7 +235,6 @@ def test_an_organization_that_cant_be_a_record_is_refused(api, value):
     assert api.get(BILLS, params={"organization_id": value}).status_code == 422
 
 
-# Bill numbers (E3)
 
 
 @pytest.mark.parametrize(
@@ -246,7 +242,7 @@ def test_an_organization_that_cant_be_a_record_is_refused(api, value):
     [
         ("INV-0042", "inv-0042"),
         ("émile-1", "ÉMILE-1"),
-        ("Café-1", "Café-1"),  # é as one character, then as e and an accent
+        ("Café-1", "Café-1"),
         ("STRASSE-1", "straße-1"),
     ],
 )
@@ -329,7 +325,6 @@ def test_the_database_refuses_a_move_that_gets_past_the_check(api, make, without
     assert api.patch(f"{BILLS}/{moving}", json={"bill_number": "INV-0043"}).status_code == 200
 
 
-# Amounts (E4)
 
 
 @pytest.mark.parametrize("cents", [0, 1, MAX_CENTS])
@@ -359,7 +354,6 @@ def test_the_amount_is_required_and_cant_be_cleared(api, supplier):
     }
 
 
-# Categories (E6)
 
 
 def test_the_categories_are_the_six_in_order():
@@ -391,7 +385,6 @@ def test_a_bill_needs_every_required_field(api):
     }
 
 
-# Suppliers (E2)
 
 
 def test_a_supplier_that_doesnt_exist_is_refused_not_a_crash(api, supplier):
@@ -413,7 +406,6 @@ def test_a_supplier_can_be_changed_but_not_cleared(api, make, supplier):
     }
 
 
-# Dates (E5, E9, E11, E16), with today fixed at Oct 31, 2026
 
 
 def test_a_due_date_before_the_bill_date_is_refused(api, supplier):
@@ -478,7 +470,6 @@ def test_every_problem_is_said_at_once(api):
     }
 
 
-# Holds (E2, D4)
 
 
 def test_an_organization_with_bills_cant_be_deleted_until_they_are(api, supplier):

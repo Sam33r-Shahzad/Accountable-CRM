@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { isoDay, resetToSampleData } from "./helpers";
 
-// The Aged balances page (X1 to X20) on the sample data, which has customers and suppliers in every part (X19).
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(resetToSampleData);
@@ -97,12 +96,10 @@ test("a customer's row opens to its invoices, which link to them", async ({ page
 test("Suppliers by keyboard shows bills linking to them, with the focus ring", async ({ page, request }) => {
   await page.goto("/accounting/aged-balances");
   const customers = page.getByRole("radio", { name: "Customers" });
-  // The table has loaded, so nothing redraws under the keys.
   await expect(table(page).getByRole("row").nth(1)).toBeVisible();
   await customers.focus();
   await expect(customers).toHaveCSS("outline-color", FOCUS.light);
   await page.keyboard.press("ArrowRight");
-  // The toggle group moves the focus a moment after the key, so wait for it before pressing Space.
   await expect(page.getByRole("radio", { name: "Suppliers" })).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page).toHaveURL(/view=suppliers/);

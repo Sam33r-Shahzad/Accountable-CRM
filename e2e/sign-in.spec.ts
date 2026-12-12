@@ -41,7 +41,6 @@ function savedToken(page: Page) {
   return page.evaluate((key) => localStorage.getItem(key), SESSION_KEY);
 }
 
-/** Holds back the page's reads of these API paths until the returned function is called. */
 async function holdReads(page: Page, paths: string[]) {
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -99,7 +98,6 @@ test.describe("signed out", () => {
       const button = page.getByRole("button", { name: `${name} ${email}` });
       await expect(button.getByText(initials, { exact: true })).toBeVisible();
     }
-    // Robin has no display name, so the email stands in for it, shown once.
     const robin = page.getByRole("button", { name: ROBIN, exact: true });
     await expect(robin.getByText("R", { exact: true })).toBeVisible();
     await expect(robin.getByText(ROBIN)).toHaveCount(1);
@@ -141,7 +139,6 @@ test("a token the backend refuses shows the sign-in screen, saying the session h
   await page.goto("/organizations");
   await expect(pageHeading(page)).toHaveText("Organizations");
 
-  // As when the local copy's key changes under a saved session.
   await page.evaluate((key) => localStorage.setItem(key, "a-token-from-another-copy"), SESSION_KEY);
   await topBar(page).getByRole("link", { name: "Contacts" }).click();
 
@@ -177,7 +174,6 @@ test.describe("signing out", () => {
     await expect(menuButton(page)).toHaveAccessibleName(`Menu for ${SIGNED_IN.name}`);
 
     await signOut(page);
-    // Kept from the first session, these would show while the new reads are held back.
     const release = await holdReads(page, ["/api/me", "/api/organizations"]);
     const askedWho = page.waitForRequest(readOf("/api/me"));
     await chooseTeammate(page, "Dana Whitfield");

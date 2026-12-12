@@ -23,7 +23,6 @@ from accountable.books.tables import (
     journal_lines,
 )
 
-# The opening balance's source: the settings' one row.
 SETTINGS_ROW = 1
 
 

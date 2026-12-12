@@ -8,13 +8,11 @@ import { plural } from "../../lib/words";
 import { sum } from "./figures";
 import { useFigureEntries, type EntryReply, type Target } from "./queries";
 
-/** What happened to the record, from the entry's event: "invoice_issued" is Issued. */
 export function eventName(event: string): string {
   const word = event.slice(event.indexOf("_") + 1);
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/** "Invoice INV-0042", "Bill 8841 from Northwind Software", or Deleted bill in muted ink with no link. */
 function Source({ entry }: { entry: EntryReply }) {
   const kind = entry.kind.startsWith("bill") ? "bill" : entry.kind;
   if (entry.label === null) {
@@ -49,14 +47,9 @@ function Row({ entry }: { entry: EntryReply }) {
 type Props = {
   target: Target;
   onClose: () => void;
-  /** Puts focus back on the figure that was clicked, which Radix can't, since no Dialog.Trigger opened it. */
   onCloseFocus: () => void;
 };
 
-/**
- * The entries behind a figure, newest first, 100 at a time (X13). Its amount is the backend's total for
- * the range, which the entries' amounts add up to. Its read is its own, so it can fail on its own.
- */
 export function EntriesDialog({ target, onClose, onCloseFocus }: Props) {
   const entries = useFigureEntries(target.figure, target.from, target.to);
   const pages = entries.data?.pages;

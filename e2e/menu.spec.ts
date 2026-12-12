@@ -8,7 +8,6 @@ test.beforeAll(resetToSampleData);
 type Mode = "light" | "dark";
 type Theme = "Light" | "Dark" | "System";
 
-// The spec's Color tokens, as the browser reports them.
 const SURFACES = {
   light: { page: "rgb(240, 244, 245)", panel: "rgb(255, 255, 255)", ink: "rgb(7, 59, 76)" },
   dark: { page: "rgb(4, 35, 46)", panel: "rgb(11, 50, 64)", ink: "rgb(205, 216, 219)" },
@@ -30,7 +29,6 @@ const SECTIONS = [
 ];
 const SEARCH_BOX = "Search organizations, contacts, deals and products";
 
-/** Named for the person once the backend says who's signed in, and plain "Menu" until then. */
 function menuButton(page: Page) {
   return page.getByRole("banner").getByRole("button", { name: /^Menu( for .+)?$/ });
 }
@@ -39,7 +37,6 @@ function menu(page: Page) {
   return page.getByRole("menu");
 }
 
-/** Chooses a theme from the menu, which closes once it's chosen. */
 async function chooseTheme(page: Page, theme: Theme) {
   await menuButton(page).click();
   await menu(page).getByRole("menuitemradio", { name: theme }).click();
@@ -63,7 +60,6 @@ function signInPanel(page: Page) {
   return page.getByRole("main").locator(":scope > div");
 }
 
-/** The page in this mode, judged by its colors and a panel on it: the top bar unless another is named. */
 async function expectMode(page: Page, mode: Mode, panel: Locator = page.getByRole("banner")) {
   const colors = SURFACES[mode];
   await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
@@ -73,7 +69,6 @@ async function expectMode(page: Page, mode: Mode, panel: Locator = page.getByRol
   await expect(panel).toHaveCSS("background-color", colors.panel);
 }
 
-/** Switches to dark mode and back with the menu, from wherever the page is. */
 async function switchBothWays(page: Page) {
   await chooseTheme(page, "Dark");
   await expectMode(page, "dark");
@@ -95,7 +90,6 @@ test("the menu shows the initials, the name and email, the themes, Company setti
   await expect(button).toHaveCSS("color", MIDNIGHT);
   await expect(button).toHaveCSS("width", "32px");
   await expect(button).toHaveCSS("height", "32px");
-  // Measured first: while the menu is open, Radix hides the rest of the page from the accessibility tree.
   const buttonBox = (await button.boundingBox())!;
 
   await button.click();
@@ -112,7 +106,6 @@ test("the menu shows the initials, the name and email, the themes, Company setti
     "Sign out",
   ]);
 
-  // 240px wide on the raised surface, below the button and lined up with its right edge.
   await expect(menu(page)).toHaveCSS("width", "240px");
   await expect(menu(page)).toHaveCSS("background-color", RAISED.light);
   const menuBox = (await menu(page).boundingBox())!;
@@ -232,7 +225,6 @@ for (const [theme, device] of [
     await chooseTheme(page, theme);
     await expectMode(page, "dark");
 
-    // The app's script also brings the styles, so until it runs the page has none.
     const held: Route[] = [];
     await page.route("**/src/main.tsx", (route) => {
       held.push(route);
@@ -274,7 +266,6 @@ test("the menu is on every screen and works there", async ({ page, request, expe
     await switchBothWays(page);
   }
 
-  // With the backend out of reach, nobody can be named, but the themes are still there.
   await page.route("**/api/**", (route) => route.abort("connectionrefused"));
   await page.goto("/organizations");
   await expect(page.getByRole("alert")).toHaveText("Can't reach Accountable. Check that it's still running.");
@@ -286,11 +277,9 @@ test("switching keeps what's on screen", async ({ page }) => {
   await page.goto("/organizations");
   await page.getByRole("searchbox", { name: "Search organizations" }).fill("e");
   await expect(page).toHaveURL(/q=e/);
-  // The page is only tall enough to scroll once the rows are in.
   await expect(page.locator("tbody tr").first()).toBeVisible();
   const address = page.url();
   const rows = await page.locator("tbody tr").count();
-  // Far enough to tell, and not so far that the button leaves the screen.
   await page.evaluate(() => window.scrollTo(0, 20));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(20);
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));
@@ -388,18 +377,11 @@ test("the Won stage and late cards take their dark colors", async ({ page, reque
 
 type LowContrast = { text: string; color: string; background: string; ratio: number };
 
-/**
- * Every HTML text on the page, and every form control's text, under 4.5:1 against what's
- * behind it. SVG text is left to the chart tests, because what's behind it is drawn
- * too, and disabled controls are faded on purpose. The two agreed exceptions are allowed:
- * white on the brand's Cerulean and Raspberry fills.
- */
 function findLowContrast(page: Page): Promise<LowContrast[]> {
   return page.evaluate(() => {
     type Rgba = [number, number, number, number];
     const pixel = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
     const known = new Map<string, Rgba>();
-    // The canvas turns any CSS color, color-mix and oklab included, into sRGB.
     function rgba(color: string): Rgba {
       if (!known.has(color)) {
         pixel.clearRect(0, 0, 1, 1);
@@ -438,7 +420,7 @@ function findLowContrast(page: Page): Promise<LowContrast[]> {
       if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return true;
       if (element.closest(":disabled, [aria-disabled='true']")) return true;
       for (let node: Element | null = element; node; node = node.parentElement) {
-        if (getComputedStyle(node).clipPath === "inset(50%)") return true; // Screen readers only
+        if (getComputedStyle(node).clipPath === "inset(50%)") return true;
       }
       return false;
     }
@@ -561,7 +543,6 @@ for (const mode of ["light", "dark"] as const) {
         ready: (page) => expect(page.getByRole("button", { name: "Restore", exact: true })).toBeVisible(),
       },
       {
-        // Overdue first, so every status's chip is on the first page.
         path: "/bills?status=all&sort=status&dir=asc",
         ready: async (page) => {
           await expect(page.locator("tbody tr").first()).toBeVisible();
@@ -615,7 +596,6 @@ for (const mode of ["light", "dark"] as const) {
           await expect(results.getByRole("option").first()).toBeVisible();
         },
       },
-      // Last, since it signs out.
       {
         path: "/",
         ready: async (page) => {

@@ -21,7 +21,6 @@ type SegmentProps = {
   height: number;
 };
 
-/** Each stage's top edge is as wide as the value that reached it. */
 function Segment({ index, stages, width, height }: SegmentProps) {
   const funnelWidth = width - SIDE;
   const middle = funnelWidth / 2;

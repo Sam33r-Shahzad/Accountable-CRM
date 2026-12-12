@@ -64,7 +64,6 @@ def authorship(reply: dict) -> tuple:
     return reply["created_by"], reply["created_at"], reply["updated_by"], reply["updated_at"]
 
 
-# Adding
 
 
 def test_an_add_records_who_added_it_at_one_moment(api, records):
@@ -81,7 +80,6 @@ def test_the_reply_to_an_add_says_who_added_it(api):
     assert authorship(reply) == (named(ALEX), NOW_TEXT, named(ALEX), NOW_TEXT)
 
 
-# Each kind of change
 
 
 @pytest.mark.parametrize(
@@ -223,7 +221,6 @@ def test_blanked_links_keep_who_last_changed_them_and_when(records, as_):
     assert (deal.updated_by, deal.updated_at) == (deal_before.updated_by, deal_before.updated_at)
 
 
-# The person comes from the token, never the request
 
 
 NAMING_SOMEONE = {
@@ -257,7 +254,6 @@ def test_a_body_naming_someone_on_a_move_changes_nothing(records, as_):
     assert row(deals, records["deal"]).updated_by == DANA.id
 
 
-# Names in replies
 
 
 def test_someone_with_no_display_name_is_named_by_their_email(records, as_):

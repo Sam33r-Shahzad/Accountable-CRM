@@ -9,7 +9,6 @@ import { EntryList } from "../EntryList";
 import { ACCOUNTS, anyFilter, findAccount, useEntries, useEntryCount, type EntryFilters } from "../queries";
 import { useLoadMore } from "../useLoadMore";
 
-/** How long typing pauses before the search is asked of the backend, as the top bar's does (K3). */
 const PAUSE_MS = 150;
 const FILTER_NAMES = ["q", "account", "from", "to"] as const;
 
@@ -27,7 +26,6 @@ function Skeleton() {
   );
 }
 
-/** The filters live in the address, so refresh, back and forward keep them and a link can be shared (J17). */
 function useFilters() {
   const { params, latest, update } = useAddress();
   const filters: EntryFilters = {
@@ -42,7 +40,6 @@ function useFilters() {
   return { filters, latest, set, clear };
 }
 
-/** The search box keeps what was typed, and writes it to the address once typing pauses. */
 function SearchBox({
   q,
   latest,
@@ -56,7 +53,6 @@ function SearchBox({
   const written = useRef(q);
 
   useEffect(() => {
-    // Back, forward or Clear filters changed the address under the box.
     if (q !== written.current) {
       written.current = q;
       setText(q);
@@ -149,7 +145,6 @@ function Empty({ filtered, onClear }: { filtered: boolean; onClear: () => void }
 
 type Feed = ReturnType<typeof useEntries>;
 
-/** What's under the entries: how many are showing, and Load more while more remain (J20). */
 function Foot({ feed, shown, total }: { feed: Feed; shown: number; total: number }) {
   const { sentinel, loadMore } = useLoadMore({
     hasNext: feed.hasNextPage && !feed.isPlaceholderData,
@@ -189,13 +184,11 @@ function Entries({ feed, filtered, onClear }: { feed: Feed; filtered: boolean; o
   );
 }
 
-/** "230 entries", or "12 of 230 entries" while filtered. */
 function countText(total: number | undefined, everything: number | undefined, filtered: boolean) {
   if (total === undefined) return null;
   return filtered && everything !== undefined ? `${total} of ${plural(everything, "entry")}` : plural(total, "entry");
 }
 
-/** Every entry in the books, newest first, with a search and filters (J17). Read only (J6). */
 export function Journal() {
   const state = useFilters();
   const feed = useEntries(state.filters);

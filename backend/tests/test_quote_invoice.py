@@ -80,7 +80,6 @@ def the_deals_stage(quote: dict[str, Any], stage: str) -> None:
         conn.execute(update(deals).where(deals.c.id == quote["deal"]["id"]).values(stage=stage))
 
 
-# The lines (V34)
 
 
 def test_the_draft_has_the_quotes_lines_one_for_one_and_the_same_subtotal(billing, quote):
@@ -101,7 +100,6 @@ def test_a_product_repriced_or_archived_since_changes_nothing(billing, quote):
     assert invoice["subtotal_cents"] == quote["subtotal_cents"]
 
 
-# Its Bill to (V34)
 
 
 def test_the_bill_to_is_the_quotes_prepared_for(billing, quote):
@@ -130,7 +128,6 @@ def test_a_blank_contact_or_email_is_left_out(billing, make):
     assert made(billing, accepted)["bill_to"] == "Bare Ltd"
 
 
-# Its tax (V35)
 
 
 def test_the_tax_is_the_settings_now_and_the_reply_carries_the_quotes(billing, quote):
@@ -146,7 +143,6 @@ def test_the_tax_is_the_settings_now_and_the_reply_carries_the_quotes(billing, q
     assert again["tax_cents"] == quote["tax_cents"]
 
 
-# One invoice only (V37)
 
 
 def test_a_second_request_is_refused_naming_a_draft(billing, quote):
@@ -186,7 +182,6 @@ def test_the_database_itself_refuses_a_second_invoice_from_a_quote(billing, quot
     assert invoice["quote"]["id"] == quote["id"]
 
 
-# Only an accepted quote on a won deal
 
 
 @pytest.mark.parametrize("ends", ["draft", "sent", "declined"])
@@ -222,7 +217,6 @@ def test_a_refusal_makes_nothing(billing, open_deal):
     assert billing.api.get("/api/invoices").json() == []
 
 
-# The quote is left alone
 
 
 def test_the_quote_is_unchanged(billing, quote):
@@ -233,7 +227,6 @@ def test_the_quote_is_unchanged(billing, quote):
         assert conn.scalar(select(quotes.c.status).where(quotes.c.id == quote["id"])) == "accepted"
 
 
-# The link (V36)
 
 
 def test_the_link_is_on_both_replies_and_in_the_list(billing, quote):
@@ -263,7 +256,6 @@ def test_deleting_the_draft_frees_the_quote_and_voiding_does_not(billing, quote)
     assert create(billing, quote).status_code == 409
 
 
-# What a typed draft couldn't have (V38)
 
 
 def test_a_description_too_long_and_a_character_the_fonts_lack_are_copied_whole(billing, quote):

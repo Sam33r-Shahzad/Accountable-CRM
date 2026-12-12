@@ -24,10 +24,6 @@ import {
 
 const PREFIX_HINT = "Up to 10 letters, digits and hyphens.";
 
-/**
- * The Company settings page (B2). It shows the form only once the settings are read, so blanks
- * can't be saved over them (B11). The sample invoice is drawn by what App.tsx hands it (B19).
- */
 export function SettingsPage({ preview }: { preview: DocumentPreview }) {
   const settings = useCompanySettings();
   const shown = settings.data;
@@ -48,25 +44,19 @@ export function SettingsPage({ preview }: { preview: DocumentPreview }) {
 
 type FormProps = { settings: CompanySettings; preview: DocumentPreview; children: ReactNode };
 
-/** The header is inside the form, so Save settings is the form's own button and Enter in a box saves. */
 function SettingsForm({ settings, preview, children }: FormProps) {
   const save = useSaveSettings();
   const notify = useNotify();
   const today = useToday();
   const form = useForm<SettingsValues>({
-    // With the date as saved, which stays fine though it's after today, as the backend keeps it (B24).
     resolver: zodResolver(settingsSchema(today, settings.opening_balance_on)),
     defaultValues: toForm(settings),
   });
   const { isDirty } = form.formState;
   const { reset } = form;
-  // A save in the page takes a moment to disable the button, which a quick second press can beat.
   const saving = useRef(false);
   const filledFrom = useRef(settings);
 
-  // A teammate's newer save fills the form only if nothing has been typed since it was filled (B10).
-  // Only settings that have just arrived do: just after a save, these are still the ones from before
-  // it for a moment, and the form, filled from the save's reply, mustn't go back to them.
   useEffect(() => {
     if (settings === filledFrom.current) return;
     filledFrom.current = settings;
@@ -74,13 +64,11 @@ function SettingsForm({ settings, preview, children }: FormProps) {
   }, [settings, isDirty, reset]);
 
   async function submit(values: SettingsValues) {
-    // The boxes as they're sent, to tell what's typed while the save is on its way.
     const sent = form.getValues();
     try {
       const saved = await save.mutateAsync(toRequest(values));
       const typed = form.getValues();
       reset(toForm(saved));
-      // What was typed meanwhile stays, still to be saved, so a teammate's save can't replace it either (B8, B10).
       for (const field of Object.keys(typed) as (keyof SettingsValues)[]) {
         if (typed[field] !== sent[field]) form.setValue(field, typed[field], { shouldDirty: true });
       }
@@ -105,7 +93,6 @@ function SettingsForm({ settings, preview, children }: FormProps) {
     <FormProvider {...form}>
       <form noValidate onSubmit={onSubmit}>
         <PageHeader title="Company settings">
-          {/* At the top, so it's in view while the page is at its top, though the form scrolls below it. */}
           <button type="submit" className="btn btn-primary ml-auto" disabled={save.isPending}>
             Save settings
           </button>
@@ -166,12 +153,10 @@ type BoxProps = {
   field: keyof SettingsValues;
   label: string;
   hint?: string;
-  /** What the number is in, shown after the box, such as days. */
   after?: string;
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
 };
 
-/** A one-line box. Enter in it saves the form. */
 function Box({ field, label, hint, after, inputMode }: BoxProps) {
   const {
     register,
@@ -182,7 +167,6 @@ function Box({ field, label, hint, after, inputMode }: BoxProps) {
   const input = (
     <input
       id={id}
-      // A number with its unit after it, kept short so the unit sits beside it.
       className={after ? "input w-32" : "input"}
       inputMode={inputMode}
       aria-invalid={!!error}
@@ -206,10 +190,6 @@ function Box({ field, label, hint, after, inputMode }: BoxProps) {
 
 const OPENING_BALANCE_HINT_ID = "settings-opening-balance-hint";
 
-/**
- * The opening balance the dashboard's cash flow counts from, and the day it's as of (B23). The
- * amount shows $ at its start and its figures in JetBrains Mono, as a bill's amount does.
- */
 function CashPanel() {
   const {
     register,
@@ -260,7 +240,6 @@ function CashPanel() {
   );
 }
 
-/** Four lines tall, growing as more are typed. Enter starts a new line here. */
 function AddressBox() {
   const {
     register,

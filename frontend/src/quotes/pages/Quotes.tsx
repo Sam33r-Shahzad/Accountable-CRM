@@ -21,7 +21,6 @@ function columnsFor(today: string): TableColumn<QuoteRow>[] {
       header: "Number",
       value: (row) => row.number,
       searchable: true,
-      // In the order the numbers were taken, so QT-10000 comes after QT-9999, whatever the prefix was.
       sortValue: (row) => row.id,
       width: "w-[120px]",
       cell: (row) => <span className="num text-[13px]">{row.number}</span>,
@@ -84,7 +83,6 @@ type FiguresProps = {
   update: (change: AddressChange) => void;
 };
 
-/** The count and value of every quote and each status, whatever the search, each also a filter (Q34). */
 function Figures({ shown, status, update }: FiguresProps) {
   const options: (ShownStatus | null)[] = [null, ...STATUS_ORDER];
   return (
@@ -122,7 +120,6 @@ function Figures({ shown, status, update }: FiguresProps) {
 
 const EMPTY: EmptyWords = { none: "No quotes yet. Add the first one from an open deal.", add: "New quote" };
 
-/** The Quotes section: the figures, then the table, with New quote asking which open deal first (Q8, Q33 to Q35). */
 export function Quotes() {
   const quotes = useQuotes();
   const today = useToday();

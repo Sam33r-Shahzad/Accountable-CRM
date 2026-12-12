@@ -86,14 +86,12 @@ function group(name: string) {
   return within(dialog().getByRole("region", { name }));
 }
 
-/** Each item's row, as one line of text. */
 function rows(name: string) {
   return group(name)
     .getAllByRole("listitem")
     .map((row) => row.textContent);
 }
 
-/** Points at a column, waits for its tooltip, as the click needs the chart to know the column, then clicks it. */
 async function clickColumn(column: number) {
   const chart = screen.getByRole("img", { name: /^Money in and out/ });
   const plot = within(chart).getByRole("application");
@@ -210,7 +208,6 @@ describe("what's listed", () => {
       await user().keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
-      // Opened again, it shows the list it read before while it reads it again.
       failing = true;
       await user().click(label("Expected in December 2026"));
       expect(await dialog().findByText("Couldn't refresh this, so it may be out of date.")).toBeTruthy();

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-/** The size a chart's box has on the page, kept up to date as the window changes, for charts that draw to it. */
 export function useSize() {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });

@@ -23,10 +23,6 @@ function isTickSaved(reply: Response, id: number) {
   return reply.request().method() === "PATCH" && new URL(reply.url()).pathname === `/api/activities/${id}`;
 }
 
-/**
- * A tick shows before it's saved, so a reload or a new page straight after it could
- * cancel the save. This waits until the backend has it.
- */
 async function savedTick(page: Page, id: number, tick: () => Promise<void>) {
   const saved = page.waitForResponse((reply) => isTickSaved(reply, id));
   await tick();
@@ -379,8 +375,6 @@ test("two quick ticks each stay gone from the dashboard", async ({ page, request
     }, 5);
   });
 
-  // Ticks are saved one at a time, so the second is saved last. A row coming back would
-  // show by the time the dashboard has been read again after it.
   let lastSaved = false;
   const readAfterLastSave = page.waitForResponse((reply) => {
     if (isTickSaved(reply, two.id) && reply.ok()) lastSaved = true;

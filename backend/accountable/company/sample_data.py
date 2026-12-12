@@ -29,10 +29,8 @@ SAMPLE_COMPANY = {
     "accent_color": "#0E6B6B",
 }
 
-# $40,000.00, enough to keep the sample cash balance above zero in every month (B12).
 SAMPLE_OPENING_BALANCE_CENTS = 4_000_000
 
-# A made-up logo for the made-up company, drawn once and kept with the sample data.
 SAMPLE_LOGO = Path(__file__).with_name("sample-logo.png")
 
 [DANA_WHITFIELD] = [teammate.id for teammate in TEAMMATES if teammate.name == "Dana Whitfield"]

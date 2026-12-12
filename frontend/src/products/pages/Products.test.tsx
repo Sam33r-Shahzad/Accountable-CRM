@@ -28,7 +28,6 @@ function Address() {
   return <output data-testid="address">{location.pathname + location.search}</output>;
 }
 
-/** A backend holding these products, whose saves change what the next read gets. */
 function backend(rows: ProductRow[], routes: Record<string, unknown> = {}) {
   let held = rows;
   const saving = (id: number) => (body: unknown) => {
@@ -207,7 +206,6 @@ describe("archiving from the table", () => {
 });
 
 describe("archiving, then signing out", () => {
-  /** The page in the real SignedIn, with the messages inside it as Shell has them, so each session mounts its own. */
   async function showSignedIn(calls: Call[] = backend(PRODUCTS)) {
     startSignedIn("alex-token");
     render(
@@ -222,7 +220,6 @@ describe("archiving, then signing out", () => {
     return calls;
   }
 
-  /** Alex signs out, and Dana signs in and sees her products. */
   async function changeHands() {
     await act(() => signOut());
     act(() => startSignedIn("dana-token"));

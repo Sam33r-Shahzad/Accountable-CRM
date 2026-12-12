@@ -23,7 +23,6 @@ class Account:
         return self.type in (ASSET, EXPENSE)
 
 
-# In the order the spec gives them. The expense accounts follow the bill categories (E6).
 CHART = (
     Account(CASH, "Cash", ASSET),
     Account(RECEIVABLE, "Receivable", ASSET),

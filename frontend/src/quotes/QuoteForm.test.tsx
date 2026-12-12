@@ -39,7 +39,6 @@ function line(id: number, quantity: number, unit_price_cents: number): QuoteLine
   };
 }
 
-/** The form and its preview, saving the way the quote page does. */
 function Harness({ lines }: { lines: QuoteLine[] }) {
   const { form } = useQuoteForm({ valid_until: "2026-12-05", lines }, "2026-11-05");
   const notify = useNotify();

@@ -22,12 +22,10 @@ export const AMOUNT_MESSAGE = "Enter an amount in dollars and cents, such as 49.
 const MAX_NUMBER_LENGTH = 50;
 const PAID_HINT = "Leave blank if it isn't paid yet.";
 
-/** 30 days on, fixed rather than the payment terms customers get (E5). Added to the plain date, so no zone can move it. */
 export function dueDateFor(billDate: string): string {
   return format(addDays(parseISO(billDate), 30), "yyyy-MM-dd");
 }
 
-/** The total as typed, in whole cents, or null until the amount, and any tax, can be read. */
 export function typedTotal(amount: string, tax: string): number | null {
   const amountCents = parsePrice(amount);
   const taxCents = tax.trim() === "" ? 0 : parsePrice(tax);
@@ -38,13 +36,10 @@ function isCategory(value: string): boolean {
   return CATEGORIES.some((category) => category.value === value);
 }
 
-// The amount boxes are called amount_cents and tax_cents, as the API's fields are, so the
-// API's message for either lands beside its box. They hold what was typed, which becomes cents on sending.
 function billSchema(today: string) {
   return z
     .object({
       organization_id: link(false, "Choose a supplier"),
-      // zod counts characters, as the backend does.
       bill_number: z
         .string()
         .trim()
@@ -97,7 +92,6 @@ function initialValues(today: string, record?: Bill, defaultOrganizationId?: num
   };
 }
 
-/** What's sent: whole cents, a blank tax as none, and a blank paid date as unpaid (E4, E11). */
 function toSend(values: Values): BillValues {
   return {
     organization_id: values.organization_id!,
@@ -114,13 +108,11 @@ function toSend(values: Values): BillValues {
 
 type Props = {
   record?: Bill;
-  /** Add bill on an organization's page brings it along as the supplier (E19). */
   defaultOrganizationId?: number;
   onClose: () => void;
   onSaved?: (saved: BillDetail) => void;
 };
 
-/** Adding and editing a bill (E16). It needs the organizations to pick a supplier from, and reads them once. */
 export function BillForm(props: Props) {
   const organizations = useOrganizations();
   useCloseIfUnreadable([organizations], props.onClose);
@@ -145,7 +137,6 @@ function LoadedBillForm({ record, defaultOrganizationId, onClose, onSaved, organ
     resolver: zodResolver(billSchema(today)),
     defaultValues: initialValues(today, record, defaultOrganizationId),
   });
-  // The due date follows the bill date until it's typed in. Editing keeps the saved one (E5).
   const [dueTyped, setDueTyped] = useState(record !== undefined);
 
   function followBillDate(billDate: string) {
@@ -262,7 +253,6 @@ type MoneyBoxProps = ReturnType<ReturnType<typeof useForm<Values>>["register"]> 
   error?: string;
 };
 
-/** A box for dollars and cents, with $ at its start and its figures in JetBrains Mono. */
 function MoneyBox({ id, label, error, ...field }: MoneyBoxProps) {
   return (
     <Field label={label} htmlFor={id} error={error}>
@@ -276,7 +266,6 @@ function MoneyBox({ id, label, error, ...field }: MoneyBoxProps) {
   );
 }
 
-/** The amount and the tax added as they're typed, for show only: the backend works out the total it saves. */
 function Total({ control }: { control: Control<Values> }) {
   const [amount, tax] = useWatch({ control, name: ["amount_cents", "tax_cents"] });
   const total = typedTotal(amount, tax);

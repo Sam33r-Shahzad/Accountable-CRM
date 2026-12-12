@@ -36,7 +36,6 @@ function entriesFrom(first: number, count: number): TimelineEntry[] {
   return Array.from({ length: count }, (_, index) => activity(first + index));
 }
 
-/** Stage changes draw quicker than activities, which have Edit and Delete, so long timelines use them. */
 function stageChangesFrom(first: number, count: number): TimelineEntry[] {
   return Array.from({ length: count }, (_, index) => ({
     ...STAGE_CHANGE,
@@ -170,7 +169,6 @@ describe("the timeline", () => {
   });
 
   it("can be read to the end however long it is", async () => {
-    // One more than the most the API gives in a reply.
     const total = 501;
     const routes: Record<string, TimelineReply> = {};
     for (let offset = 0; offset < total; offset += 50) {
@@ -181,8 +179,6 @@ describe("the timeline", () => {
     }
     show(routes);
     await entryNamed("Moved 50");
-    // Found once, because finding it by role among hundreds of entries takes a tenth of a second each time.
-    // Pressed with fireEvent, because userEvent's fuller click, ten times over, would take longer than the rest.
     const showMore = screen.getByRole("button", { name: "Show more" });
     for (let shown = 50; shown < total; shown += 50) {
       fireEvent.click(showMore);

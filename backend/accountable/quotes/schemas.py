@@ -22,8 +22,6 @@ ARCHIVED_PRODUCT = "This product is archived. Choose another."
 CHOOSE_A_PRODUCT = "Choose a product"
 NOT_ON_THE_QUOTE = "This line isn't on the quote"
 
-# For a value of the wrong kind, such as a quantity sent as text. A line's fields go by their own
-# names, so a bad quantity on the third line, lines.2.quantity, gets the quantity's message.
 FIELD_MESSAGES = {
     "deal_id": "Choose an open deal",
     "valid_until": "Choose a valid-until date",
@@ -34,7 +32,6 @@ FIELD_MESSAGES = {
     "description": "Use plain text here",
 }
 
-# The refusals that belong to a quote's status or its deal, each a 409 (Q20, Q21, Q23, Q28, Q30).
 DEAL_CLOSED_FOR_NEW = "This deal is closed, so it can't take a new quote."
 DEAL_CLOSED_FOR_SENDING = "This deal is closed, so its quotes can't be sent."
 DEAL_CLOSED_FOR_ACCEPTING = "This deal is closed, so its quotes can't be accepted."

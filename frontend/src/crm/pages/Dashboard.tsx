@@ -208,10 +208,6 @@ function RecentActivity({ data }: { data: Figures }) {
   );
 }
 
-/**
- * A section another area adds below the dashboard's own, such as what customers owe.
- * App.tsx hands the sections over, so the dashboard never names that area.
- */
 export type DashboardSection = { name: string; Section: ComponentType };
 
 export function Dashboard({ sections = [] }: { sections?: DashboardSection[] }) {
@@ -225,7 +221,6 @@ export function Dashboard({ sections = [] }: { sections?: DashboardSection[] }) 
   );
 }
 
-/** The dashboard's own figures, charts and lists, filling the window below the top bar. */
 function SalesAndFollowUps() {
   const dashboard = useDashboard();
   const data = dashboard.data;

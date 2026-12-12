@@ -11,7 +11,6 @@ from fastapi.testclient import TestClient
 PAGE = "<!doctype html><title>Accountable</title>"
 SECRET = "the database password"
 
-# Each reaches the server with a real ".." in its path, as the test client sends it.
 ESCAPES = [
     "/%2e%2e/secret.txt",
     "/..%2fsecret.txt",

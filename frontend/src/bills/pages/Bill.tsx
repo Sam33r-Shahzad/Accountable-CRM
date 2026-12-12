@@ -25,7 +25,6 @@ import { MarkPaidDialog } from "../MarkPaidDialog";
 import { useBill, usePaid, type BillDetail } from "../queries";
 import { BillStatusChip, billStatus } from "../status";
 
-/** A bill's page (E18). There's no timeline, because nothing is logged against a bill. */
 export function Bill() {
   const id = recordId(useParams().id);
   if (id === null) return <MissingRecord word="bill" to="/bills" section="Bills" />;
@@ -36,7 +35,6 @@ function inMono(text: string) {
   return <span className="num text-[13px]">{text}</span>;
 }
 
-/** Mark paid or Mark unpaid, which stay on the page (E9, E10). */
 function usePaidAction(record: BillDetail, onMarkPaid: () => void): HeaderAction {
   const { markUnpaid, pending } = usePaid();
   const paidOn = record.paid_on;

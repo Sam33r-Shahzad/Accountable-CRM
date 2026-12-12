@@ -3,7 +3,6 @@ import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, addLinkedDeal, addProduct, addQuote, resetToSampleData, sendQuote } from "./helpers";
 
-// An invoice made from an accepted quote (V33 to V38, Q38), on a temporary database.
 
 test.beforeEach(resetToSampleData);
 
@@ -20,7 +19,6 @@ function isPost(path: RegExp) {
   return (response: Response) => response.request().method() === "POST" && path.test(new URL(response.url()).pathname);
 }
 
-/** The deal's header and buttons are the quote page's first heading's surroundings. */
 function pageHeader(page: Page) {
   return page.getByRole("main").getByRole("heading", { level: 1 }).locator("xpath=../../..");
 }
@@ -31,7 +29,6 @@ async function readJson<T>(request: APIRequestContext, path: string) {
   return (await reply.json()) as T;
 }
 
-/** An accepted quote with three lines, priced by hand, on a new deal that the accepting makes won. */
 async function acceptedQuote(request: APIRequestContext, name: string) {
   const set = await request.patch(`${API}/settings`, { data: { tax_label: "Sales tax", tax_rate: "8.875" } });
   expect(set.ok()).toBe(true);
@@ -151,7 +148,6 @@ test("a second invoice from the quote is refused through the API, and the page's
   const create = page.getByRole("button", { name: "Create invoice" });
   await expect(create).toBeEnabled();
 
-  // Made in another tab, after this page read that the quote has none.
   const first = await request.post(`${API}/invoices/from-quote/${quote.id}`, { data: {} });
   expect(first.status()).toBe(201);
   const second = await request.post(`${API}/invoices/from-quote/${quote.id}`, { data: {} });

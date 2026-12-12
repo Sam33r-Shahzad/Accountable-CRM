@@ -35,7 +35,6 @@ def test_every_item_stays_inside_the_pages_margins(case):
         for item in page:
             left, right = horizontal_extent(item)
             if item["kind"] == "block":
-                # A block may run to the paper's edge, as Banner's does.
                 assert 0 <= left and right <= PAGE["width"] and item["y"] + item["height"] <= PAGE["bottom"], item
             elif "angle" not in item:
                 assert PAGE["left"] <= left and right <= PAGE["right"] + 1e-9, item
@@ -105,7 +104,6 @@ def test_with_no_logo_its_space_is_left_out(design):
 
     assert top_of(without, "Plainsong Systems") <= top_of(with_logo, "Plainsong Systems")
     if design != "ledger":
-        # The company's name stands where the logo was.
         [logo] = [item for item in with_logo if item["kind"] == "logo"]
         assert top_of(without, "Plainsong Systems") < logo["y"] + logo["height"]
 
@@ -134,7 +132,6 @@ def test_the_accent_color_is_used_and_every_color_reads_on_white(design):
     ("text", "width", "lines"),
     [
         ("one two three", 1000, ["one two three"]),
-        # JetBrains Mono at 10pt is 6pt a character, so 42pt holds seven and 41.9 six.
         ("one two three", 42, ["one two", "three"]),
         ("one two three", 41.9, ["one", "two", "three"]),
         ("one   two", 1000, ["one   two"]),

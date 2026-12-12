@@ -19,7 +19,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Adding a column with no default needs no rebuild, on SQLite either.
     with op.batch_alter_table("invoices") as batch_op:
         batch_op.add_column(sa.Column("issue_order", sa.Integer(), nullable=True))
 

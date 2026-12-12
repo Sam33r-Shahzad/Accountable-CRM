@@ -70,7 +70,6 @@ describe("the quote's preview", () => {
     ).toBe(true);
     expect(sheet.querySelector("image")!.getAttribute("href")).toBe(LOGO);
     const banner = show({ look: { ...QUOTE.look, design: "banner", logo: null, logoUrl: null } });
-    // The banner shows a quote's total where an invoice shows its balance.
     expect(banner.textContent).toMatch(/^QuoteQT-0004DateNov 5, 2026Valid untilDec 5, 2026Total\$8,993\.08Plainsong/);
     expect(banner.querySelector("image")).toBeNull();
   });

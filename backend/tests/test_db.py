@@ -129,7 +129,6 @@ def test_the_test_run_never_points_at_real_data():
 
 
 def test_today_follows_the_time_zone_setting(monkeypatch):
-    # 25 hours apart, so at any moment the first is a day or two ahead of the second.
     monkeypatch.setenv("TZ", "Pacific/Kiritimati")
     ahead = db.local_today()
     monkeypatch.setenv("TZ", "Pacific/Pago_Pago")
@@ -173,7 +172,6 @@ SHARED = {
 def test_the_shared_app_uses_postgres_through_psycopg(monkeypatch):
     for name, value in SHARED.items():
         monkeypatch.setenv(name, value)
-    # The dialect SQLAlchemy picks for the address, without loading psycopg itself, which takes a second.
     dialect = db.database_url().get_dialect()
     assert dialect.name == "postgresql"
     assert dialect.driver == "psycopg"

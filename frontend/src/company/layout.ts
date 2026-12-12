@@ -2,17 +2,6 @@ import designsJson from "../../../shared/document-designs.json";
 import fontsJson from "../../../shared/document-fonts.json";
 import type { CompanySettings } from "./settings";
 
-// Where everything goes on each page of a quote or an invoice (V24, V26 to V28, Q31), from
-// shared/document-designs.json, in the design, accent color and logo Company settings have.
-//
-// backend/accountable/company/layout.py does the same, step for step, from the same JSON and
-// the same widths in shared/document-fonts.json, so the preview and the PDF break lines and turn
-// pages at the same places. Both run the cases in shared/document-layout-cases.json. Text is
-// measured from those widths alone, never by the browser.
-//
-// A layout is a list of pages, each a list of items in points from the top left of the page:
-// text, at its baseline, a block of color, or the logo. The pages' previews and pdf.py draw the
-// items and decide nothing. A text's angle turns it counterclockwise about its point.
 
 export type FontKey = "sans" | "sans_semibold" | "serif" | "mono" | "mono_medium";
 export type Kind = "invoice" | "quote";
@@ -98,23 +87,15 @@ type Fonts = Record<FontKey, { units_per_em: number; widths: Record<string, numb
 export const DESIGNS = designsJson as unknown as Designs;
 const FONTS = fontsJson.fonts as unknown as Fonts;
 
-/** A quote or an invoice as the layout takes it: plain values, as the backend gives layout.py. */
 export type DocumentValues = {
   kind: Kind;
   design: Design;
   accent: string;
-  /** The logo's size in pixels, or null for none. */
   logo: { width: number; height: number } | null;
   company: { name: string | null; address: string | null; email: string | null; phone: string | null };
-  /** Null on a draft. */
   number: string | null;
-  /**
-   * ISO dates: an invoice's issue and due dates, or a quote's date and valid-until date. A draft
-   * invoice's are the ones it would have if issued today. Blank while a draft's date box is.
-   */
   date: string;
   end_date: string;
-  /** Who it's for: an invoice's Bill to, or who a quote is prepared for, on its lines. */
   recipient: string | null;
   lines: { name: string; description: string | null; quantity: number; unit_price_cents: number }[];
   subtotal_cents: number;
@@ -126,10 +107,8 @@ export type DocumentValues = {
   mark: Mark | null;
 };
 
-/** How a quote or an invoice looks: the design, the accent color and the logo's size. */
 export type DocumentLook = Pick<DocumentValues, "design" | "accent" | "logo">;
 
-/** How quotes and invoices look, from Company settings as they are now (B18, V13), as pdf.py's look() gives it. */
 export function look(settings: CompanySettings): DocumentLook {
   return {
     design: settings.invoice_design,
@@ -162,17 +141,14 @@ export type Page = Item[];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MARKS: Record<Mark, string> = { paid: "PAID", overdue: "OVERDUE", void: "VOID", draft: "DRAFT" };
-// A character no font has, such as one typed into a draft and not yet refused, is measured as "?".
 const STAND_IN = "?";
 const TOTALS_GAP = 12;
 
-// Words and figures as quotes and invoices write them
 
 function grouped(whole: number): string {
   return String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** $1,250.00, from whole cents. */
 export function money(cents: number): string {
   const rest = cents % 100;
   return `$${grouped((cents - rest) / 100)}.${String(rest).padStart(2, "0")}`;
@@ -182,18 +158,15 @@ export function quantity(count: number): string {
   return grouped(count);
 }
 
-/** Oct 31, 2026, from 2026-10-31. */
 export function day(iso: string): string {
   const [year, month, date] = iso.split("-").map(Number);
   return `${MONTHS[month - 1]} ${date}, ${year}`;
 }
 
-/** Sales tax (8.875%). */
 export function taxText(label: string | null, rate: string): string {
   return `${label || "Tax"} (${rate}%)`;
 }
 
-// Measuring and breaking lines
 
 function units(text: string, font: FontKey): number {
   const widths = FONTS[font].widths;
@@ -213,7 +186,6 @@ function fits(text: string, font: FontKey, size: number, width: number): boolean
 const hasText = (line: string) => /[^ ]/.test(line);
 const trimEnd = (line: string) => line.replace(/ +$/, "");
 
-/** A word wider than the column breaks between characters, with at least one on each line. */
 function breakWord(start: string, word: string, font: FontKey, size: number, width: number): [string[], string] {
   const done: string[] = [];
   let line = start;
@@ -250,7 +222,6 @@ function wrapParagraph(paragraph: string, font: FontKey, size: number, width: nu
   return done;
 }
 
-/** Breaks greedily at spaces, keeps explicit line breaks, and leaves out spaces at a line's end. */
 export function wrap(text: string, font: FontKey, size: number, width: number): string[] {
   return text.split("\n").flatMap((paragraph) => wrapParagraph(paragraph, font, size, width));
 }
@@ -259,7 +230,6 @@ function baseline(lineTop: number, lineHeight: number, size: number): number {
   return lineTop + (lineHeight + 0.7 * size) / 2;
 }
 
-// Colors and items
 
 function color(name: string, doc: DocumentValues): string {
   if (name === "accent") return doc.accent;
@@ -275,9 +245,7 @@ function blockItem(x: number, y: number, width: number, height: number, fill: st
   return { kind: "block", x, y, width, height, color: fill, radius };
 }
 
-// The first page's blocks
 
-/** What's still to pay: an invoice's balance, nothing on a void one, and a quote's total. */
 function amountDue(doc: DocumentValues): number {
   return doc.mark === "void" ? 0 : doc.total_cents - doc.paid_cents;
 }
@@ -299,15 +267,10 @@ function field(name: string, doc: DocumentValues): string | null {
   return values[name];
 }
 
-/** One of the document's own words, such as Invoice or Quote for its title. */
 function word(name: string, doc: DocumentValues): string {
   return DESIGNS.kinds[doc.kind].words[name];
 }
 
-/**
- * A row's text: one of the document's own words or a field's value. A heading over a blank
- * field is left out where its kind says so, as a quote's Prepared for is (Q18).
- */
 function blockRowText(row: TextRow, doc: DocumentValues): string | null {
   if (row.word === undefined) return field(row.field!, doc);
   if (row.heads && !field(row.heads, doc) && !DESIGNS.kinds[doc.kind].heading_when_blank) return null;
@@ -357,14 +320,12 @@ function pairs(block: PairsBlock, top: number, doc: DocumentValues): Drawn {
   return [items, cursor];
 }
 
-/** Fitted inside 2 inches by 0.75, keeping its shape (V28). */
 export function logoSize(logo: { width: number; height: number }): [number, number] {
   const { width: boxWidth, height: boxHeight } = DESIGNS.logo;
   if (logo.width * boxHeight >= logo.height * boxWidth) return [boxWidth, (logo.height * boxWidth) / logo.width];
   return [(logo.width * boxHeight) / logo.height, boxHeight];
 }
 
-/** With no logo, its space is left out, so what's placed below it takes its place (B22). */
 function logo(block: LogoBlock, top: number, doc: DocumentValues): Drawn {
   if (doc.logo === null) return [[], top];
   const [width, height] = logoSize(doc.logo);
@@ -392,7 +353,6 @@ function draw(block: Block, top: number, doc: DocumentValues): Drawn {
 
 type Placement = { top: number; bottom: number; drawn: boolean };
 
-/** The lowest bottom of these blocks plus the gap, where a block with nothing in it counts its top and no gap. */
 function below(placed: Map<string, Placement>, ids: string[], gap: number): number {
   return Math.max(
     ...ids.map((id) => {
@@ -414,12 +374,10 @@ function firstPage(design: DesignSpec, doc: DocumentValues): [Page, Map<string, 
   return [items, placed];
 }
 
-// The lines' table
 
 type Line = DocumentValues["lines"][number];
 type Columns = { left: number; right: number; amount: number; unit: number; qty: number; description: number };
 
-/** From the right: each figure's column as wide as its widest figure or its heading. */
 function columnsFor(table: Table, lines: Line[]): Columns {
   const { page } = DESIGNS;
   const { heading, figures } = table;
@@ -461,7 +419,6 @@ function heading(table: Table, columns: Columns, top: number, doc: DocumentValue
   ];
 }
 
-/** A row's lines of text, each with its style: the name's, then the description's. */
 type RowText = [RowStyle, string][];
 
 function rowText(table: Table, columns: Columns, line: Line): RowText {
@@ -479,17 +436,12 @@ function rowHeight(table: Table, texts: RowText): number {
   return 2 * table.padding + texts.reduce((sum, [style]) => sum + style.line_height, 0);
 }
 
-/** How many of a row's lines fit in this much room, with the row's padding above and below. */
 function fitting(table: Table, texts: RowText, room: number): number {
   let count = 0;
   while (count < texts.length && rowHeight(table, texts.slice(0, count + 1)) <= room) count += 1;
   return count;
 }
 
-/**
- * A row, or the part of one on this page. Its figures sit beside its first line, so a later
- * part of a row too tall for one page is given no line, and has none.
- */
 function rowItems(
   table: Table,
   columns: Columns,
@@ -522,9 +474,7 @@ function rowItems(
   return items;
 }
 
-// The totals
 
-/** Each row's label, figure and whether it's the total. Once anything is paid, Paid and Balance due follow (V27). */
 function totalsRows(doc: DocumentValues): [string, number, boolean][] {
   const rows: [string, number, boolean][] = [
     ["Subtotal", doc.subtotal_cents, false],
@@ -537,7 +487,6 @@ function totalsRows(doc: DocumentValues): [string, number, boolean][] {
   return rows;
 }
 
-/** The totals' height, and a function that places them at a top, so they're kept together. */
 function totalsFor(design: DesignSpec, doc: DocumentValues): [number, (top: number) => Page] {
   const { totals } = design;
   const rows = totalsRows(doc);
@@ -583,9 +532,7 @@ function totalsFor(design: DesignSpec, doc: DocumentValues): [number, (top: numb
   return [height, place];
 }
 
-// The pages
 
-/** The pages as the lines fill them, with the headings over each page's first row (V26). */
 class Pages {
   table: Table;
   columns: Columns;
@@ -602,13 +549,11 @@ class Pages {
     this.cursor = top;
   }
 
-  /** What's left on this page for a row, after the headings if they're still to come. */
   room() {
     const headingHeight = this.headed ? 0 : this.table.heading.height;
     return DESIGNS.page.bottom - this.cursor - headingHeight;
   }
 
-  /** A new page with nothing on it yet, which a row never leaves for the next. */
   fresh() {
     return !this.headed && this.cursor <= DESIGNS.page.top;
   }
@@ -633,13 +578,11 @@ class Pages {
     this.cursor += rowHeight(this.table, texts);
   }
 
-  /** On this page, or the next if it doesn't fit. */
   placeWhole(line: Line, texts: RowText, index: number) {
     if (rowHeight(this.table, texts) > this.room() && !this.fresh()) this.turn();
     this.place(line, texts, index);
   }
 
-  /** A row taller than a page carries on from page to page, as much on each as fits. */
   placeInParts(line: Line, texts: RowText, index: number) {
     let shown: Line | null = line;
     let left = texts;
@@ -658,10 +601,6 @@ class Pages {
   }
 }
 
-/**
- * The lines from the top given, onto new pages as they fill, then the totals, kept together
- * (V26). Each row is kept whole, unless it's taller than a page on its own.
- */
 function flow(design: DesignSpec, doc: DocumentValues, first: Page, top: number): Page[] {
   const { page } = DESIGNS;
   const { table } = design;
@@ -682,7 +621,6 @@ function flow(design: DesignSpec, doc: DocumentValues, first: Page, top: number)
   return pages.pages;
 }
 
-/** Each page ends with the number and the page, and a void invoice has VOID across every page (V26, V27). */
 function footerAndWatermark(pages: Page[], doc: DocumentValues) {
   const { footer } = DESIGNS.page;
   const { watermark } = DESIGNS;
@@ -696,7 +634,6 @@ function footerAndWatermark(pages: Page[], doc: DocumentValues) {
   });
 }
 
-/** A quote's or an invoice's pages, from its plain values, as layout.py lays them out. */
 export function layOut(doc: DocumentValues): Page[] {
   const design = DESIGNS.designs[doc.design];
   const [first, placed] = firstPage(design, doc);

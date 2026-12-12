@@ -62,7 +62,6 @@ type EntryProps = {
   onDelete: (entry: TimelineEntry) => void;
 };
 
-/** Memoized, so Show more draws only the new entries rather than every one already showing. */
 const Entry = memo(function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
   const style = TYPE_STYLES[entry.type ?? "stage"];
   return (
@@ -109,7 +108,6 @@ const Entry = memo(function Entry({ entry, today, onEdit, onDelete }: EntryProps
 type Props = {
   kind: RecordKind;
   id: number;
-  /** Where Log activity saves to. Organizations have no button of their own. */
   logTo?: { contact_id: number } | { deal_id: number };
   empty: string;
 };
@@ -121,7 +119,6 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
   const [editing, setEditing] = useState<TimelineEntry | null>(null);
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null);
 
-  // A page can repeat an entry for a moment if the list shifted before it was read.
   const all = timeline.data?.pages.flatMap((page) => page.entries) ?? [];
   const entries = [...new Map(all.map((entry) => [`${entry.kind}-${entry.id}`, entry])).values()];
 

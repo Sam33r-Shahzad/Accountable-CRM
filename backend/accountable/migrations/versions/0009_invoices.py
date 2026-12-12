@@ -22,7 +22,6 @@ NEW_TABLES = ["company_logo", "invoices", "invoice_lines", "payments"]
 
 
 def upgrade() -> None:
-    # Adding a column with a constant default needs no rebuild, on SQLite either.
     with op.batch_alter_table("company_settings") as batch_op:
         batch_op.add_column(sa.Column("invoice_design", sa.Text(), server_default="classic", nullable=False))
         batch_op.add_column(sa.Column("accent_color", sa.Text(), server_default="#073B4C", nullable=False))
@@ -137,7 +136,6 @@ def _create_payments() -> None:
 
 
 def downgrade() -> None:
-    # Row-level security goes with the tables. The settings table keeps its own.
     op.drop_table("payments")
     op.drop_table("invoice_lines")
     op.drop_table("invoices")

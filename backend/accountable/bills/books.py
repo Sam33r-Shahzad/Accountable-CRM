@@ -11,7 +11,6 @@ from sqlalchemy import Connection
 
 from accountable.books import post
 
-# What the bill's entry is made of. A change to any of them reverses it and posts it again.
 _ENTRY_FIELDS = ("amount_cents", "tax_cents", "category", "bill_date")
 
 
@@ -62,7 +61,6 @@ def changed(
     if entry_changed:
         post.reverse(conn, source=post.bill_source(bill_id), event="bill_changed", user=user, now=now)
     if paid_changed:
-        # Marking unpaid reverses the paid entry, and marking paid again posts a new one (E10).
         post.reverse(
             conn,
             source=post.bill_payment_source(bill_id),

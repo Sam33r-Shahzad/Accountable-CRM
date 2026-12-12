@@ -1,8 +1,3 @@
-# Git hooks. npm install sets them up.
-#
-# Before each commit: format the staged files and add the changes to the commit,
-# then lint them, check the types and look for secrets. The tests are left to
-# npm run check, so that committing stays quick.
 
 pre-commit:
   piped: true
@@ -34,7 +29,6 @@ pre-commit:
             glob: "*.py"
             run: uv run --frozen ruff check --force-exclude {staged_files}
 
-          # The root holds TypeScript 6 for typescript-eslint, so this asks for the frontend's own.
           - name: frontend types
             run: npm exec --workspace frontend -- tsc --noEmit
 

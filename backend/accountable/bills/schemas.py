@@ -19,7 +19,6 @@ DUE_BEFORE_BILL = "The due date can't be before the bill date"
 PAID_IN_FUTURE = "The paid date can't be in the future"
 PAID_BEFORE_BILL = "The paid date can't be before the bill date"
 
-# Notes and the paid date are optional, so a bad one gets the default "Check this field".
 FIELD_MESSAGES = {
     "organization_id": SUPPLIER_MESSAGE,
     "bill_number": BILL_NUMBER_MESSAGE,
@@ -98,8 +97,6 @@ class BillDetail(BillRow, Authorship):
     pass
 
 
-# The Money section (E20 to E23). Each bill is at most $2 trillion, which a JavaScript number
-# holds exactly, but 46 of them can pass 2**53 cents, so every sum here is sent as digits.
 
 
 class Figure(BaseModel):

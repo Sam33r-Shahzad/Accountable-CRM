@@ -23,7 +23,6 @@ from sqlalchemy import insert
 
 SIGNED_OUT = {"detail": "Sign in to use Accountable."}
 TOO_BIG = MAX_ID + 1
-# What a website can send from a form or a plain fetch, with no permission asked first.
 SIMPLE_TYPES = ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data"]
 OPEN_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000", "https://evil.example", "null"]
 NOT_RECORDS = [b"{", b"", b"[]", b"null", b'"text"', b"12"]
@@ -34,12 +33,9 @@ def routes(of: FastAPI) -> list[tuple[str, str]]:
     return sorted((method.upper(), path) for path, operations in of.openapi()["paths"].items() for method in operations)
 
 
-# The local copy's own sign-in, the only routes that need no token, and that the shared app doesn't have.
 LOCAL_SIGN_IN = [(method, path) for method, path in routes(app) if path.startswith("/api/local/")]
-# Every route that needs a token, the same in both copies.
 ROUTES = [route for route in routes(app) if route not in LOCAL_SIGN_IN]
 WRITES = [(method, path) for method, path in ROUTES if method in ("POST", "PATCH")]
-# A route named by an account's key and not a record's id: it refuses a key that isn't one of the twelve with a 404.
 KEYED_ROUTES = [("GET", "/api/books/accounts/{key}/ledger")]
 RECORD_ROUTES = [(method, path) for method, path in ROUTES if "{" in path and (method, path) not in KEYED_ROUTES]
 READS = [(method, path) for method, path in ROUTES if method == "GET" and "{" not in path]
@@ -51,8 +47,6 @@ def with_id(path: str, value: object) -> str:
     return re.sub(r"\{[^}]+\}", str(value), path)
 
 
-# A body each route can read, so a test of its id or its record reaches the route's own
-# checks rather than stopping at a field the body needs. The rest take {}.
 SAMPLE_BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("POST", "/api/deals/{deal_id}/move"): {"stage": "new"},
     ("POST", "/api/invoices"): {"deal_id": 1},
@@ -66,16 +60,11 @@ def sample_body(method: str, path: str) -> dict[str, Any]:
 
 
 DESCRIBED = app.openapi()
-# A made-up value for each type of query parameter a route can require, such as search's q.
 SAMPLE_QUERY_VALUES = {"string": "harbor", "integer": "1"}
-# A value a route's own check takes, where it needs one. The fixed today is Oct 31, 2026,
-# so November is a forecast month.
 SAMPLE_QUERIES = {
     ("GET", "/api/cash-flow/expected"): {"month": "2026-11"},
     ("GET", "/api/books/profit-and-loss/entries"): {"figure": "revenue", "from": "2026-10-01", "to": "2026-10-31"},
 }
-# Text JSON can carry that a database can't store: Postgres refuses a NUL character
-# outright, and neither database can encode half of a two-part character.
 UNSTORABLE_TEXT = {"a NUL character": "Harbor\x00Pine", "half of a two-part character": "\ud800"}
 
 

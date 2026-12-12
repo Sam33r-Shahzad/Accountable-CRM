@@ -432,7 +432,7 @@ def test_an_entry_has_a_label_that_is_its_records_name_or_nothing(books, make):
     assert labels[("invoice", invoice)] == "INV-0042"
     assert labels[("bill", bill)] == "8841 from Northwind Software"
     assert labels[("bill_payment", bill)] == "8841 from Northwind Software"
-    assert labels[("bill", 3)] is None  # deleted, or never a record
+    assert labels[("bill", 3)] is None
     assert labels[("payment", 1)] is None
     assert labels[("opening_balance", 1)] is None
 
@@ -478,5 +478,4 @@ def test_a_page_of_100_entries_names_its_records_in_one_read_for_each_kind(books
         event.remove(db.engine(), "before_cursor_execute", count)
     assert len(reply["entries"]) == 100
     assert all(entry["label"] for entry in reply["entries"])
-    # The page, the count, the lines, then a name for invoices and a name for bills.
     assert len(statements) == 5, statements

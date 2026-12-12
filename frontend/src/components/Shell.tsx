@@ -7,14 +7,8 @@ import { useToday } from "../lib/useToday";
 import { ConnectionMessage } from "./ConnectionMessage";
 import { UserMenu, type MenuGroup } from "./UserMenu";
 
-/** A section of the app, as the top bar links to it. Its icon is 17px, as Icon draws its own. */
 export type Section = { to: string; label: string; icon: ReactNode };
 
-/**
- * The top bar and the page under it. The sections, the search box and the groups of links in the user's
- * menu come from App.tsx, because they know about each area. Below 1536px wide the links drop their icons and
- * close up, so nine sections fit at every width from 1280px, even beside the widest date (N1).
- */
 type Props = { sections: Section[]; search: ReactNode; menuLinks: MenuGroup[] };
 
 export function Shell({ sections, search, menuLinks }: Props) {

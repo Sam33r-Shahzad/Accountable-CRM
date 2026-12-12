@@ -11,7 +11,7 @@ from accountable.users import TEAMMATES
 from conftest import TODAY
 
 DANA = TEAMMATES[1]
-TOTAL = 391950  # One annual support plan, $3,600.00, with 8.875% tax.
+TOTAL = 391950
 read_paid = payments_router._paid
 
 

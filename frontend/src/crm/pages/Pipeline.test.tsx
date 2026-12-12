@@ -39,7 +39,6 @@ function showPipeline(routes: Record<string, unknown>) {
 
 const NOTHING_ELSE: MoveResult["changes"] = { close_date: null, new_customer: null };
 
-/** A backend holding one deal. Its move saves `after`, so the reads that follow see the move. */
 function savingBackend(before: Deal, after: Deal, changes = NOTHING_ELSE) {
   let saved = [before];
   return {
@@ -51,7 +50,6 @@ function savingBackend(before: Deal, after: Deal, changes = NOTHING_ELSE) {
   };
 }
 
-/** Holds back every reply to a move until it's released. Call it after mockApi. */
 function holdMoves() {
   const answer = globalThis.fetch;
   let release = () => {};
@@ -76,7 +74,6 @@ async function card(name: string): Promise<HTMLElement> {
   return found;
 }
 
-/** Picks the card up with the keyboard, steps it to the right, and drops it. */
 async function moveRight(name: string, columns = 1) {
   (await card(name)).focus();
   const person = user();

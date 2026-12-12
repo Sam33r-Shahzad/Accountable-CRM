@@ -142,7 +142,6 @@ const NORTHWIND = {
   updated_by: null,
 };
 
-// No opening balance, and no money in or out yet.
 const NO_CASH_FLOW = cashFlowReply({ opening: false, months: quietMonths() });
 const NO_MONEY = {
   today: "2026-10-31",
@@ -165,7 +164,6 @@ const NO_INVOICE_MONEY = {
     { month: "2026-10", label: "Oct", cents: "0", count: 0 },
   ],
 };
-// A won deal and its organization, for the Invoices panels.
 const WON_DEAL = {
   id: 3,
   name: "Annual support",
@@ -196,7 +194,6 @@ let calls: Call[];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 9, 31, 12, 0) });
-  // Every other read fails, which each page handles in its own way.
   calls = mockApi({
     "GET /meta": META,
     "GET /me": ALEX,
@@ -212,7 +209,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Goes to an address the way the browser's back and forward buttons do. */
 function visit(path: string) {
   act(() => {
     window.history.pushState({}, "", path);
@@ -228,7 +224,6 @@ function topBar() {
   return within(screen.getByRole("navigation", { name: "Sections" }));
 }
 
-/** Stands in for the device's light or dark setting, which jsdom doesn't have. */
 function standInDevice(dark: boolean) {
   const listeners = new Set<() => void>();
   const setting = {
@@ -261,7 +256,6 @@ describe("the app, signed out", () => {
       expect(screen.queryByRole("banner")).toBeNull();
       expect(screen.queryByRole("navigation", { name: "Sections" })).toBeNull();
       expect(window.location.pathname).toBe(path);
-      // Every other route would refuse without a token.
       expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual(["GET /local/teammates"]);
     },
   );
@@ -426,8 +420,6 @@ describe("the app, signed in", () => {
     );
     expect(await money.findByText("Nothing owed.")).toBeTruthy();
     expect(await money.findByText("Cash flow will show here once money comes in or goes out.")).toBeTruthy();
-    // One section for all three: the cash flow across its top, then what customers owe us, from
-    // invoices, beside what we owe, from bills.
     const regions = money
       .getAllByRole("region")
       .map((region) => region.getAttribute("aria-label") ?? region.querySelector("h3")?.textContent);

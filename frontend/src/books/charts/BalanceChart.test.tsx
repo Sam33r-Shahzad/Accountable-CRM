@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { months } from "../test-books";
 import { BalanceChart, balanceRange } from "./BalanceChart";
 
-/** jsdom lays nothing out, so this reports every watched element at the chart's size. */
 class SizedObserver implements ResizeObserver {
   constructor(private report: ResizeObserverCallback) {}
   observe(target: Element) {
@@ -52,7 +51,6 @@ describe("the balance chart", () => {
 
   it("draws a solid line and this month's own segment, which ends in one ringed dot", () => {
     const { container } = render(<BalanceChart name="Cash" months={months(RISING)} />);
-    // The segment is dashed while it draws in; the dash itself is a constant in the chart.
     expect(container.querySelectorAll("path.recharts-curve.recharts-line-curve")).toHaveLength(2);
     const dots = container.querySelectorAll("circle[r='5']");
     expect(dots).toHaveLength(1);

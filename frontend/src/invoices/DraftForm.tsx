@@ -30,16 +30,12 @@ const MAX_BILL_TO_LINES = 6;
 const MAX_BILL_TO_CHARACTERS = 500;
 const MAX_DESCRIPTION = 1000;
 
-/** A line as the form holds it, its quantity and price as typed. A line not yet saved has no id. */
 export type DraftLineValues = {
   id: number | null;
-  /** This line's own, in this form only, so a save's reply can find it again after more typing. Never sent. */
   localKey: string;
   product_id: number;
-  /** Taken from the product when the line was added, and never changed on the draft (V6). */
   name: string;
   description: string;
-  /** As typed. Named as the backend names it, as is the price, so its messages land beside them. */
   quantity: string;
   unit_price_cents: string;
 };
@@ -68,12 +64,10 @@ export function toDraftValues(invoice: InvoiceDetail): DraftValues {
   };
 }
 
-/** Characters as the backend counts them, one for each, whatever JavaScript makes of it. */
 function length(text: string) {
   return [...text].length;
 }
 
-/** The lines as numbers, with 0 for what isn't one yet, so the figures and the preview follow what's typed. */
 export function typedLines(lines: DraftLineValues[]) {
   return lines.map((line) => ({
     ...line,
@@ -82,10 +76,6 @@ export function typedLines(lines: DraftLineValues[]) {
   }));
 }
 
-/**
- * The ids a save gave the new lines it was sent, as [the line's place in the form now, its id],
- * for the lines still in the form. The reply's lines are in the order they were sent.
- */
 export function savedIds(sent: DraftValues, saved: InvoiceDetail, now: DraftValues): [number, number][] {
   const given = new Map(sent.lines.map((line, place) => [line.localKey, saved.lines[place]?.id]));
   return now.lines.flatMap((line, place): [number, number][] => {
@@ -130,7 +120,6 @@ function lineProblems(line: DraftLineValues, place: number): Issue[] {
   return issues.map((issue) => ({ ...issue, path: ["lines", place, ...issue.path] }));
 }
 
-/** Every rule a save keeps to (V8, V9), as the backend checks them, so most mistakes never reach it. */
 export function draftProblems(values: DraftValues): Issue[] {
   const issues = [...billToProblems(values.bill_to), ...values.lines.flatMap(lineProblems)];
   if (values.lines.length > MAX_LINES) issues.push({ path: ["lines"], message: TOO_MANY_LINES });
@@ -154,7 +143,6 @@ const COMPANY_DETAILS: [keyof CompanySettings, string][] = [
   ["tax_label", "tax label"],
 ];
 
-/** What only issuing needs (V10), beside its field, or under "form" for the draft as a whole, as the backend gives them. */
 export function issueProblems(values: DraftValues, invoice: InvoiceDetail, settings: CompanySettings) {
   const fields: Record<string, string> = {};
   if (!values.bill_to.trim()) fields.bill_to = BILL_TO_BLANK;
@@ -181,7 +169,6 @@ function errorAt(errors: unknown, path: (string | number)[]): string | undefined
   return (found as FieldError | undefined)?.message;
 }
 
-/** The panel's heading names the box, so it has no label of its own to say it twice. */
 function BillTo() {
   const {
     register,
@@ -219,7 +206,6 @@ function LineCard({ place, onRemove }: { place: number; onRemove: () => void }) 
   const [typed] = typedLines([line]);
   const box = (field: string) => `draft-line-${place}-${field}`;
   const error = (field: string) => errorAt(errors, ["lines", place, field]);
-  // The name can't be changed here, so a refusal of it, or of an archived product, shows under it.
   const nameError = error("name") ?? error("product_id");
   return (
     <li className="flex flex-col gap-2 rounded-card bg-page p-3" data-testid="draft-line">
@@ -275,7 +261,6 @@ function LineCard({ place, onRemove }: { place: number; onRemove: () => void }) 
   );
 }
 
-/** A secondary button that opens a searchable list of active products (V6). */
 function AddLine({ onAdd }: { onAdd: (line: DraftLineValues) => void }) {
   const products = useProducts();
   const [open, setOpen] = useState(false);
@@ -299,7 +284,6 @@ function AddLine({ onAdd }: { onAdd: (line: DraftLineValues) => void }) {
       >
         <Command shouldFilter={false} label="Products">
           <Command.Input value={search} onValueChange={setSearch} placeholder="Search products" className="input h-9" />
-          {/* A failed read says so, with Try again, and keeps the list read before, if any (N6). */}
           <LoadFailed
             keeping={products.data !== undefined}
             error={products.error}
@@ -361,7 +345,6 @@ function Figures({ rate, label }: { rate: string; label: string | null }) {
   );
 }
 
-/** The draft's form (V5 to V9): the Bill to, then the lines with Add line and the figures as they're typed. */
 export function DraftForm({ invoice }: { invoice: InvoiceDetail }) {
   const {
     control,

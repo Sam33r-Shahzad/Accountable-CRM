@@ -7,7 +7,6 @@ import { useMoney, type Money } from "./queries";
 
 const OVERDUE = "/invoices?status=overdue";
 
-/** A sum from the backend's digits, to the cent, however large (V29). */
 function exact(cents: CentsSum) {
   return price(BigInt(cents));
 }
@@ -60,11 +59,6 @@ function Received({ money }: { money: Money }) {
   );
 }
 
-/**
- * Invoices' side of the dashboard's Money section, on the left (V29 to V31): what customers owe,
- * how much is overdue and how late, and the payments received each month. It follows today,
- * so it reads again when the day changes.
- */
 export function InvoicesMoney() {
   const money = useMoney();
   return (

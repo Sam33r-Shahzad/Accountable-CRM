@@ -27,7 +27,6 @@ EVERY_TABLE = ["alembic_version", "users", *RECORDS, "stage_changes"]
 
 
 def altering(table: str) -> AbstractContextManager[BatchOperations]:
-    # SQLite rebuilds the table to add a foreign key, and has to be told again to keep its ids.
     return op.batch_alter_table(table, table_kwargs={"sqlite_autoincrement": True})
 
 
@@ -70,7 +69,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Row-level security stays on, because turning it off would open the tables to the Data API.
     with altering("stage_changes") as batch_op:
         drop_who(batch_op, "stage_changes", "created_by")
     for table in reversed(RECORDS):

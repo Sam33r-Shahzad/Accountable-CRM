@@ -31,7 +31,6 @@ const PROBABILITY_MESSAGE = "Enter a whole number from 0 to 100";
 
 const FUTURE_CLOSE = "A won or lost deal can't have a close date in the future";
 
-/** A link that's set can't be cleared, but one left blank by a delete can stay blank. */
 function dealSchema(record?: Deal) {
   return z
     .object({
@@ -76,7 +75,6 @@ type Props = Defaults & {
 
 type Lists = { meta: Meta; contacts: ContactRow[]; organizations: OrganizationRow[] };
 
-/** The form's starting values need these, and it only reads them once. */
 export function DealForm(props: Props) {
   const meta = useMeta();
   const contacts = useContacts();
@@ -103,7 +101,6 @@ function recordValues(record: Deal): Input {
   };
 }
 
-/** A new deal's starting values. A contact's Add deal button brings their organization along. */
 function newDealValues(
   { defaultStage, defaultOrganizationId, defaultContactId }: Defaults,
   contacts: ContactRow[],
@@ -207,7 +204,6 @@ function LoadedDealForm({ record, onClose, onSaved, meta, contacts, organization
 
 type StageChange = { form: DealFormMethods; record?: Deal; meta: Meta; startStage: Stage };
 
-/** A new stage brings its usual probability, or the saved one on the way back to where the deal started. */
 function useStageChange({ form, record, meta, startStage }: StageChange) {
   const { getValues, setValue, clearErrors } = form;
   const lastStage = useRef<Stage>(startStage);
@@ -218,8 +214,6 @@ function useStageChange({ form, record, meta, startStage }: StageChange) {
     const probability = backToStart ? record.probability : usualProbability(meta, stage);
     if (probability !== undefined) setValue("probability", String(probability), { shouldValidate: true });
 
-    // The date only changes on the way into or out of Won and Lost. Moving between
-    // open stages leaves it alone, along with anything typed into it.
     const leaving = lastStage.current;
     lastStage.current = stage;
     if (isOpen(leaving) && isOpen(stage)) return;
@@ -234,7 +228,6 @@ function contactOption(contact: ContactRow): PickerOption {
   return { id: contact.id, name: contact.name, hint: contact.organization_name };
 }
 
-/** Contacts at the chosen organization, plus the chosen contact, who may be elsewhere. */
 function useContactOptions(contacts: ContactRow[], organizationId: number | null, contactId: number | null) {
   const atOrganization = useMemo(() => {
     const narrowed =
@@ -251,7 +244,6 @@ type Adding = { kind: "organization" | "contact"; name: string };
 
 type LinkPickersProps = Omit<Lists, "meta"> & { form: DealFormMethods; record?: Deal };
 
-/** The organization and main contact pickers, and the forms they open to add a new one. */
 function LinkPickers({ form, record, contacts, organizations }: LinkPickersProps) {
   const {
     control,
@@ -269,7 +261,6 @@ function LinkPickers({ form, record, contacts, organizations }: LinkPickersProps
     clearErrors("organization_id");
   }
 
-  /** A contact chosen before any organization brings theirs along. */
   function setMainContact(id: number, theirOrganizationId: number | null | undefined) {
     setValue("main_contact_id", id);
     clearErrors("main_contact_id");

@@ -6,12 +6,10 @@ import { Detail } from "../components/RecordLayout";
 import { useNotify } from "../lib/notify";
 import { useCreateInvoiceFromQuote, useQuoteInvoice } from "./queries";
 
-/** What the quote's page hands over: its own fields, so this file imports nothing of quotes/ (Q38). */
 type Props = { quoteId: number; number: string; status: string; dealStage: string };
 
 const NOT_WON = "Move the deal back to Won to invoice this quote.";
 
-/** Create invoice on an accepted quote, or Open invoice once it has one (Q38, V33). */
 export function QuoteInvoiceButton({ quoteId, number, status, dealStage }: Props) {
   const { invoice, refetch } = useQuoteInvoice(quoteId);
   const create = useCreateInvoiceFromQuote();
@@ -37,7 +35,6 @@ export function QuoteInvoiceButton({ quoteId, number, status, dealStage }: Props
       void navigate(`/invoices/${made.id}`);
     } catch (error) {
       notify.error(error instanceof Error ? error.message : "Something went wrong.");
-      // Someone may have made it first, so the button reads what the quote has now (V37).
       void refetch();
     } finally {
       creating.current = false;
@@ -60,7 +57,6 @@ export function QuoteInvoiceButton({ quoteId, number, status, dealStage }: Props
   );
 }
 
-/** "Invoice INV-0042", or "Draft invoice" before it's issued, linking to it, in the quote's details (V36). */
 export function QuoteInvoiceLine({ quoteId, status }: Props) {
   const { invoice, error, refetch } = useQuoteInvoice(quoteId);
   if (status !== "accepted") return null;

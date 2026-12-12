@@ -43,7 +43,6 @@ def ok(reply) -> Any:
     return reply.json()
 
 
-# Every shared case, through each route that shows it
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["why"])
@@ -111,7 +110,6 @@ def test_an_issued_invoice_gives_each_shared_case_on_its_page_in_the_list_and_on
     assert pdf_totals(api, path) == [dollars(cents) for cents in expected]
 
 
-# A document's figures through its life
 
 
 def quote_figures(api, quote: dict[str, Any]) -> dict[str, Any]:
@@ -138,7 +136,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
             },
         )
     )
-    # 12 x $480.00 + 2 x $1,250.00 + 3 x $49.50 = $8,408.50, and 8.875% of that is $746.254375.
     assert quote_figures(api, quote) == {
         "status": "draft",
         "rate": "8.875",
@@ -146,7 +143,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
         "sums": (840850, 74625, 915475),
     }
 
-    # One more on the third line: $8,458.00, and 8.875% of that is $750.6475.
     lines = [
         {key: line[key] for key in ("id", "description", "quantity", "unit_price_cents")} for line in quote["lines"]
     ]
@@ -154,7 +150,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
     ok(api.patch(f"/api/quotes/{quote['id']}", json={"lines": lines}))
     assert quote_figures(api, quote)["sums"] == (845800, 75065, 920865)
 
-    # A draft follows the settings' rate.
     ok(api.patch("/api/settings", json={"tax_rate": "5"}))
     assert quote_figures(api, quote) == {
         "status": "draft",
@@ -163,7 +158,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
         "sums": (845800, 42290, 888090),
     }
 
-    # Sending fixes the rate as it is then, and a later change leaves it.
     ok(api.post(f"/api/quotes/{quote['id']}/send", json={}))
     ok(api.patch("/api/settings", json={"tax_rate": "10"}))
     assert quote_figures(api, quote) == {
@@ -173,7 +167,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
         "sums": (845800, 42290, 888090),
     }
 
-    # A copy is a draft, at the rate as it is now.
     copy = ok(api.post(f"/api/quotes/{quote['id']}/copy", json={}))
     assert quote_figures(api, copy) == {
         "status": "draft",
@@ -182,7 +175,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
         "sums": (845800, 84580, 930380),
     }
 
-    # Declining a draft fixes its rate too.
     ok(api.post(f"/api/quotes/{copy['id']}/decline", json={}))
     ok(api.patch("/api/settings", json={"tax_rate": "0"}))
     assert quote_figures(api, copy) == {
@@ -192,7 +184,6 @@ def test_a_quotes_figures_through_its_life(billing, open_deal, deal_row):
         "sums": (845800, 84580, 930380),
     }
 
-    # Accepting keeps the figures, and the deal's value is the subtotal in whole dollars.
     accepted = ok(api.post(f"/api/quotes/{quote['id']}/accept", json={}))
     assert sums(accepted["quote"]) == (845800, 42290, 888090)
     assert accepted["deal"]["value"] == deal_row(open_deal).value == 8458
@@ -234,7 +225,6 @@ def test_an_invoices_figures_through_its_life(billing):
             },
         )
     )
-    # 2 x $49.50 + $3,600.00 + $1,257.00 = $4,956.00, and 8.875% of it is $439.845.
     assert invoice_figures(api, draft) == {
         "shows_as": "draft",
         "rate": "8.875",
@@ -244,11 +234,9 @@ def test_an_invoices_figures_through_its_life(billing):
         "owed": 0,
     }
 
-    # A draft follows the settings' rate.
     ok(api.patch("/api/settings", json={"tax_rate": "5"}))
     assert invoice_figures(api, draft)["sums"] == (495600, 24780, 520380)
 
-    # Issuing fixes the figures as they are then, and a later change leaves them.
     ok(api.post(f"{path}/issue", json={}))
     ok(api.patch("/api/settings", json={"tax_rate": "10"}))
     assert invoice_figures(api, draft) == {
@@ -261,7 +249,6 @@ def test_an_invoices_figures_through_its_life(billing):
     }
     assert pdf_totals(api, path) == ["$4,956.00", "$247.80", "$5,203.80"]
 
-    # A payment takes what's owed down and leaves the total, and the PDF adds Paid and Balance due.
     billing.pay(draft, 100000)
     assert invoice_figures(api, draft) == {
         "shows_as": "part_paid",
@@ -300,7 +287,6 @@ def test_a_void_invoice_keeps_its_figures_and_owes_nothing(billing):
     assert pdf_totals(billing.api, path) == ["$1,250.00", "$110.94", "$1,360.94"]
 
 
-# Where a new line's figures come from
 
 
 def test_an_invoice_line_sent_with_only_its_product_takes_one_at_the_products_price(billing):
@@ -341,5 +327,4 @@ def test_a_quote_line_needs_its_quantity_and_price_sent_and_takes_no_description
         "unit_price_cents": 99,
         "amount_cents": 198,
     }
-    # 8.875% of $1.98 is 17.5725 cents.
     assert sums(quote) == (198, 18, 216)

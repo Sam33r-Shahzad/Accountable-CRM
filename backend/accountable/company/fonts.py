@@ -19,7 +19,6 @@ from accountable import db
 FOLDER = Path(__file__).parent / "fonts"
 DESCRIBED = db.ROOT / "shared" / "document-fonts.json"
 
-# Each font as the designs name it, and its file.
 FILES = {
     "sans": "InstrumentSans-Regular.ttf",
     "sans_semibold": "InstrumentSans-SemiBold.ttf",

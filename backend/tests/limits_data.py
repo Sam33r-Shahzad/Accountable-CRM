@@ -46,7 +46,6 @@ ISSUED_COLUMNS = (
 BILLS = 1000
 CATEGORIES = ("software", "contractors", "travel", "office", "marketing", "other")
 
-# Won and Lost get long columns, the worst case for dragging.
 STAGE_SHARE = (
     ["new"] * 60 + ["qualified"] * 60 + ["proposal"] * 50 + ["negotiation"] * 30 + ["won"] * 240 + ["lost"] * 60
 )
@@ -188,7 +187,6 @@ def _quotes(conn: Connection, today: date, now: datetime, deal_ids: Sequence[int
 
     conn.execute(update(company_settings).values(company_name="Limits Company", tax_rate=8875))
     stages = {row.id: row.stage for row in conn.execute(select(deals.c.id, deals.c.stage))}
-    # The other quotes share the lines the longest leaves, four or five each.
     each, extra = divmod(LINES - LONGEST_QUOTE, QUOTES - 1)
     counts = [each + 1 if number < extra else each for number in range(QUOTES - 1)] + [LONGEST_QUOTE]
     rows = []
@@ -200,7 +198,6 @@ def _quotes(conn: Connection, today: date, now: datetime, deal_ids: Sequence[int
             status = "accepted"
         if number == QUOTES - 1:
             status = "draft"
-        # Every row has every column, because a bulk insert takes its columns from the first.
         fixed = {"company_name": "Limits Company", "tax_label": "Sales tax", "tax_rate": 8875}
         if status == "draft":
             fixed = dict.fromkeys(fixed)
@@ -267,7 +264,6 @@ def _invoices(
             "bill_to": f"Organization {number % 120:03d} and Partners Holdings\nAttn: Contact {number:04d}",
             **who.added(users.teammate(number), now),
         }
-        # A many-row insert takes its columns from the first row, so a draft names them too, blank.
         row.update(dict.fromkeys(ISSUED_COLUMNS))
         if status != "draft":
             row.update(

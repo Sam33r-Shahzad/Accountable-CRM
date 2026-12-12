@@ -52,7 +52,6 @@ NO_PAYMENT_TAKEN = "A draft or a void invoice can't take a payment."
 DRAFT_HAS_NO_PDF = "A draft has no PDF. Issue it first."
 
 
-# Making an invoice from a quote (V33, V37)
 def quote_not_accepted(quote_number: str) -> str:
     return f"{quote_number} hasn't been accepted, so it can't be invoiced."
 
@@ -65,7 +64,6 @@ def quote_deal_not_won(quote_number: str) -> str:
     return f"This deal is no longer won. Move it back to Won to invoice {quote_number}."
 
 
-# For a value of the wrong kind, such as a quantity sent as text, and for a field left out.
 FIELD_MESSAGES = {
     "bill_to": BILL_TO_TOO_LONG,
     "description": DESCRIPTION_TOO_LONG,
@@ -113,11 +111,9 @@ def _at_most_100_lines(value: Any) -> Any:
     return value
 
 
-# Spaces and line breaks at the ends are dropped, as in every other field, and the rest kept as typed (V5).
 BillTo = Annotated[api.OptionalText, AfterValidator(_bill_to)]
 Description = Annotated[api.OptionalText, AfterValidator(_at_most(MAX_DESCRIPTION, DESCRIPTION_TOO_LONG))]
 Reference = Annotated[api.OptionalText, AfterValidator(_at_most(MAX_REFERENCE, REFERENCE_TOO_LONG))]
-# Up to the largest total an invoice can have, not a price's limit. What's owed is checked inside the save (V16).
 Amount = Annotated[StrictInt, Field(ge=1, le=tax.MAX_TOTAL_CENTS)]
 
 
@@ -165,7 +161,6 @@ class InvoiceRow(BaseModel):
 
     id: int
     number: str | None
-    # Its place in the order invoices were issued, for sorting by number (V22). None on a draft.
     issue_order: int | None
     shows_as: ShowsAs
     deal: Named
@@ -175,7 +170,6 @@ class InvoiceRow(BaseModel):
     due_date: date | None
     total_cents: int
     owed_cents: int
-    # The quote it was made from (V36), for the quote's page to find its invoice by.
     quote_id: int | None
 
 

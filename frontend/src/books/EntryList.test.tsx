@@ -24,7 +24,6 @@ describe("an entry", () => {
   it("puts each line's amount in its own column and leaves the other empty", () => {
     show([entry()]);
     const rows = screen.getAllByRole("row");
-    // Heading, three lines, the total.
     expect(rows).toHaveLength(5);
     expect(cells(rows[1])).toEqual(["Receivable", "$1,088.75", ""]);
     expect(cells(rows[2])).toEqual(["Revenue", "", "$1,000.00"]);
@@ -80,7 +79,6 @@ describe("an entry", () => {
     expect(screen.getAllByText("Reversed")).toHaveLength(1);
     const reversal = screen.getByRole("article", { name: /voided/ });
     expect(within(reversal).getByText("Reversal")).toBeTruthy();
-    // Quiet chips, never Raspberry: a reversal is a normal event.
     expect(screen.getByText("Reversal").className).toContain("text-muted");
     expect(screen.getByText("Reversal").className).not.toContain("raspberry");
   });

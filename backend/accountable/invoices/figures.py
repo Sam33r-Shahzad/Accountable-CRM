@@ -13,7 +13,6 @@ from accountable.invoices.tables import DRAFT, VOID
 ShowsAs = Literal["draft", "issued", "part_paid", "overdue", "paid", "void"]
 LateGroup = Literal["not_due", "1_30", "31_60", "61_90", "over_90"]
 
-# Each group's last day late, in order, and over 90 days after them. Not yet due includes an invoice due today.
 _LAST_DAYS: list[tuple[LateGroup, int]] = [("not_due", 0), ("1_30", 30), ("31_60", 60), ("61_90", 90)]
 GROUPS: list[LateGroup] = [group for group, _ in _LAST_DAYS] + ["over_90"]
 

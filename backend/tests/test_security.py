@@ -46,7 +46,6 @@ def on_render(shared, supabase, built_frontend, database, monkeypatch):
 
 
 def test_renders_address_is_accepted_when_render_names_it(on_render):
-    # Past the host check, so refused only for want of a token.
     assert on_render(RENDER_HOST).get("/api/meta").status_code == 401
 
 

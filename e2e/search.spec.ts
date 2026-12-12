@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addContact, addDeal, addOrganization, addProduct, emptyDatabase } from "./helpers";
 
-// The top bar's search (K1 to K7), on a database holding only what each test adds.
 
 test.beforeEach(emptyDatabase);
 

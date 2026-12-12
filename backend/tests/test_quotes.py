@@ -116,7 +116,6 @@ def a_sent_quote(api, world: World) -> dict[str, Any]:
     return done(api, add(api, world.deal, new_line(world.license, 2, 48000)), "send")
 
 
-# Adding
 
 
 def test_a_new_draft_takes_the_next_number_todays_date_and_30_days(api, world):
@@ -185,7 +184,6 @@ def test_asking_what_a_new_draft_starts_with_saves_nothing_and_takes_no_number(a
     assert add(api, world.deal)["number"] == "QT-0001"
 
 
-# Lines
 
 
 def test_lines_take_the_products_name_and_their_amounts_are_worked_out(api, world):
@@ -313,7 +311,6 @@ def test_a_bad_valid_until_date_is_named_on_its_own(api, world):
     assert fields(reply) == {"valid_until": "Choose a valid-until date"}
 
 
-# Amounts and tax
 
 
 def test_the_quote_adds_up_with_tax_once_on_the_subtotal(api, world):
@@ -324,7 +321,6 @@ def test_the_quote_adds_up_with_tax_once_on_the_subtotal(api, world):
         new_line(world.training, 2, 125000),
         new_line(world.seat, 3, 4950),
     )
-    # 12 x $480.00 + 2 x $1,250.00 + 3 x $49.50 = $8,408.50, and 8.875% of that is $746.254375.
     assert (quote["subtotal_cents"], quote["tax_cents"], quote["total_cents"]) == (840850, 74625, 915475)
     assert (quote["tax_label"], quote["tax_rate"]) == ("Sales tax", "8.875")
 
@@ -384,7 +380,6 @@ def test_the_list_shows_each_quotes_tax_as_its_page_does(api, world):
     assert rows[sent["id"]]["tax_cents"] == api.get(f"/api/quotes/{sent['id']}").json()["tax_cents"] == 8520
 
 
-# Statuses
 
 
 def test_sending_fixes_the_details_and_records_the_day(api, world):
@@ -483,12 +478,11 @@ def test_a_closed_deals_quotes_can_still_be_declined(api, world):
     assert done(api, sent, "decline")["status"] == "declined"
 
 
-# Accepting
 
 
 def test_accepting_wins_the_deal_by_the_stage_rules_with_the_quotes_value(api, world, make, deal_row, contact_row):
     already_won = make.deal("Already won", stage="won")
-    quote = add(api, world.deal, new_line(world.license, 1, 4800050))  # $48,000.50
+    quote = add(api, world.deal, new_line(world.license, 1, 4800050))
     accepted = done(api, done(api, quote, "send"), "accept")
 
     deal = deal_row(world.deal)
@@ -589,7 +583,6 @@ def test_the_database_refuses_a_second_accepted_quote_on_a_deal(api, world):
         conn.execute(insert(quotes).values(number="QT-0003", **row))
 
 
-# Copying
 
 
 def test_copying_makes_a_new_draft_with_the_same_lines_and_leaves_the_original(api, world):
@@ -626,7 +619,6 @@ def test_a_closed_deals_quotes_cant_be_copied(api, world):
     assert refusal(act(api, sent, "copy")) == (409, "This deal is closed, so it can't take a new quote.")
 
 
-# The rest
 
 
 def test_quotes_are_never_deleted(api, world):

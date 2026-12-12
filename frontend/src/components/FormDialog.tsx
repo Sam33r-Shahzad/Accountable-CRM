@@ -6,12 +6,7 @@ type Props = {
   submitLabel: string;
   pending?: boolean;
   onClose: () => void;
-  /** Resolves when the save has finished, so a second press can't start another. */
   onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
-  /**
-   * Moves focus once the dialog has closed. Without it, Radix puts focus back only on a
-   * Dialog.Trigger, which these dialogs don't have.
-   */
   onCloseFocus?: () => void;
   children: ReactNode;
 };
@@ -20,12 +15,8 @@ export function FormDialog({ title, submitLabel, pending, onClose, onSubmit, onC
   const saving = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    // React passes events up through portals, so without this, saving a dialog
-    // opened from inside another form would submit that form too.
     event.stopPropagation();
     event.preventDefault();
-    // The button only disables once the page redraws, which a quick second press
-    // can beat. That would add the record twice.
     if (saving.current) return;
     saving.current = true;
     try {

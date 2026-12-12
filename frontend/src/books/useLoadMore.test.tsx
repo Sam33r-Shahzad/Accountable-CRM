@@ -55,7 +55,7 @@ describe("loading on scroll", () => {
   });
 
   it("does the same from the Load more button, which needs no observer", async () => {
-    vi.unstubAllGlobals(); // jsdom has none, as in the tests of every page.
+    vi.unstubAllGlobals();
     const fetchNext = vi.fn();
     render(<List hasNext loading={false} pages={1} fetchNext={fetchNext} />);
     await user().click(screen.getByRole("button", { name: "Load more" }));

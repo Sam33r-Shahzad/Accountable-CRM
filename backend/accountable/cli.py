@@ -37,7 +37,6 @@ from accountable.products import tables as products_tables
 from accountable.quotes import sample_data as quotes_sample_data
 from accountable.quotes import tables as quotes_tables
 
-# What seed and empty say they'll delete, area by area, in this order (C4).
 RECORDS = (
     *crm_tables.RECORDS,
     *products_tables.RECORDS,
@@ -47,8 +46,6 @@ RECORDS = (
     *books_tables.RECORDS,
 )
 
-# What they leave: the people, so there's still someone to sign in as, and the company
-# settings and logo, which seed writes the sample company's over and empty leaves as they are (C4).
 KEPT = (users.users, company_tables.company_settings, company_tables.company_logo)
 
 
@@ -129,7 +126,6 @@ def main(arguments: list[str] | None = None) -> int:
         )
         return 2
 
-    # An empty database still has the made-up teammates, so there's someone to sign in as.
     built = db.prepare_database(fill_sample if seeding else users.add_missing_teammates)
     if built:
         print("Sample data added." if seeding else "Database emptied.")

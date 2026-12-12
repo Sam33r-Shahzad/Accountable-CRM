@@ -83,14 +83,12 @@ function details() {
   return within(screen.getByRole("region", { name: "Details" }));
 }
 
-/** The lines at the foot of the details panel saying who added and changed the record. */
 function whoLines() {
   return details()
     .queryAllByText(/^(Added|Last changed)\b/)
     .map((line) => line.textContent);
 }
 
-/** What the details panel shows beside a label. */
 function detail(label: string) {
   return details().getByText(label).nextElementSibling?.textContent;
 }

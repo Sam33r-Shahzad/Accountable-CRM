@@ -5,21 +5,14 @@ import type { Stop } from "./balance";
 
 type Props = {
   stops: Stop[];
-  /** The chosen stop's place, from the first. */
   index: number;
   onChange: (index: number) => void;
 };
 
-/** Where a stop's center is across the track: the thumb stays inside it, half its width in from each end. */
 function across(index: number, last: number) {
   return `calc(10px + (100% - 20px) * ${index / last})`;
 }
 
-/**
- * The day, chosen from the last 12 months' stops (X9). A native range input with 12 steps, so
- * the mouse and touch work as it does everywhere. The keys are handled here too, so each moves
- * to the stop the spec says whatever the browser does with a range's own.
- */
 export function DateSlider({ stops, index, onChange }: Props) {
   const last = stops.length - 1;
 

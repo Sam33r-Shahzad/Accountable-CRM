@@ -183,13 +183,13 @@ def test_the_chart_has_the_last_12_months_with_each_months_figures_from_the_book
 
 def test_each_month_follows_what_was_true_when_it_was_dated(books):
     by_month = {month["month"]: month for month in page(books)["months"]}
-    assert int(by_month["2026-01"]["revenue_cents"]) == 100_000  # the subtotal, never the tax
-    assert int(by_month["2026-02"]["revenue_cents"]) == 0  # issued then voided
-    assert categories(by_month["2026-02"])["software"] == 55_000  # bill 4's reversal cancels its first entry
-    assert categories(by_month["2026-02"])["travel"] == 0  # a deleted bill
+    assert int(by_month["2026-01"]["revenue_cents"]) == 100_000
+    assert int(by_month["2026-02"]["revenue_cents"]) == 0
+    assert categories(by_month["2026-02"])["software"] == 55_000
+    assert categories(by_month["2026-02"])["travel"] == 0
     assert int(by_month["2026-02"]["profit_cents"]) == -55_000
-    assert categories(by_month["2026-03"])["software"] == 10_000  # bill 4 now dated in March
-    assert categories(by_month["2026-03"])["office"] == 25_000  # bill 3 changed in its amount
+    assert categories(by_month["2026-03"])["software"] == 10_000
+    assert categories(by_month["2026-03"])["office"] == 25_000
     assert int(by_month["2026-10"]["revenue_cents"]) == 20_000
     assert int(by_month["2025-12"]["expenses_cents"]) == 0
 
@@ -232,10 +232,10 @@ def test_the_march_statement_and_its_changes(books):
     assert shown["margin_tenths"] is None
     changes = shown["changes"]
     assert changes["revenue"] == {"kind": "none", "value": None}
-    assert changes["expenses"] == {"kind": "percent", "value": -36}  # 55,000 down to 35,000
-    assert changes["profit"] == {"kind": "percent", "value": 36}  # a loss that shrinks goes up
+    assert changes["expenses"] == {"kind": "percent", "value": -36}
+    assert changes["profit"] == {"kind": "percent", "value": 36}
     assert changes["margin"] == {"kind": "none", "value": None}
-    assert changes["categories"][3] == {"kind": "new", "value": None}  # office
+    assert changes["categories"][3] == {"kind": "new", "value": None}
     assert changes["categories"][0]["value"] == -82
     assert page(books, period="month", on="2026-03-10")["previous"]["label"] == "February 2026"
 
@@ -265,7 +265,6 @@ def test_the_current_period_counts_whole_including_entries_after_today(books, lo
     assert shown["current"] is True
     assert categories(shown)["travel"] == 7_000
     assert categories(reply["months"][-1])["travel"] == 7_000
-    # The whole of the previous month is the comparison, and the quarter still going counts whole.
     quarter = page(books, period="quarter")["period"]
     assert (quarter["label"], quarter["current"], quarter["last"]) == ("Q4 2026", True, "2026-12-31")
     assert quarter["changes"]["revenue"]["kind"] == "new"
@@ -277,7 +276,7 @@ def test_the_arrows_stop_at_the_current_period_and_the_earliest_entry(books):
     march = page(books, period="month", on="2026-03-31")["period"]
     assert (march["back_on"], march["forward_on"]) == ("2026-02-01", "2026-04-01")
     january = page(books, period="month", on="2026-01-31")["period"]
-    assert january["back_on"] is None  # the earliest entry on revenue or an expense is Jan 15
+    assert january["back_on"] is None
     assert page(books, period="quarter", on="2026-03-01")["period"]["back_on"] is None
     year = page(books, period="year")["period"]
     assert (year["back_on"], year["forward_on"]) == (None, None)
@@ -396,7 +395,6 @@ def test_the_reads_are_a_fixed_few_with_one_entry_and_with_many(api):
     assert reads() == one <= 4
 
 
-# The entries behind a figure (X13)
 
 
 def entries_behind(api, figure: str, first: str, last: str, **params) -> dict:
@@ -457,12 +455,12 @@ def test_which_entries_are_behind_which_figure(books):
 
     revenue = events("revenue")
     assert sorted(revenue) == sorted([("invoice", "invoice_issued")] * 3 + [("invoice", "invoice_voided")])
-    assert len(events("expense_software")) == 4  # bill 1, and bill 4 added, reversed and added again
+    assert len(events("expense_software")) == 4
     assert events("expense_travel") == [("bill", "bill_added"), ("bill", "bill_deleted")]
     assert len(events("expenses")) == 10
     assert len(events("profit")) == 14
     for figure in ("revenue", "expenses", "profit"):
-        assert {kind for kind, _ in events(figure)} <= {"invoice", "bill"}  # no payment, paid bill or opening balance
+        assert {kind for kind, _ in events(figure)} <= {"invoice", "bill"}
 
 
 def test_a_changed_bill_lists_its_reversal_and_its_new_entry(books):

@@ -23,15 +23,12 @@ export type AgedReply = {
   totals: { parts: PartReply[]; total_cents: CentsSum };
 };
 
-/** What's owed in one part, with how many invoices or bills that is. The sums are exact. */
 export type PartSum = { key: LatePart; cents: bigint; count: number };
 
-/** An open invoice or bill, with what's still owed on it on the day shown. */
 export type AgedItem = {
   id: number;
   number: string;
   dueOn: string;
-  /** 0 or less when it's not yet due. */
   daysPastDue: number;
   part: LatePart;
   cents: bigint;
@@ -39,7 +36,6 @@ export type AgedItem = {
 
 export type AgedRow = { id: number; name: string; parts: PartSum[]; total: bigint; items: AgedItem[] };
 
-/** One view as the backend works it out (X1 to X10). The page adds nothing up. */
 export type Aged = { today: string; on: string; rows: AgedRow[]; totals: { parts: PartSum[]; total: bigint } };
 
 function readParts(parts: PartReply[]): PartSum[] {
@@ -68,11 +64,6 @@ export function readAged(reply: AgedReply): Aged {
   };
 }
 
-/**
- * One view on a day, keyed by both. Today, which isn't kept in the address, also follows the date,
- * so it's read again when the day changes (X9), and a day that was chosen stays as it is. The table
- * from the day before stays on screen until the next arrives.
- */
 export function useAged(view: View, on: string | null) {
   const today = useToday();
   return useQuery({

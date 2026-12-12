@@ -8,11 +8,9 @@ export type PickerOption = { id: number; name: string; hint?: string | null };
 type Props = {
   id?: string;
   label: string;
-  /** What this picker chooses, for "Add organization" and "Search organizations". */
   noun: string;
   value: number | null;
   options: PickerOption[];
-  /** Shown when nothing is chosen. A blank link reads "None". */
   placeholder?: string;
   invalid?: boolean;
   onChange: (id: number) => void;
@@ -65,7 +63,6 @@ export function RecordPicker({ id, label, noun, value, options, placeholder, inv
           <ChevronsUpDown size={15} aria-hidden="true" className="flex-none text-muted" />
         </button>
       </Popover.Trigger>
-      {/* Kept inside the dialog: portaled out of it, the list can't be scrolled with a wheel. */}
       <Popover.Content
         id={popupId}
         align="start"

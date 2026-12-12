@@ -61,7 +61,6 @@ function at(fill: string, column: number) {
   return found;
 }
 
-/** The balance line's points, as [x, y], solid then dashed. */
 function lines() {
   const curves = [...chart().querySelectorAll("path.recharts-line-curve")];
   const points = (curve: Element | undefined) =>
@@ -72,21 +71,18 @@ function lines() {
   };
 }
 
-/** The axis's figures, top to bottom as drawn, each with where it sits. */
 function axisFigures() {
   return [...chart().querySelectorAll(".recharts-cartesian-axis-tick-value")]
     .map((tick) => ({ text: tick.textContent, y: Number(tick.closest("text")?.getAttribute("y")) }))
     .sort((a, b) => b.y - a.y);
 }
 
-/** A figure such as $250k or -$50k in cents. */
 function centsOf(figure: string | null) {
   const [, sign, amount, unit] = /^(-?)\$([\d.]+)(k|M)?$/.exec(figure ?? "") ?? [];
   const cents = Number(amount) * (unit === "M" ? 1e8 : unit === "k" ? 1e5 : 100);
   return sign ? -cents : cents;
 }
 
-/** The balance at each point of the dashed line, read back off the axis, to the nearest $100. */
 function dashedCents() {
   const figures = axisFigures();
   const zero = figures.find((figure) => figure.text === "$0")!;
@@ -200,7 +196,6 @@ describe("the balance line", () => {
   });
 
   it("keeps the axis's figures apart, with $0 and the end below zero, however far below zero it runs", async () => {
-    // Every balance $500k overdrawn, and $40k in in June, so the axis's top, $50k, sits about 19px above $0.
     const overdrawn = balances(Object.fromEntries([...Array(15).keys()].map((index) => [index, "-50000000"])));
     await show(
       cashFlowReply({ months: { ...overdrawn, "2026-06": { ...overdrawn["2026-06"], in_cents: "4000000" } } }),
@@ -209,7 +204,6 @@ describe("the balance line", () => {
     expect(ticks.map((tick) => tick.text)).toEqual(expect.arrayContaining(["$0", "-$500k"]));
     const ys = ticks.map((tick) => tick.y).sort((a, b) => a - b);
     for (let index = 1; index < ys.length; index++) expect(ys[index] - ys[index - 1]).toBeGreaterThanOrEqual(20);
-    // The lowest figure, 12px tall and centred on its line, still fits inside the chart.
     expect(ys[ys.length - 1] + 6).toBeLessThanOrEqual(HEIGHT);
   });
 
@@ -223,7 +217,6 @@ describe("the balance line", () => {
 
 describe("the likely deals' band", () => {
   it("is drawn only with the switch on, growing the axis to fit it, and the line shows the same balances", async () => {
-    // Deals that reach $300k by February, well over the balance, which runs from $65,300 to $72,100.
     await show(cashFlowReply({ months: { "2027-02": { balance_with_deals_cents: "30000000" } } }));
     const forecast = [6_530_000, 6_850_000, 6_970_000, 7_090_000, 7_210_000];
     expect(axisFigures().map((tick) => tick.text)).toEqual(["$0", "$50k", "$100k"]);

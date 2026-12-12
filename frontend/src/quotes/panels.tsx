@@ -13,11 +13,9 @@ import { QuoteStatusChip } from "./StatusChip";
 
 type ListProps = {
   filter: QuoteFilter;
-  /** The deal's name under each quote, on an organization's panel, whose quotes come from several deals. */
   withDeal?: boolean;
 };
 
-/** The quotes, newest first, each with its number, status chip and value, opening its page (Q36, Q37). */
 function QuoteList({ filter, withDeal }: ListProps) {
   const quotes = useQuotes(filter);
   const today = useToday();
@@ -29,7 +27,6 @@ function QuoteList({ filter, withDeal }: ListProps) {
       items={quotes.data.map((row) => ({
         key: row.id,
         to: `/quotes/${row.id}`,
-        // A number, so in JetBrains Mono, as it is in the table and on the quote (Q33).
         name: <span className="num">{row.number}</span>,
         hint: withDeal ? (
           <>
@@ -62,7 +59,6 @@ function DealQuotes({ record }: { record: DealDetail }) {
   );
 }
 
-/** A quote starts from a deal, so an organization's panel has no New quote (Q37). */
 function OrganizationQuotes({ record }: { record: OrganizationDetail }) {
   return (
     <SidePanel title="Quotes">

@@ -89,7 +89,7 @@ def test_each_groups_edges(api, make, deal):
 def test_payments_by_month_across_the_turn_of_a_year_with_zeros_for_empty_months(api, make, deal):
     invoice = issued(make, deal, 10**9, late(0))
     for paid_on, cents in [
-        (date(2025, 10, 31), 1),  # A month too old to show.
+        (date(2025, 10, 31), 1),
         (date(2025, 11, 1), 10),
         (date(2025, 12, 31), 20),
         (date(2026, 1, 1), 40),

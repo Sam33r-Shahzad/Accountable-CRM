@@ -24,16 +24,11 @@ export const LOGO_SIZE_MESSAGE = "Choose an image of 1 MB or less";
 export const MAX_LOGO_BYTES = 1024 * 1024;
 const LOGO_NAME = /\.(png|jpe?g)$/i;
 
-/** 8.8750 as 8.875, as the backend writes a rate once it's saved (B7). */
 function shownRate(typed: string) {
   const rate = typed.trim();
   return rate.includes(".") ? rate.replace(/0+$/, "").replace(/\.$/, "") || "0" : rate;
 }
 
-/**
- * The look on the page, unsaved changes included, with the saved value in place of any that
- * doesn't pass its check yet, and the logo the tile shows.
- */
 function useSampleLook(settings: CompanySettings): { look: SampleLook; tileUrl: string | null } {
   const values = useWatch<SettingsValues>() as SettingsValues;
   const savedLogo = useSavedLogo(settings);
@@ -54,7 +49,6 @@ function useSampleLook(settings: CompanySettings): { look: SampleLook; tileUrl: 
   return { look, tileUrl: tileUrl(values.logo, settings, savedLogo) };
 }
 
-/** A new file shows as soon as it's chosen, even if the browser can't read its size for the sample. */
 function tileUrl(choice: LogoChoice, settings: CompanySettings, savedUrl: string | null): string | null {
   if (choice.kind === "new") return choice.url;
   return choice.kind === "kept" && settings.logo ? savedUrl : null;
@@ -66,7 +60,6 @@ function shownLogo(choice: LogoChoice, settings: CompanySettings, savedUrl: stri
   return { url: savedUrl, width: settings.logo.width, height: settings.logo.height };
 }
 
-/** A small drawing of each design's page, in the accent color, so the choice can be seen before it's made. */
 function DesignSketch({ design, accent }: { design: InvoiceDesign; accent: string }) {
   const lines = [44, 52, 60].map((y) => (
     <rect key={y} x={8} y={y} width={44} height={3} rx={1.5} className="fill-line" />
@@ -127,7 +120,6 @@ function AccentColor() {
     formState: { errors, defaultValues },
   } = useFormContext<SettingsValues>();
   const typed = useWatch<SettingsValues, "accent_color">({ name: "accent_color" });
-  // The picker needs a whole color, so it shows the saved one while the box holds something else.
   const picked = isHexColor(typed) ? typed : (defaultValues?.accent_color ?? "");
   const id = "settings-accent-color";
   const error = errors.accent_color?.message;
@@ -170,7 +162,6 @@ function LogoChooser({ shownUrl }: { shownUrl: string | null }) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    // The backend reads the file itself and has the last word, whatever its name says (B21).
     if (!LOGO_NAME.test(file.name)) return setError("logo", { type: "client", message: LOGO_TYPE_MESSAGE });
     if (file.size > MAX_LOGO_BYTES) return setError("logo", { type: "client", message: LOGO_SIZE_MESSAGE });
     clearErrors("logo");
@@ -184,7 +175,6 @@ function LogoChooser({ shownUrl }: { shownUrl: string | null }) {
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-[13px] leading-[18px] font-semibold">Logo</span>
       <div className="flex items-center gap-3">
-        {/* White in both modes, as the logo will be on paper. */}
         <div className="flex h-[60px] w-[150px] flex-none items-center justify-center rounded-control bg-white">
           {shownUrl ? (
             <img src={shownUrl} alt="Logo" className="max-h-[48px] max-w-[134px] object-contain" />
@@ -228,10 +218,6 @@ function LogoChooser({ shownUrl }: { shownUrl: string | null }) {
   );
 }
 
-/**
- * How invoices look (B18 to B22): the design, the accent color and the logo, beside a sample
- * invoice drawn with them as they are on the page, before anything is saved.
- */
 export function DocumentsPanel({ settings, Preview }: { settings: CompanySettings; Preview: DocumentPreview }) {
   const { look, tileUrl: shown } = useSampleLook(settings);
   return (

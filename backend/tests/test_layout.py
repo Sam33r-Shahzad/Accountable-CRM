@@ -8,24 +8,11 @@ import pytest
 from accountable.main import AREAS as APP_AREAS
 
 PACKAGE = Path(__file__).resolve().parents[1] / "accountable"
-# Each business area's folder, found as a package, so a later area is held to the rules too,
-# the cash flow included, which keeps no tables.
 AREAS = sorted(path.parent.name for path in PACKAGE.glob("*/__init__.py"))
-# Where the app is put together. Everything else, every area's folder included, gets
-# what it needs from the top level.
 MAY_NAME_AN_AREA = {"main.py", "cli.py", "migrations/env.py"}
-# The areas every other may import: later ones, such as quotes and invoices, read the company's details,
-# and every area may post to the books, through books/post alone.
 OTHERS_MAY_IMPORT = {"company", "books"}
-# The areas that import no other area but company/ and books/. books/ imports none at all, and company/ only books/post.
 FIRST_AREAS = {"books", "company", "crm", "products"}
-# What a later area, such as invoices, may import from the first ones: their tables, for
-# foreign keys and reads, and the CRM's rules, so a deal changes stage the one way however
-# it's asked for. Later areas never import each other, and the first ones never import them.
 BUILT_ON = {"crm": {"tables", "rules"}, "products": {"tables"}, "books": {"post"}}
-# What one later area may also import, because it reads another later area's records, in one direction: the aged
-# balances read the invoices and the bills, and keep no tables of their own; invoices read the quotes' table, for
-# invoices.quote_id and to make an invoice from an accepted quote (V33). Quotes import nothing of invoices'.
 ALSO_BUILT_ON = {"aging": {"invoices": {"tables"}, "bills": {"tables"}}, "invoices": {"quotes": {"tables"}}}
 
 
@@ -152,7 +139,6 @@ def test_the_first_areas_import_no_other_area_but_company_and_the_books():
         if own in FIRST_AREAS:
             others = {area for area, _ in imported_areas(path.read_text())} - {own}
             assert others <= (set() if own == "books" else OTHERS_MAY_IMPORT), path
-    # The check is looking in the right place.
     assert ("crm", "rules") in imported_areas((PACKAGE / "crm" / "routers" / "deals.py").read_text())
 
 
@@ -191,7 +177,6 @@ def test_a_later_area_imports_only_the_first_areas_tables_and_the_crms_rules():
         if own is not None and own not in FIRST_AREAS:
             for area, module in imported_areas(path.read_text()):
                 assert area == own or later_area_may_import(area, module, own), (path, area, module)
-    # The check is looking in the right place.
     assert ("crm", "rules") in imported_areas((PACKAGE / "quotes" / "router.py").read_text())
     assert ("products", "tables") in imported_areas((PACKAGE / "quotes" / "tables.py").read_text())
     assert ("crm", "tables") in imported_areas((PACKAGE / "bills" / "router.py").read_text())
@@ -228,7 +213,7 @@ def test_each_area_has_routes_of_its_own_words():
     """main.py gives a request's field errors the messages of the area its route starts with,
     so no two areas' routes may start with the same word."""
     starts = [area.route_starts for area in APP_AREAS]
-    assert "products" in starts[1]  # The check is looking in the right place.
+    assert "products" in starts[1]
     for one, area in enumerate(starts):
         for other in starts[one + 1 :]:
             assert area.isdisjoint(other)
@@ -238,7 +223,7 @@ def test_each_area_has_routes_of_its_own_words():
 def test_only_main_cli_and_the_migrations_name_an_area(area):
     found = {path.relative_to(PACKAGE).as_posix() for path in sources() if area_of(path) is None and names(path, area)}
     assert found <= MAY_NAME_AN_AREA
-    assert "main.py" in found  # The check is looking in the right place.
+    assert "main.py" in found
 
 
 @pytest.mark.parametrize("area", AREAS)
@@ -256,7 +241,6 @@ def test_there_is_no_raw_sql():
         assert not re.search(r"""CheckConstraint\(\s*['"]""", text), path
 
 
-# Turning on row-level security is the one thing SQLAlchemy can't say, so it's the one raw SQL allowed.
 SQL_IN_A_STRING = re.compile(r"""\w+\.execute\(\s*f?['"][^\n]*""")
 TURNS_ON_ROW_LEVEL_SECURITY = re.compile(r"""op\.execute\(f?"ALTER TABLE (\w+|\{\w+\}) ENABLE ROW LEVEL SECURITY"\)$""")
 
@@ -268,7 +252,7 @@ def test_the_only_sql_in_a_string_turns_on_row_level_security_in_a_migration():
             assert path.is_relative_to(PACKAGE / "migrations" / "versions"), path
         for call in calls:
             assert TURNS_ON_ROW_LEVEL_SECURITY.search(call), (path, call)
-    assert any(found.values())  # The check is looking in the right place.
+    assert any(found.values())
 
 
 def test_sqlite_specific_code_stays_in_db():

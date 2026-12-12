@@ -25,7 +25,6 @@ module-name = "accountable"
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
-# Starlette's test client now prefers httpx2. The plan's stack uses httpx, which still works.
 filterwarnings = ["ignore:Using `httpx` with"]
 
 [dependency-groups]
@@ -40,7 +39,6 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-# Python in the docs and the course is there to be read, not run.
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]

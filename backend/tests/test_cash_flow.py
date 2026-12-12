@@ -19,7 +19,6 @@ TOMORROW = date(2026, 11, 6)
 LISTED = ["2026-11", "2026-12", "2027-01", "2027-02"]
 SUMS = ("in_cents", "out_cents", "expected_in_cents", "expected_out_cents", "likely_cents")
 COUNTS = ("in_count", "out_count", "expected_in_count", "expected_out_count", "likely_count")
-# $1 trillion in cents: the most a bill's amount can be, and its tax.
 A_TRILLION_IN_CENTS = 100_000_000_000_000
 
 
@@ -129,7 +128,6 @@ def balances(flow: dict[str, Any]) -> list[str | None]:
     return [month["balance_cents"] for month in flow["months"]]
 
 
-# The months (Y1)
 
 
 def test_the_chart_covers_the_last_12_months_then_the_3_after_this_one(books):
@@ -203,7 +201,6 @@ def test_a_payment_dated_after_today_which_the_saves_refuse_moves_nothing(books)
     assert moved(books.month("2026-11")) == ("0", 0, "0", 0)
 
 
-# Where each open invoice lands (Y5, Y6)
 
 
 @pytest.mark.parametrize(
@@ -292,7 +289,6 @@ def test_drafts_and_void_invoices_are_never_expected_nor_counted_toward_an_avera
     assert sum(int(month["expected_in_cents"]) for month in books.flow()["months"]) == 5_000
 
 
-# Where each unpaid bill lands (Y7, Y8)
 
 
 @pytest.mark.parametrize(
@@ -328,7 +324,6 @@ def test_anything_expected_after_the_third_forecast_month_is_left_out(books):
     assert sum(int(month["expected_in_cents"]) + int(month["expected_out_cents"]) for month in flow["months"]) == 1_300
 
 
-# The cash balance (Y9 to Y12, Y16)
 
 
 def test_the_balance_counts_from_the_opening_balances_date_including_that_days_money(books):
@@ -340,7 +335,6 @@ def test_the_balance_counts_from_the_opening_balances_date_including_that_days_m
     flow = books.flow()
     assert flow["opening"] == {"balance_cents": "100000", "on": "2026-03-10"}
     assert books.month("2026-03", flow)["in_cents"] == "21000"
-    # What's still owed is overdue, so it's expected tomorrow.
     assert balances(flow) == [None] * 3 + ["120000"] + ["115000"] * 7 + ["1094000"] * 4
     assert (flow["cash_today"], flow["forecast_end"]) == ("115000", "1094000")
     assert [month["balance_with_deals_cents"] for month in flow["months"]] == balances(flow)
@@ -379,7 +373,6 @@ def test_cash_today_counts_up_to_and_including_today(books):
     assert (flow["cash_today"], flow["forecast_end"]) == ("25000", "100000")
 
 
-# Likely deals (Y13, Y14)
 
 
 def test_a_likely_deal_is_its_expected_revenue_on_its_close_date_plus_the_payment_terms(books):
@@ -450,7 +443,6 @@ def test_likely_deals_never_change_the_forecast(books):
     assert [forecast(month) for month in with_deals["months"]] == [forecast(month) for month in without["months"]]
     assert with_deals["forecast_end"] == without["forecast_end"] == "540000"
     assert balances(with_deals)[-5:] == ["500000", "500000", "570000", "540000", "540000"]
-    # $7,000 tomorrow, then $20,000 in December and $100 in January.
     assert [month["balance_with_deals_cents"] for month in with_deals["months"]][-5:] == [
         "500000",
         "1200000",
@@ -461,7 +453,6 @@ def test_likely_deals_never_change_the_forecast(books):
     assert with_deals["forecast_end_with_deals"] == "3250000"
 
 
-# A month's list (Y17)
 
 
 def test_each_months_list_holds_what_its_bars_hold_in_expected_date_order(books):
@@ -504,7 +495,6 @@ def test_a_list_asked_for_with_no_month_is_refused(books):
     assert (reply.status_code, reply.json()["fields"]) == (422, {"month": "Choose a month, such as 2026-12"})
 
 
-# Exact figures, and nothing stored (Y19, Y20)
 
 
 def test_sums_past_2_to_the_53_cents_are_sent_as_exact_digits(books):

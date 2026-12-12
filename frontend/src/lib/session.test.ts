@@ -11,7 +11,6 @@ vi.mock("@supabase/supabase-js", async (original) => ({
 
 const SHARED = { VITE_SUPABASE_URL: "https://team.supabase.co", VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test" };
 
-/** A fresh copy of the module, as a page load would give, built with these settings. */
 async function load(settings: Record<string, string> = {}) {
   vi.resetModules();
   for (const [name, value] of Object.entries(settings)) vi.stubEnv(name, value);

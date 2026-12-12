@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { isoDay, resetToSampleData } from "./helpers";
 
-// The Journal, the ledgers and the Accounting panels (J17 to J22), on the sample data.
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(resetToSampleData);
@@ -11,7 +10,6 @@ test.beforeAll(resetToSampleData);
 const PANEL = { light: "rgb(255, 255, 255)", dark: "rgb(11, 50, 64)" };
 const FOCUS = { light: "rgb(17, 138, 178)", dark: "rgb(76, 179, 214)" };
 
-/** Whole cents as the app writes money: $1,250.00, and -$4,250.00 below zero. */
 function dollars(cents: bigint) {
   const size = cents < 0n ? -cents : cents;
   const rest = size % 100n;
@@ -123,9 +121,6 @@ test("scrolling to the end loads the next page, and Load more does too from the 
   await page.getByText(`Showing 100 of ${total} entries`).scrollIntoViewIfNeeded();
   await expect(page.getByText(/^Showing 200 of/)).toBeVisible();
 
-  // Focusing the button scrolls it into view, and the page's own observer would then load the next page
-  // and take the button away while it loads. So the button is tried on a fresh page whose observer never
-  // reports, as for someone who can't scroll.
   await page.addInitScript(() => {
     window.IntersectionObserver = class {
       observe() {}

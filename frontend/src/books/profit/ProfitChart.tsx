@@ -27,7 +27,6 @@ export const CHART = {
   bottom: 8,
   axisWidth: 52,
   columnWidth: 12,
-  /** The space between a month's revenue column and its expenses column. */
   gap: 2,
 };
 
@@ -37,7 +36,6 @@ export const FILLS = {
   casing: "var(--color-panel)",
 };
 
-/** A month as the chart draws it, in numbers, which are close enough for heights, with its exact sums kept. */
 type Column = { month: ChartMonth; revenue: number; profit: number; spent: Record<Category, number> };
 
 function columnsOf(months: ChartMonth[]): Column[] {
@@ -52,10 +50,8 @@ function columnsOf(months: ChartMonth[]): Column[] {
   }));
 }
 
-/** The least room between two of the axis's figures, which are 12px tall. */
 const TICK_ROOM = 20;
 
-/** $0, then each end, then halfway to each, each only where it has room. */
 function ticksOf(top: number, bottom: number, plotHeight: number) {
   const y = (value: number) => ((top - value) * plotHeight) / (top - bottom);
   const kept: number[] = [];
@@ -65,7 +61,6 @@ function ticksOf(top: number, bottom: number, plotHeight: number) {
   return kept.sort((a, b) => a - b);
 }
 
-/** The month's name, such as "March 2026". */
 export function monthTitle(month: ChartMonth) {
   return format(parseISO(month.first), "MMMM yyyy");
 }
@@ -80,7 +75,6 @@ export function nothingYet(months: ChartMonth[]) {
 
 type TipProps = { active?: boolean; payload?: { payload: Column }[] };
 
-/** The month pointed at: revenue, each category with money, total expenses and the profit (X10). */
 function Tip({ active, payload }: TipProps) {
   const month = payload?.[0]?.payload.month;
   if (!active || !month) return null;
@@ -111,10 +105,6 @@ function Tip({ active, payload }: TipProps) {
   );
 }
 
-/**
- * Every month's figures as buttons, for the keyboard and screen readers, since the chart's parts
- * aren't reached by Tab. Each opens the entries behind it, as clicking the chart does (X9).
- */
 function MonthsTable({
   months,
   onOpen,
@@ -172,7 +162,6 @@ function MonthsTable({
   );
 }
 
-/** The months' names under their columns, the year under the first and each January, and "so far" under this month. */
 function MonthLabels({ months }: { months: ChartMonth[] }) {
   return (
     <ol
@@ -190,7 +179,6 @@ function MonthLabels({ months }: { months: ChartMonth[] }) {
   );
 }
 
-/** The swatches and names of what the chart draws, in one line (X10). */
 export function Legend() {
   return (
     <ul
@@ -223,11 +211,6 @@ type Props = {
   register: (key: string, element: HTMLButtonElement | null) => void;
 };
 
-/**
- * The last 12 months (X8): a revenue column and beside it the expenses stacked by category, in the
- * categories' colors, with a bold line through the profit. It draws what the reply says and adds
- * nothing up. Clicking a part opens the entries behind it (X9).
- */
 export function ProfitChart({ months, onOpen, register }: Props) {
   const { ref, size } = useSize();
   const columns = columnsOf(months);
@@ -336,7 +319,6 @@ export function ProfitChart({ months, onOpen, register }: Props) {
                 onClick={(_data, index) => onOpen(targetOf(months[index], `expense_${category.value}`, category.label))}
               />
             ))}
-            {/* The casing keeps the line apart from the ink columns it crosses. */}
             <Line
               dataKey="profit"
               type="linear"

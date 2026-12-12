@@ -17,15 +17,12 @@ import {
   startInvoice,
 } from "./helpers";
 
-// What the app does when things go wrong, which is where the bugs the review found
-// were hiding. Each idea runs across every screen it could apply to.
 
 test.beforeEach(emptyDatabase);
 
 const FAILED = { status: 500, contentType: "application/json", body: '{"detail":"Something went wrong."}' };
 const OUT_OF_DATE = "Couldn't refresh this, so it may be out of date.";
 
-/** Makes one API path fail until the returned switch is turned off. */
 async function breakApi(page: Page, pathname: string, method = "GET") {
   const broken = { on: true };
   await page.route(
@@ -35,7 +32,6 @@ async function breakApi(page: Page, pathname: string, method = "GET") {
   return broken;
 }
 
-/** The refetch that happens when someone comes back to the window. */
 async function comeBackToTheWindow(page: Page, pathname: string) {
   const reply = page.waitForResponse((response) => new URL(response.url()).pathname === pathname);
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange", { bubbles: true })));
@@ -214,15 +210,12 @@ async function solidRecords(request: APIRequestContext): Promise<Ids> {
   const { deal, contact, organization } = await addLinkedDeal(request, "Solid");
   await addActivity(request, { deal_id: deal.id, description: "Something happened" });
   const product = await addProduct(request, "Solid kit");
-  // From a supplier of its own, so the organization above stays free to delete.
   const supplier = await addOrganization(request, "Solid Supplies");
   const bill = await addBill(request, { organization_id: supplier.id, bill_number: "SOLID-1" });
-  // On deals of their own, which they hold, so the deal and organization above stay free to delete.
   const offer = await addLinkedDeal(request, "Solid offer", { stage: "proposal" });
   const quote = await addQuote(request, offer.deal.id, [
     { product_id: product.id, quantity: 1, unit_price_cents: 10000 },
   ]);
-  // Worth nothing, so the dashboard's revenue this month stays as the tests expect it.
   const win = await addLinkedDeal(request, "Solid win", { stage: "won", close_date: isoDay(), value: 0 });
   const invoice = await startInvoice(request, win.deal.id);
   return {

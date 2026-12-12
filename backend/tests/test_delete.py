@@ -125,9 +125,6 @@ def test_a_won_deal_stays_counted_after_its_organization_and_contact_go(api, mak
     assert dashboard["deals_won_this_month"] == 1
 
 
-# These stand in for a later area's records, such as a deal's invoices or an organization's
-# bills, so the checks don't rest on any one area: a deal's activities, and an organization's
-# contacts and deals.
 STAND_IN_HOLDS = [
     Hold(activities.c.deal_id, "activity"),
     Hold(contacts.c.organization_id, "contact"),
@@ -268,7 +265,6 @@ def test_only_what_points_at_a_record_holds_it(api, make, held):
 
     assert api.get(f"/api/deals/{free_deal}/delete-impact").json()["held_by"] == []
     assert api.delete(f"/api/deals/{free_deal}").status_code == 204
-    # A deal's hold is on deals only, so an organization with none of its own goes.
     assert api.delete(f"/api/organizations/{organization}").status_code == 204
     assert api.get(f"/api/deals/{held_deal}").status_code == 200
 

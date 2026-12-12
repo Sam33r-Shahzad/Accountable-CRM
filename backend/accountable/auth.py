@@ -33,22 +33,15 @@ from accountable.users import Profile, profile, remember, users
 SIGNED_OUT = "Sign in to use Accountable."
 KEYS_UNREACHABLE = "Can't check your sign-in right now."
 
-# Supabase's audience and role for a signed-in person. The local copy's tokens use them too.
 SIGNED_IN = "authenticated"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 LOCAL_ISSUER = "accountable-local"
-# Long enough that a teammate stays signed in until they sign out (U4).
 LOCAL_TOKEN_LIFE = timedelta(days=365)
-# Only Supabase's asymmetric keys. Accepting HS256 would let the public key be used as a secret.
 SUPABASE_ALGORITHMS = ["ES256", "RS256"]
-# Room for a clock that's a little out, between Supabase and this server.
 CLOCK_LEEWAY = timedelta(seconds=30)
 
-# The keys Supabase's dashboard reads for its Display name column, in its order, so
-# the app shows the name the project owner sees there.
 NAME_KEYS = ("name", "displayName", "display_name", "fullName", "full_name")
 
-# What fetching the keys can fail with, as opposed to a token naming a key that isn't there.
 FETCH_FAILURES = (jwt.PyJWKClientConnectionError, jwt.PyJWKSetError, OSError, ValueError)
 
 
@@ -97,11 +90,6 @@ def _claims(token: str, key: Any, *, algorithms: list[str], issuer: str) -> dict
 
 NameAndEmail = tuple[str | None, str]
 
-# The users rows the sign-in check has already read or written, for each database, so a
-# request from someone already seen needs no trip to the database, which in the shared
-# app is an ocean away. Rows are never deleted (U9), and the shared app runs as one
-# process (W6), so what's kept here stays true. A new engine, such as a test's own
-# database, starts with nobody seen.
 _seen: WeakKeyDictionary[Engine, dict[str, NameAndEmail]] = WeakKeyDictionary()
 _seen_lock = threading.Lock()
 
@@ -146,8 +134,6 @@ class LocalSignIn:
     """The local copy: its own tokens, for the people in its users table, the made-up teammates."""
 
     def user_id(self, token: str, from_this_computer: bool) -> str:
-        # The local copy should never be reachable from elsewhere. If it somehow is,
-        # such as on Render without its settings, nobody can sign in to it.
         if not from_this_computer:
             raise SignedOut()
         user_id = _claims(token, local_key(), algorithms=["HS256"], issuer=LOCAL_ISSUER)["sub"]
@@ -156,7 +142,6 @@ class LocalSignIn:
         return user_id
 
 
-# A new database's first requests can arrive together, and only one of them may make its key.
 _making_key = threading.Lock()
 
 
@@ -192,8 +177,6 @@ class SupabaseKeys(jwt.PyJWKClient):
         super().__init__(
             f"{shared.supabase_url}/auth/v1/.well-known/jwks.json",
             lifespan=math.inf,
-            # At most one fetch in this many seconds for keys it hasn't seen, so made-up
-            # tokens can't keep the app waiting on Supabase.
             cooldown_duration=30,
             timeout=10,
             headers={"apikey": shared.supabase_publishable_key},
@@ -219,7 +202,6 @@ class SupabaseSignIn:
         try:
             return self.keys.get_signing_key_from_jwt(token)
         except FETCH_FAILURES as error:
-            # Refuse rather than let the request through unchecked.
             raise HTTPException(503, KEYS_UNREACHABLE) from error
         except jwt.PyJWTError as error:
             raise SignedOut() from error
@@ -258,7 +240,6 @@ class RequireSignIn(BaseHTTPMiddleware):
         path = request.url.path
         if (path == "/api" or path.startswith("/api/")) and path not in self.open_paths:
             try:
-                # The check reads the database and may fetch Supabase's keys, so it runs off the event loop.
                 request.state.user_id = await run_in_threadpool(_signed_in_user, request)
             except HTTPException as refusal:
                 return JSONResponse({"detail": refusal.detail}, refusal.status_code, refusal.headers)
@@ -298,13 +279,10 @@ def _only_from_this_computer(request: Request) -> None:
         raise HTTPException(404)
 
 
-# The local copy's sign-in (U13), which needs no token. The shared app doesn't have it (U16).
 local_router = APIRouter(prefix="/local", dependencies=[Depends(_only_from_this_computer)])
 
 
 class TeammateChoice(BaseModel):
-    # The teammates' ids are plain printable ASCII, so anything else, such as a NUL, is
-    # refused like any bad form field rather than looked up.
     user_id: str = Field(min_length=1, max_length=200, pattern=r"^[ -~]+$")
 
 

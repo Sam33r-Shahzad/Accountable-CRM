@@ -141,7 +141,6 @@ def detail(conn: Connection, invoice_id: int, today: date) -> schemas.InvoiceDet
     company, tax_label, rate = _written_on(conn, row)
     line_replies, totals = document_figures(lines, rate)
     if row.status != DRAFT:
-        # The figures fixed when it was issued (V11).
         totals = tax.Totals(subtotal_cents=row.subtotal_cents, tax_cents=row.tax_cents, total_cents=row.total_cents)
     paid_cents = sum(payment.amount_cents for payment in paid)
     fields = _row_fields(row, totals.total_cents, paid_cents, today)
@@ -173,7 +172,6 @@ def _list_query(deal_id: int | None, organization_id: int | None, quote_id: int 
         .group_by(payments.c.invoice_id)
         .subquery()
     )
-    # Every saved draft's subtotal is at most $1 trillion, so no line's amount can overflow (B17).
     subtotals = (
         select(
             invoice_lines.c.invoice_id,
@@ -195,7 +193,6 @@ def _list_query(deal_id: int | None, organization_id: int | None, quote_id: int 
     if quote_id is not None:
         query = query.where(invoices.c.quote_id == quote_id)
     if organization_id is not None:
-        # Those issued to it, and the drafts on its deals (V21).
         query = query.where(
             or_(
                 invoices.c.organization_id == organization_id,
@@ -336,7 +333,6 @@ def _resolved_lines(conn: Connection, invoice_id: int, sent: list[schemas.DraftL
         else:
             problems[f"lines.{place}.product_id"] = schemas.PRODUCT_MESSAGE
             continue
-        # Only what was sent: a description, quantity or price left out keeps the line's own.
         resolved.append(replace(start, **line.model_dump(exclude={"id", "product_id"})))
     if problems:
         raise api.FieldError(problems)
@@ -398,7 +394,6 @@ def save_draft(
         return detail(conn, invoice_id, today)
 
 
-# The company's details that issuing copies (V11), as V10's message names them.
 _COPIED_DETAILS = {
     "company_name": "company name",
     "address": "address",
@@ -442,7 +437,6 @@ def _issue(conn: Connection, invoice_id: int, user: str, today: date, now: datet
     settings = documents.current_settings(conn)
     _refuse_what_cant_be_issued(draft, lines, settings)
     totals = tax.totals(lines, settings.tax_rate)
-    # Taken last, inside this transaction, so a refusal above takes none and a failure gives it back (B15).
     taken = documents.take(conn, "invoice")
     conn.execute(
         update(invoices)

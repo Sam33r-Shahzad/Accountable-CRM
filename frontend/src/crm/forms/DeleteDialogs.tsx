@@ -9,7 +9,6 @@ const FINAL = "This can't be undone.";
 
 type Props = { id: number; name: string; onClose: () => void; onDeleted?: () => void };
 
-/** What another area has that holds the record, as the backend says it when it refuses (D4). */
 function heldMessage(kind: string, heldBy: Holding[]) {
   return `This ${kind} has ${listed(heldBy.map((held) => plural(held.count, held.noun)))}, so it can't be deleted.`;
 }

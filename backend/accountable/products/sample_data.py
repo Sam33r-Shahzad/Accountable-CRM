@@ -10,8 +10,6 @@ from accountable.products.tables import name_key, products
 from accountable.sample import moment, put_down_to
 from accountable.users import add_missing_teammates, teammate
 
-# name, unit price in cents, description, whether it's archived. One description has
-# two lines, so the product's page shows its line breaks, and one is blank.
 PRODUCTS = [
     ("Standard license, per user per year", 48000, "One named user, with every module and updates.", False),
     ("Group-wide license, per site per year", 960000, "Unlimited users at one site.", False),

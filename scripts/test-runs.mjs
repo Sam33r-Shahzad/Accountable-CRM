@@ -1,17 +1,3 @@
-// Lets the test runs on this computer share it, such as npm run check in several worktrees at once.
-//
-// Each run holds a slot by listening on the slot's port, and the slot reserves a block of
-// ports for the run's servers. The operating system frees a port when the run ends, even if
-// it crashes, so there's no lock file to clean up after it. A run says what it's doing to
-// anyone who connects to its slot's port.
-//
-// More than two runs at once overload the computer, so a run waits for a turn before its
-// checks, and holds it through its end-to-end tests, by listening on the turn's port. Runs
-// waiting for a turn queue in the order they joined, so each gets one in the end.
-//
-// The speed tests need a quiet machine. One run at a time holds the speed tests' turn, and
-// starts them once no other run is busy. Runs waiting for a turn let the speed tests of a run
-// that's finished its end-to-end tests go first, so the speed tests' turn comes in the end too.
 
 import net from "node:net";
 
@@ -20,28 +6,21 @@ import { RUN_PORTS } from "./test-plan.mjs";
 
 const HOST = "127.0.0.1";
 
-// What a run says on its slot's port.
 const IDLE = "idle";
 const QUEUED = "queued";
-// Has a turn: running its checks or end-to-end tests. Runs on older branches look for this word.
 const BUSY = "busy";
-// Has finished its end-to-end tests, and is waiting for its speed tests or running them.
 const SPEED = "speed";
 
-// What a turn's port says.
 const TURN = "turn";
 const SPEED_TURN = "speed tests";
 
-// Only a program that isn't a test run takes this long, by taking the connection and saying nothing.
 const ASK_TIMEOUT_MS = 5000;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Listens on the port, answering each connection with what say() returns. Resolves null if the port is taken. */
 function listen(port, say) {
   return new Promise((resolve, reject) => {
     const server = net.createServer((socket) => {
-      // A caller that gives up early resets the connection, which mustn't stop this run.
       socket.on("error", () => {});
       socket.end(say());
     });
@@ -54,7 +33,6 @@ function close(server) {
   return new Promise((resolve) => server.close(() => resolve()));
 }
 
-/** What the program on this port says, or null if nothing is listening there. */
 function ask(port) {
   return new Promise((resolve) => {
     const socket = net.connect(port, HOST);
@@ -73,7 +51,6 @@ async function allFree(ports) {
   return (await Promise.all(ports.map(portIsFree))).every(Boolean);
 }
 
-/** The first slot that's free and whose servers' ports are all free too. */
 async function claimSlot(slotPorts, portsFor, say) {
   for (const [slot, port] of slotPorts.entries()) {
     const server = await listen(port, say);
@@ -86,10 +63,6 @@ async function claimSlot(slotPorts, portsFor, say) {
   );
 }
 
-/**
- * A turn that one run at a time holds, by listening on its port. The function it returns
- * tries to take the turn, and resolves the server that holds it, or null while a run has it.
- */
 function turnAt(port, name) {
   let strangerAnswered = false;
   return async function take() {
@@ -97,8 +70,6 @@ function turnAt(port, name) {
     if (turn) return turn;
     const holder = await ask(port);
     const stranger = holder !== null && holder !== name;
-    // A run handing the turn back can drop a connection unanswered as it closes, as another
-    // program would answer. That run is gone by the next try, and another program isn't.
     if (stranger && strangerAnswered) {
       throw new Error(`Port ${port} is in use by another program, and the test runs need it to take turns.`);
     }
@@ -107,7 +78,6 @@ function turnAt(port, name) {
   };
 }
 
-/** What another run says on its slot's port, and when it joined the queue, if it's waiting there. */
 function readRun(reply, slot) {
   const [state, joined] = (reply ?? "").split(" ");
   return { slot, state, joined: Number(joined) };
@@ -121,11 +91,6 @@ function once(callback = () => {}) {
   };
 }
 
-/**
- * Calls tell(reason) once a reason has held for two looks in a row, and not again until
- * another has. A reason that lasts one look, such as runs that joined the queue a moment
- * earlier and are taking the free turns, would be out of date as soon as it was said.
- */
 function onLastingChange(tell = () => {}) {
   let seen = null;
   let told = null;
@@ -139,10 +104,6 @@ function onLastingChange(tell = () => {}) {
   };
 }
 
-/**
- * Takes a slot for this run. portsFor(slot) lists the ports the run's servers would use in
- * that slot, and a slot with any of them taken is passed over.
- */
 export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pollMs = 250 } = {}) {
   let state = IDLE;
   let joinedQueue = null;
@@ -161,7 +122,6 @@ export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pol
   const otherBusyRuns = async () => (await otherRuns()).filter((run) => run.state === BUSY).length;
   const speedTestsGoFirst = async (runs) =>
     runs.some((run) => run.state === SPEED) || (await ask(ports.speedTurn)) === SPEED_TURN;
-  // The same moment goes to the lower slot, so every run agrees on the order.
   const isAhead = (run) =>
     run.state === QUEUED && (run.joined < joinedQueue || (run.joined === joinedQueue && run.slot < slot));
 
@@ -178,7 +138,6 @@ export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pol
     turn = null;
   }
 
-  /** Takes a turn and gets busy, if it can. Resolves null once it has, or the reason it has to wait. */
   async function tryToGo() {
     const runs = await otherRuns();
     if (await speedTestsGoFirst(runs)) return { waitingFor: "speed tests" };
@@ -188,7 +147,6 @@ export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pol
     turn = await takeFreeTurn();
     if (!turn) return { waitingFor: "turn", ahead };
 
-    // Busy first, then the look at the speed tests, so a run starting them at the same moment sees this one.
     state = BUSY;
     if (!(await speedTestsGoFirst(await otherRuns()))) return null;
     state = QUEUED;
@@ -196,12 +154,6 @@ export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pol
     return { waitingFor: "speed tests" };
   }
 
-  /**
-   * Waits for a turn, behind the runs that joined the queue first and any run's speed tests,
-   * then tells the others this run is busy. onWait gets the reason to wait, each time a new
-   * one lasts: { waitingFor: "speed tests" }, or { waitingFor: "turn", ahead } with the number
-   * of runs ahead of this one in the queue.
-   */
   async function takeTurn(onWait) {
     const tell = onLastingChange(onWait);
     joinedQueue = Date.now();
@@ -214,13 +166,8 @@ export async function joinTestRuns({ ports = RUN_PORTS, portsFor = () => [], pol
     }
   }
 
-  /**
-   * Hands this run's turn back, takes the speed tests' turn, then waits until no other run
-   * is busy. Resolves with a function that hands the speed tests' turn back.
-   */
   async function takeSpeedTurn(onWait) {
     const waiting = once(onWait);
-    // Before the turn goes back, so the run at the front of the queue lets these speed tests go first.
     state = SPEED;
     await handBackTurn();
     let speedTurn;

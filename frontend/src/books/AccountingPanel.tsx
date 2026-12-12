@@ -6,9 +6,7 @@ import { useRecordEntries, type RecordKind } from "./queries";
 type Props = {
   kind: RecordKind;
   id: number;
-  /** A payment's panel has no heading of its own, because it sits under the payment's row (J19). */
   heading?: boolean;
-  /** Holds the read back until the panel is wanted, such as a payment's, which opens on a button. */
   enabled?: boolean;
 };
 
@@ -30,10 +28,6 @@ function Entries({ kind, id, enabled }: Required<Pick<Props, "kind" | "id" | "en
   );
 }
 
-/**
- * The entries one invoice, payment or bill made, oldest first, reversals included (J19). Read only, and
- * the one thing outside books/ that the invoice and bill pages import.
- */
 export function AccountingPanel({ kind, id, heading = true, enabled = true }: Props) {
   const body = <Entries kind={kind} id={id} enabled={enabled} />;
   if (heading) return <SidePanel title="Accounting">{body}</SidePanel>;

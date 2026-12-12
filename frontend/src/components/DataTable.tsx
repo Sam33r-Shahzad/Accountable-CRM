@@ -48,88 +48,55 @@ const features = tableFeatures({
 export type TableColumn<T> = {
   id: string;
   header: string;
-  /** The value shown and searched. Blank values sort last in both directions. */
   value: (row: T) => string | number | null | undefined;
-  /** Whether search looks in this column. */
   searchable?: boolean;
-  /** Replaces the value when sorting, for orders that aren't alphabetical. */
   sortValue?: (row: T) => number;
   cell?: (row: T) => ReactNode;
   numeric?: boolean;
-  /** Tailwind width for columns that need less room than they'd take. */
   width?: string;
-  /** Searched but not shown, such as an invoice's Bill to. */
   hidden?: boolean;
 };
 
-/** A row's own button after Edit, such as Archive, in place of Delete or before it. */
 export type RowAction = {
-  /** What it does, such as "Archive". Screen readers hear it with the row's name. */
   label: string;
   icon: ReactNode;
   onClick: () => void;
 };
 
-/** Rows that stay out of the table until a box beside the search shows them, such as archived products. */
 export type HiddenRows<T> = {
   which: (row: T) => boolean;
-  /** The address setting that keeps the box ticked, such as "archived". */
   param: string;
-  /** The box's label, before its count, such as "Show archived". */
   label: string;
-  /** What shows when every row is hidden, such as "Every product is archived." */
   allHidden: string;
-  /** What's added when only hidden rows match a search, such as "2 archived products match." */
   hiddenMatch: (count: number) => string;
 };
 
-/**
- * A filter whose usual view leaves rows out, such as Bills under Unpaid (E15), so a table
- * with none under it says so and offers All, rather than inviting a first record.
- */
 export type FilterNote<T> = {
-  /** Every row, before the filter. */
   all: T[] | undefined;
-  /** What shows when no row is under the filter, such as "No unpaid bills." */
   none: string;
-  /** The filter's words for a search with no matches, such as "unpaid bills". */
   words: string;
-  /** What's added when rows match the search under All, such as "4 bills match under All." */
   matchUnderAll: (count: number) => string;
-  /** The address change that shows All. */
   showAll: AddressChange;
 };
 
-/** What a page can ask of its table. */
 export type TableHandle = {
-  /** Such as when a dialog's save took the row it was opened from out of the table (Q3). */
   focusSearch: () => void;
 };
 
-/**
- * Each row has Edit, then its own button, Delete, or both in that order. Or a table gives
- * its rows no buttons, as quotes, which only open their page (Q33).
- */
 type RowButtons<T> =
   | { onEdit: (row: T) => void; onDelete: (row: T) => void; rowAction?: (row: T) => RowAction }
   | { onEdit: (row: T) => void; rowAction: (row: T) => RowAction; onDelete?: (row: T) => void }
   | { onEdit?: never; onDelete?: never; rowAction?: never };
 
-/** What a table says with no rows, in place of its usual words, as the Quotes table does (Q35). */
 export type EmptyWords = {
-  /** With no rows at all, such as "No quotes yet. Add the first one from an open deal." */
   none: string;
-  /** The Add button's label there, such as "New quote". */
   add: string;
-  /** With only the filter narrowing them away, such as "No expired quotes.", and the button that shows them all. */
   filtered?: { message: string; showAll: string };
 };
 
 type Props<T extends RowData> = RowButtons<T> & {
-  /** Singular and plural words for the messages, such as "organization". */
   noun: string;
   rows: T[] | undefined;
-  /** Why rows is undefined, if reading them failed. */
   error?: unknown;
   onRetry?: () => void;
   columns: TableColumn<T>[];
@@ -138,17 +105,12 @@ type Props<T extends RowData> = RowButtons<T> & {
   rowName: (row: T) => string;
   rowHref: (row: T) => string;
   onAdd: () => void;
-  /** Filters that sit beside the search box, already applied to rows. */
   filters?: (update: (change: AddressChange) => void) => ReactNode;
-  /** What sits above the search box, such as the Quotes table's figures, which also filter it (Q34). */
   summary?: (update: (change: AddressChange) => void) => ReactNode;
-  /** True when rows is narrowed by those filters. */
   filtered?: boolean;
-  /** Address settings to clear along with the search. */
   clearParams?: string[];
   hidden?: HiddenRows<T>;
   empty?: EmptyWords;
-  /** For a filter that's leaving rows out, already applied to rows. */
   filterNote?: FilterNote<T>;
   ref?: Ref<TableHandle>;
 };
@@ -162,7 +124,6 @@ function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
   return value === null || value === "" ? undefined : (value as V | undefined);
 }
 
-/** The table's own search, matched as TanStack's includesString does, for rows the table isn't holding. */
 function matchesSearch<T>(row: T, columns: TableColumn<T>[], search: string) {
   const wanted = search.toLowerCase();
   return columns.some(
@@ -176,21 +137,15 @@ function matchesSearch<T>(row: T, columns: TableColumn<T>[], search: string) {
 
 type SearchBoxProps = {
   noun: string;
-  /** The search in the address. */
   search: string;
-  /** The newest address asked for, which may not have landed yet. */
   latest: RefObject<URLSearchParams>;
   onChange: (text: string) => void;
-  /** Lets the table move focus here. */
   ref: Ref<Focusable>;
 };
 
 type Focusable = { focus: () => void };
 
 function SearchBox({ noun, search, latest, onChange, ref }: SearchBoxProps) {
-  // The box keeps its own text, because the address updates a moment later and a
-  // box fed from it would drop whatever was typed in between. It follows the
-  // address only when something else changed it: Clear search, back or forward.
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const input = box.current;
@@ -225,9 +180,6 @@ function ShowHiddenBox({
   shown: boolean;
   onChange: (shown: boolean) => void;
 }) {
-  // The box keeps its own tick, because the address updates a moment later and a box
-  // fed from it would untick in between. It follows the address when something else
-  // changes it, such as a button that shows the hidden rows, or back and forward.
   const [ticked, setTicked] = useState(shown);
   const [followed, setFollowed] = useState(shown);
   if (shown !== followed) {
@@ -251,15 +203,11 @@ function ShowHiddenBox({
   );
 }
 
-/** What a table with hidden rows says when they're all it would show. */
 type HiddenNote = { allHidden: string; matching: string | null; showLabel: string; onShow: () => void };
 
-/** What a table says when its filter leaves out every row it would show. */
 type FilteredNote = {
   none: string;
-  /** What a search with no matches says, or null with no search. */
   noMatch: string | null;
-  /** How many match under All, or null if none do. */
   matching: string | null;
   showLabel: string;
   onShow: () => void;
@@ -271,7 +219,6 @@ type NoRowsProps = {
   error: unknown;
   matching: number;
   searching: boolean;
-  /** True when a search or filter is narrowing the rows. */
   narrowed: boolean;
   hiddenNote: HiddenNote | null;
   filteredNote: FilteredNote | null;
@@ -299,7 +246,6 @@ function FilteredOut({ note, onClear }: { note: FilteredNote; onClear: () => voi
   );
 }
 
-/** What shows in place of rows: a space while loading, an invitation, or that nothing matches. */
 function NoRows({ noun, rows, error, matching, hiddenNote, filteredNote, empty, onAdd, ...narrowing }: NoRowsProps) {
   if (rows === undefined) return error ? null : <div className="h-40" aria-busy="true" />;
   if (matching > 0) return null;
@@ -333,7 +279,6 @@ function ShowHidden({ note }: { note: HiddenNote }) {
 
 type NothingMatchesProps = Pick<NoRowsProps, "noun" | "searching" | "hiddenNote" | "empty" | "onClear">;
 
-/** A search or filter that leaves no rows. A filter alone can have the table's own words, such as "No expired quotes." */
 function NothingMatches({ noun, searching, hiddenNote, empty, onClear }: NothingMatchesProps) {
   if (!searching && empty?.filtered) {
     return (
@@ -356,10 +301,6 @@ function NothingMatches({ noun, searching, hiddenNote, empty, onClear }: Nothing
   );
 }
 
-/**
- * Hidden rows stay out of what the table holds until the box is ticked, and their
- * matches for the search are counted, for when they're all that match (G6, G7).
- */
 function useHiddenRows<T>(
   rows: T[] | undefined,
   hidden: HiddenRows<T> | undefined,
@@ -377,10 +318,6 @@ function useHiddenRows<T>(
   return { shown, held, hiddenCount: hiddenRows.length, hiddenMatches };
 }
 
-/**
- * What a filter that's leaving rows out says (E15), once there are rows under All to show.
- * With none at all, the table invites the first one as usual.
- */
 function useFilteredNote<T>(
   filterNote: FilterNote<T> | undefined,
   noun: string,
@@ -432,16 +369,13 @@ function Pager({ page, lastPage, matching, onPrevious, onNext }: PagerProps) {
   );
 }
 
-/** A row's Edit and the buttons after it, in order, such as Archive and Delete. */
 type Buttons = { onEdit: () => void; after: RowAction[] };
 
-/** Room for Edit and one more button, or for two more, or none for rows with no buttons. */
 function actionsWidth(onEdit?: unknown, rowAction?: unknown, onDelete?: unknown) {
   if (!onEdit) return undefined;
   return rowAction && onDelete ? "w-[116px]" : "w-[84px]";
 }
 
-/** The row's own button, then Delete, after Edit. */
 function rowButtons<T>(row: T, rowAction?: (row: T) => RowAction, onDelete?: (row: T) => void): RowAction[] {
   const buttons = rowAction ? [rowAction(row)] : [];
   if (onDelete)
@@ -454,9 +388,7 @@ type TableRowProps<T extends RowData> = {
   cells: Map<string, TableColumn<T>>;
   href: string;
   name: string;
-  /** None on a table whose rows only open their page. */
   buttons: Buttons | null;
-  /** Called if this row leaves the table while it has focus, so focus is never left on nothing (Q3). */
   onLeaveWithFocus: () => void;
 };
 
@@ -464,7 +396,6 @@ function TableRow<T extends RowData>({ row, cells, href, name, buttons, onLeaveW
   const navigate = useNavigate();
   const element = useRef<HTMLTableRowElement>(null);
 
-  // Runs as the row leaves, such as when Archive hides it, while it's still on the page.
   useLayoutEffect(() => {
     const current = element.current;
     return () => {
@@ -518,7 +449,6 @@ function RowButtonsCell({ name, onEdit, after }: Buttons & { name: string }) {
       >
         <Pencil size={16} aria-hidden="true" />
       </button>
-      {/* Kept in place by position, so a button that changes, such as Mark paid to Mark unpaid, keeps focus. */}
       {after.map((button, place) => (
         <button
           key={place}
@@ -540,12 +470,10 @@ function RowButtonsCell({ name, onEdit, after }: Buttons & { name: string }) {
 type HeadingRowProps<T extends RowData> = {
   headers: Header<typeof features, T, unknown>[];
   cells: Map<string, TableColumn<T>>;
-  /** The width of the column over the rows' buttons, or none if the rows have no buttons. */
   buttonsWidth?: string;
   onSort: (id: string) => void;
 };
 
-/** The column headings, each sorting the table, and an empty heading over the rows' buttons. */
 function HeadingRow<T extends RowData>({ headers, cells, buttonsWidth, onSort }: HeadingRowProps<T>) {
   return (
     <thead>
@@ -611,7 +539,6 @@ export function DataTable<T extends RowData>({
   const searchBox = useRef<Focusable>(null);
   useImperativeHandle(ref, () => ({ focusSearch: () => searchBox.current?.focus() }), []);
 
-  // Once the row has gone, and only if the table is still here and nothing else took focus.
   const focusSearchBox = useCallback(
     () =>
       queueMicrotask(() => {
@@ -634,7 +561,6 @@ export function DataTable<T extends RowData>({
   const page = readPage(params);
   const { shown, held, hiddenCount, hiddenMatches } = useHiddenRows(rows, hidden, params, columns, search);
 
-  /** Ascending, then descending. A further click never clears the sort. */
   function toggleSort(id: string) {
     const current = readSort(latest.current);
     const desc = current.id === id ? !current.desc : false;
@@ -653,7 +579,6 @@ export function DataTable<T extends RowData>({
     });
   }
 
-  /** Leaves the hidden rows' box as it was, because ticking it only ever adds rows. */
   function clearSearch() {
     update((next) => {
       next.delete("q");
@@ -721,8 +646,6 @@ export function DataTable<T extends RowData>({
   const lastPage = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const visible = table.getRowModel().rows;
 
-  // Deleting the last row on the last page, or an old link, can leave the address
-  // past the end, where there'd be no rows and no paging to get back with.
   useEffect(() => {
     if (rows === undefined || page <= lastPage) return;
     update((address) => {

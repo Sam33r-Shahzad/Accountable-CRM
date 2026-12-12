@@ -1,19 +1,14 @@
-// What the cash flow's tests share: the backend's replies for a today of Nov 5, 2026, so the
-// chart runs from Dec 2025 to Feb 2027, and a stand-in for the chart's size, which jsdom can't lay out.
 import { parseISO } from "date-fns";
 import { vi } from "vitest";
 
 import type { CashFlowReply, ExpectedReply, ItemReply, MonthReply } from "./queries";
 
-/** Midday, in the computer's own zone, so the day is the same wherever the tests run. */
 export const TODAY = parseISO("2026-11-05T12:00");
 
-/** The chart's box: 1,200px of plot, 80px a month, and 56px for the money axis. */
 export const WIDTH = 1256;
 export const HEIGHT = 240;
 export const COLUMN = 80;
 
-/** jsdom lays nothing out, so this reports every watched element at the chart's size. */
 class SizedObserver implements ResizeObserver {
   constructor(private report: ResizeObserverCallback) {}
   observe(target: Element) {
@@ -30,7 +25,6 @@ export function sizeTheChart() {
 
 const LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Dec 2025 to Nov 2026, then Dec 2026, Jan 2027 and Feb 2027. */
 export const KEYS = Array.from({ length: 15 }, (_, index) => {
   const counted = 2025 * 12 + 11 + index;
   return `${Math.floor(counted / 12)}-${String((counted % 12) + 1).padStart(2, "0")}`;
@@ -42,7 +36,6 @@ function figures(index: number) {
   return { moved: [0, 0], expected: [200_000, 80_000], likely: 300_000 };
 }
 
-/** The months with money in and out in each, an opening balance of $40,000.00 on Dec 1, 2025, and likely deals from this month. */
 function months(): MonthReply[] {
   let balance = 4_000_000;
   let likely = 0;
@@ -75,7 +68,6 @@ type Changes = { opening?: boolean; months?: Record<string, Partial<MonthReply>>
   Omit<CashFlowReply, "months" | "opening">
 >;
 
-/** The cash flow, with these changes, and with no balances or figures at all without an opening balance. */
 export function cashFlowReply({ opening = true, months: changed = {}, ...figures }: Changes = {}): CashFlowReply {
   const shown = months().map((month) => ({
     ...month,
@@ -94,7 +86,6 @@ export function cashFlowReply({ opening = true, months: changed = {}, ...figures
   };
 }
 
-/** Nothing has moved in any month and nothing is expected. */
 export function quietMonths(): Record<string, Partial<MonthReply>> {
   const quiet = {
     in_cents: "0",
@@ -122,7 +113,6 @@ export function item(id: number, name: string, changes: Partial<ItemReply> = {})
   };
 }
 
-/** A month's list, each group's total the sum of its items. */
 export function expectedReply(
   month: string,
   groups: Partial<Record<"in" | "out" | "likely", ItemReply[]>> = {},

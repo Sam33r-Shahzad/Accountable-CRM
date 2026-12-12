@@ -37,14 +37,8 @@ class TableOptions(TypedDict):
     sqlite_autoincrement: bool
 
 
-# Every table with numbered ids gets these. SQLite would otherwise give the newest
-# record's id to the next one after a delete, so an old address could open a
-# different record. Postgres never reuses an id.
 TABLE_OPTIONS: TableOptions = {"sqlite_autoincrement": True}
 
-# FastAPI runs requests on separate threads, and renumbering a column reads it
-# before writing it, so all writes go one at a time. The shared app runs as one
-# process, so this covers every teammate's writes too.
 _write_lock = threading.Lock()
 _engine: Engine | None = None
 
@@ -66,7 +60,6 @@ def local_today() -> date:
     try:
         return datetime.now(ZoneInfo(zone)).date()
     except (ZoneInfoNotFoundError, ValueError):
-        # Not a zone name, such as a POSIX rule. The C library reads those, and date.today() follows it.
         return date.today()
 
 
@@ -85,7 +78,6 @@ def database_url() -> URL:
     return shared.database_url if shared else _sqlite_url(database_path())
 
 
-# What SQLite hands a Python function, and takes back. A float annotation accepts ints too.
 SqliteValue = str | bytes | float | None
 
 
@@ -100,16 +92,12 @@ def _sqlite_engine(url: URL, *, foreign_keys: bool = True, **connect_args: objec
     @event.listens_for(made, "connect")
     def set_up(connection: sqlite3.Connection, _record: object) -> None:
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, foreign_keys)
-        # Takes the place of SQLite's own lower(), so search ignores case as Postgres does.
         connection.create_function("lower", 1, _lower, deterministic=True)
 
     return made
 
 
 def _postgres_engine(url: URL) -> Engine:
-    # Pre-ping replaces a connection the pooler dropped while the app sat idle,
-    # rather than failing a request on it. Supabase's session pooler gives each
-    # connection a server connection of its own, from a few, so the pool stays small.
     return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=0, connect_args={"connect_timeout": 10})
 
 
@@ -234,7 +222,7 @@ def _has_app_tables(connection: Connection) -> bool:
 
 _pg_class = table("pg_class", column("relname"), column("relkind"), column("relnamespace"), column("relrowsecurity"))
 _pg_namespace = table("pg_namespace", column("oid"), column("nspname"))
-_TABLE_KINDS = ["r", "p"]  # Ordinary and partitioned tables. Indexes and sequences are in pg_class too.
+_TABLE_KINDS = ["r", "p"]
 
 
 def row_level_security(connection: Connection) -> dict[str, bool]:

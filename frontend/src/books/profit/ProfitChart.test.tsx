@@ -41,7 +41,6 @@ function zero() {
   return Number(chart().querySelector(".recharts-reference-line-line")?.getAttribute("y1"));
 }
 
-/** The profit line's points, as [x, y]: the casing is drawn first, then the line in ink. */
 function profitLine() {
   const curves = [...chart().querySelectorAll("path.recharts-line-curve")];
   const line = curves.find((curve) => curve.getAttribute("stroke") === "var(--color-ink)");
@@ -74,7 +73,6 @@ describe("the columns", () => {
     expect(travel).toHaveLength(12);
     expect(software[0].bottom).toBeGreaterThan(travel[0].bottom);
     expect(software[0].x).toBe(travel[0].x);
-    // Beside the revenue column, 2px apart.
     const revenue = measure(bars("ink")[0]);
     expect(Math.abs(software[0].x - revenue.x)).toBe(14);
   });

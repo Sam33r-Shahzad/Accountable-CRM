@@ -9,10 +9,8 @@ from datetime import date
 from typing import Literal
 
 Part = Literal["not_due", "1_30", "31_60", "61_90", "over_90"]
-# In order, the same keys as the dashboard's How late (invoices.figures).
 PARTS: list[Part] = ["not_due", "1_30", "31_60", "61_90", "over_90"]
 
-# Each part's last day past due, so the next part starts the day after.
 _LAST_DAYS: list[tuple[Part, int]] = [("not_due", 0), ("1_30", 30), ("31_60", 60), ("61_90", 90)]
 
 

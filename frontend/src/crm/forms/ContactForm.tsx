@@ -75,7 +75,6 @@ export function ContactForm({ record, defaultName, defaultOrganizationId, onClos
   const organizationBlankAllowed = record !== undefined && record.organization_id === null;
   const organizationOptions = organizations.data;
 
-  // Until the list arrives, its picker would look like an empty list.
   if (!organizationOptions) return null;
 
   async function submit(values: Values) {

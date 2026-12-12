@@ -14,7 +14,7 @@ from accountable import db
 users = Table(
     "users",
     db.metadata,
-    Column("id", Text, primary_key=True),  # Supabase's id, or a made-up teammate's
+    Column("id", Text, primary_key=True),
     Column("name", Text),
     Column("email", Text, nullable=False),
     Column("created_at", DateTime, nullable=False, default=db.utc_now),
@@ -85,13 +85,10 @@ class Teammate:
     email: str
 
 
-# The local copy's made-up teammates (U13). The shared app has them too, as the
-# people the sample data is put down to, though nobody can sign in as them there.
 TEAMMATES = [
     Teammate("teammate-alex-rivera", "Alex Rivera", "alex.rivera@accountable.example"),
     Teammate("teammate-dana-whitfield", "Dana Whitfield", "dana.whitfield@accountable.example"),
     Teammate("teammate-theo-brandt", "Theo Brandt", "theo.brandt@accountable.example"),
-    # No display name, so the email standing in for a name always has a case to show.
     Teammate("teammate-robin", None, "robin@accountable.example"),
 ]
 

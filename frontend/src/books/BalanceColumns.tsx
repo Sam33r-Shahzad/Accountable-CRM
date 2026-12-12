@@ -9,9 +9,7 @@ const LEFT_SENTENCE = "What the business owns";
 const RIGHT_SENTENCE = "What it owes and what belongs to the owner";
 
 type Props = {
-  /** The six figures, or none while the first read is on its way, when the columns show only their names. */
   figures: Figure[] | null;
-  /** Opens the entries behind a figure, given the button to give focus back to. */
   onOpen: (figure: Figure, opener: HTMLElement) => void;
 };
 
@@ -55,7 +53,6 @@ function Column({
   );
 }
 
-/** The sides compared, in plain words, when they differ (X6). */
 function sentence(difference: bigint) {
   const more =
     difference > 0n
@@ -88,10 +85,6 @@ function Mark({ figures }: { figures: Figure[] }) {
   );
 }
 
-/**
- * The two columns of figures, what the business owns on the left and what it owes and what
- * belongs to the owner on the right, each ending in its total, with the mark between them (X4 to X6).
- */
 export function BalanceColumns({ figures, onOpen }: Props) {
   return (
     <div>

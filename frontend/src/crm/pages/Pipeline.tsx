@@ -15,7 +15,6 @@ export function Pipeline() {
   const today = useToday();
   const [adding, setAdding] = useState<Stage | null>(null);
 
-  // Left out until the deals arrive, because $0 would read as a real figure.
   const totals = deals.data && boardTotals(deals.data);
 
   return (

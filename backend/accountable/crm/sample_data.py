@@ -18,7 +18,6 @@ from accountable.crm.tables import activities, contacts, organizations
 from accountable.sample import moment, put_down_to
 from accountable.users import add_missing_teammates, teammate
 
-# name, website slug, industry
 ORGANIZATIONS = [
     ("Harbor & Pine", "harborandpine", "Hospitality", "Two restaurants and a small hotel on the waterfront."),
     ("Lantern Hotels", "lanternhotels", "Hospitality", "Regional hotel group with eleven sites."),
@@ -46,7 +45,6 @@ ORGANIZATIONS = [
     ("Redwood Print", "redwoodprint", "Manufacturing", "Commercial printer."),
 ]
 
-# name, organization, job title, starting status. Each is the main contact on a deal.
 MAIN_CONTACTS = [
     ("Sam Carter", "Harbor & Pine", "Owner", "qualified"),
     ("Elena Petrova", "Lantern Hotels", "Head of Operations", "qualified"),
@@ -144,8 +142,6 @@ OTHER_JOB_TITLES = [
 OTHER_STATUSES = ["lead", "lead", "qualified", "customer", "lead", "customer", "qualified"]
 OTHER_CONTACTS = 51
 
-# name, organization, main contact, value, months ahead and day of the month, or
-# days late. Listed top of the column first.
 OPEN_DEALS = {
     "new": [
         ("Annual support plan", "Harbor & Pine", "Sam Carter", 36000, (2, 18)),
@@ -193,8 +189,6 @@ OPEN_DEALS = {
     ],
 }
 
-# Wins by month, oldest first, ending with the current month. Each value is one
-# won deal, which gives a win in every month and an upward trend.
 WINS = [
     [18000],
     [14500],
@@ -210,7 +204,6 @@ WINS = [
     [28500, 19000, 14000, 11000, 7000, 5000],
 ]
 
-# value, months ago, day of the month, furthest stage reached before it was lost.
 LOSSES = [
     (34000, 0, 21, "qualified"),
     (28000, 0, 2, "proposal"),
@@ -255,8 +248,6 @@ CLOSED_CLIENTS = [
     ("Ironwood Joinery", "Ruth Adeyemi"),
 ]
 
-# description, who or what it's about, days from the seeding day, days before the
-# follow-up date that it was logged.
 FOLLOW_UPS = [
     ("Send revised quote", "Renewal and upgrade", -19, 6),
     ("Call about payroll sign-off", "Payroll integration", -11, 5),
@@ -335,7 +326,6 @@ def path_to(stage: str) -> list[str]:
 def _open_walks(today: date) -> list[Walk]:
     walks = []
     for stage, rows in OPEN_DEALS.items():
-        # Added bottom of the column first, because each goes in at the top.
         for number, (name, organization, contact, value, due) in enumerate(reversed(rows)):
             close_date = today - timedelta(days=due) if isinstance(due, int) else add_months(today, *due)
             walks.append(

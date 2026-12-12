@@ -24,9 +24,6 @@ from accountable.users import TEAMMATES
 
 VALID_FOR = timedelta(days=30)
 
-# What happens to the quotes on each deal in Proposal and Negotiation, oldest first, deal by deal.
-# Expired is a sent quote whose valid-until date has passed, and copied is a newer quote with the
-# same lines as the declined one before it, its first price brought down, as a revised copy would be.
 PLAYS = [
     ["sent"],
     ["draft"],
@@ -148,7 +145,6 @@ def _played(quote: _Quote, play: str, number: int, today: date, later: date) -> 
         quote.status, quote.sent_on = "sent", day
         quote.changed = who.changed(owner, _later(day, number + 1, created_at))
         if play == "expired":
-            # Shortened by hand, and never before the quote's own date.
             quote.valid_until = max(day, min(day + timedelta(days=14), today - timedelta(days=1)))
     else:
         quote.status, quote.decided_on = "declined", later
@@ -165,7 +161,6 @@ def _plans(conn: Connection, today: date) -> list[_Quote]:
     for place, deal in enumerate(sorted(open_deals, key=lambda deal: quoting.index(deal.stage))):
         plans += _open_quotes(conn, deal, PLAYS[place % len(PLAYS)], place * 2, today, price_list)
 
-    # Won this month or in the two before.
     since = _start_of_month(today, 2)
     won = conn.execute(
         select(deals).where(deals.c.stage == "won", deals.c.close_date >= since).order_by(deals.c.id)

@@ -8,26 +8,18 @@ import { formatDate } from "../lib/dates";
 import { price } from "../lib/money";
 import { totals as totalsOf, type Figure } from "./balance";
 
-/** The bars' height, the plot's, without the room above and the names below (Screens). */
 const BAR_HEIGHT = 220;
 const BAR_WIDTH = 120;
 const NAMES_HEIGHT = 28;
 const ROOM_ABOVE = 8;
 
-/**
- * The money axis's width. Its top is the larger side's exact total, so its labels are longer than the Money
- * charts' round ones: up to 8 characters, such as $999.99M, at 7.2px each in the 12px mono axis text, after
- * the 8px Recharts leaves between the axis and its labels.
- */
 const AXIS_WIDTH = 66;
 
-/** The whole chart's height: the bars, the room above them and their names below. */
 export const CHART_HEIGHT = BAR_HEIGHT + ROOM_ABOVE + NAMES_HEIGHT;
 
 const SIDES = { left: "What the business owns", right: "What it owes and what's the owner's" } as const;
 const NAME_TEXT = { fontSize: 13, fontFamily: "var(--font-sans)", fill: "var(--color-ink)" };
 
-/** A side as the chart draws it: the numbers for heights, which are close enough at any size, and the exact figures kept. */
 type Column = { side: Figure["side"]; name: string } & Record<string, number | string>;
 
 function columnsOf(figures: Figure[]): Column[] {
@@ -40,11 +32,6 @@ function columnsOf(figures: Figure[]): Column[] {
   }));
 }
 
-/**
- * What each account stacks at: its own value, or the least height's worth if it is too small to see, with
- * what that adds taken off the bar's largest segment, so a bar keeps its real height and two balanced sides
- * stay the same height.
- */
 function heightsOf(column: Column, figures: Figure[], drawn: (value: number) => number): Record<string, number> {
   const real = figures.map((figure) => Number(column[figure.id]));
   const stacked = real.map(drawn);
@@ -56,14 +43,12 @@ function heightsOf(column: Column, figures: Figure[], drawn: (value: number) => 
 
 type TipProps = { active?: boolean; payload?: { name?: string | number }[]; figures: Figure[]; day: string };
 
-/** The segment pointed at: its account's name, its real figure and the day. */
 export function SegmentTip({ active, payload, figures, day }: TipProps) {
   const figure = figures.find((each) => each.name === payload?.[0]?.name);
   if (!active || !figure) return null;
   return <ChartTooltip value={price(figure.cents)} label={`${figure.name} on ${formatDate(day)}`} />;
 }
 
-/** Every figure, for anyone who can't see the chart. */
 function FiguresTable({ figures, day }: { figures: Figure[]; day: string }) {
   const { left, right } = totalsOf(figures);
   return (
@@ -99,17 +84,11 @@ function FiguresTable({ figures, day }: { figures: Figure[]; day: string }) {
   );
 }
 
-/**
- * Two stacked bars, one for each side, on one scale from $0 to the larger side, so when the
- * books balance they are the same height (X7). Each account is a segment in its own color, in the
- * columns' order from the bottom up, and one at zero or below has none.
- */
 export function BalanceBars({ figures, day }: { figures: Figure[]; day: string }) {
   const { ref, size } = useSize();
   const columns = columnsOf(figures);
   const plotHeight = size.height - ROOM_ABOVE - NAMES_HEIGHT;
   const empty = columns.every((column) => figures.every((figure) => column[figure.id] === 0));
-  // The scale runs from $0 to the larger side's total, not a round step above it, so balanced bars fill the chart (X7).
   const sums = columns.map((column) => figures.reduce((sum, figure) => sum + Number(column[figure.id]), 0));
   const top = Math.max(1, ...sums);
   const leastValue = (LEAST_HEIGHT * top) / Math.max(plotHeight, 1);

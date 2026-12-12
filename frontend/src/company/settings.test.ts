@@ -55,7 +55,6 @@ const FILLED: SettingsValues = {
   opening_balance_on: "2025-12-01",
 };
 const TODAY = "2026-11-05";
-// The opening balance's date as the settings were last saved.
 const SAVED_ON = FILLED.opening_balance_on;
 
 describe("the tax rate", () => {
@@ -257,7 +256,6 @@ describe("the opening balance", () => {
   });
 
   it("keeps a saved date that's after the page's today, as the backend does, but refuses a change to one", () => {
-    // Saved while the computer's clock was a day ahead, and it's since been put right.
     const ahead = { ...FILLED, opening_balance_on: "2026-11-06" };
     expect(settingsProblems(ahead, TODAY, "2026-11-06").opening_balance_on).toBeUndefined();
     expect(settingsProblems(ahead, TODAY, SAVED_ON).opening_balance_on).toBe(OPENING_DATE_FUTURE_MESSAGE);

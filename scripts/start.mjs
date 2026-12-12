@@ -1,5 +1,3 @@
-// npm start: the shared app on this computer, built and run the way Render runs it, against Supabase.
-// Its migrations change the team's real database, so no test runs this file: they test its parts.
 
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
@@ -10,10 +8,6 @@ import { ROOT, SHARED_SETTINGS, localEnv, runSync, setup, start, stop, stopIfTak
 
 export const PORT = 8000;
 
-/**
- * The shared app's three settings, each from the shell where it's set there and from .env
- * otherwise, and the names of any found in neither. A blank one counts as missing.
- */
 export function readSettings(shell, envFileText = "") {
   const fromFile = parseEnv(envFileText);
   const settings = {};
@@ -29,11 +23,6 @@ export function missingMessage(missing) {
   return `npm start needs ${names}. Add ${missing.length === 1 ? "it" : "them"} to .env, as docs/STATUS.md explains, and try again.`;
 }
 
-/**
- * The frontend build's environment: the shell's, with no setting of the shared app's and no VITE_
- * setting but the two the page needs. Vite builds VITE_ settings into the page, where anyone can
- * read them, so DATABASE_URL and its password must never be one.
- */
 export function buildEnv(settings, shell = process.env) {
   const withoutVite = Object.entries(localEnv(shell)).filter(([name]) => !name.toUpperCase().startsWith("VITE_"));
   return {
@@ -43,7 +32,6 @@ export function buildEnv(settings, shell = process.env) {
   };
 }
 
-/** The backend's command, which is render.yaml's startCommand apart from the address. */
 export function backendCommand(host, port) {
   return [
     "run",
@@ -92,7 +80,6 @@ async function main() {
     process.on(signal, () => server.kill(signal));
   }
 
-  // No time limit: a first start fills the database over the internet, and the backend stops by itself if that fails.
   if (await waitUntilReady([`http://127.0.0.1:${PORT}/`], () => running)) {
     console.log(`\nAccountable is running at http://localhost:${PORT}`);
     console.log("This is the team's shared app: anything you change here changes the team's data.");
@@ -100,5 +87,4 @@ async function main() {
   }
 }
 
-// Runs as npm start, and not when the tests import this file for its parts.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

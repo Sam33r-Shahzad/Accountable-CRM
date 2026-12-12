@@ -7,10 +7,8 @@ import { formatDate } from "../lib/dates";
 import type { Authorship, Person } from "../lib/records";
 import { PageHeader } from "./PageHeader";
 
-/** A record page's own button after Edit, such as Archive, in place of Delete or before it. */
 export type HeaderAction = { label: string; icon: ReactNode; onClick: () => void; pending?: boolean };
 
-/** A page has Edit, then its own button, Delete, or both in that order. */
 type HeaderButtons = { onDelete: () => void; action?: HeaderAction } | { action: HeaderAction; onDelete?: () => void };
 
 type HeaderProps = HeaderButtons & { title: string; chips?: ReactNode; onEdit: () => void };
@@ -26,7 +24,6 @@ export function RecordHeader({ title, chips, onEdit, onDelete, action }: HeaderP
           <Pencil size={15} aria-hidden="true" />
           Edit
         </button>
-        {/* Kept in place by position, so a button that changes, such as Mark paid to Mark unpaid, keeps focus. */}
         {buttons.map((button, place) => (
           <button
             key={place}
@@ -65,13 +62,8 @@ export function SidePanel({ title, action, children }: { title: string; action?:
   );
 }
 
-/**
- * A panel another area adds to a record page, such as a deal's quotes, given the record as
- * the page has it. App.tsx hands the panels to the page, so the page never names that area.
- */
 export type RecordPanel<R> = { name: string; Panel: ComponentType<{ record: R }> };
 
-/** The panels other areas add, below the page's own in its side column, in the order given. */
 export function AddedPanels<R>({ panels, record }: { panels: RecordPanel<R>[]; record: R }) {
   return (
     <>
@@ -95,7 +87,6 @@ export function LinkedList({
   items,
   empty,
 }: {
-  /** Each name is the link's text, such as a quote's number in JetBrains Mono. */
   items: { key: number; to: string; name: ReactNode; hint?: ReactNode; end?: ReactNode }[];
   empty: string;
 }) {
@@ -119,7 +110,6 @@ export function LinkedList({
 
 export const NONE = <span className="text-muted">None</span>;
 
-/** Such as "Last changed by Dana Whitfield on Oct 30, 2026" (R6, B9). */
 export function WhoAndWhen({ action, person, at }: { action: string; person: Person | null; at: string }) {
   return (
     <p>
@@ -129,17 +119,12 @@ export function WhoAndWhen({ action, person, at }: { action: string; person: Per
   );
 }
 
-/**
- * An add sets both times at once. Records from before sign-in may have got them from
- * two readings of the clock, a moment apart, so for those under a second isn't a change.
- */
 function hasChanged(record: Authorship) {
   if (record.updated_at === record.created_at) return false;
   const fromBeforeSignIn = record.created_by === null && record.updated_by === null;
   return !fromBeforeSignIn || differenceInSeconds(parseISO(record.updated_at), parseISO(record.created_at)) >= 1;
 }
 
-/** Who added the record and who last changed it, for the foot of its details panel. */
 export function AddedAndChanged({ record }: { record: Authorship }) {
   const changed = hasChanged(record);
   return (

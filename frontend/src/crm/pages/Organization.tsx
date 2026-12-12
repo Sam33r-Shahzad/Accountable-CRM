@@ -27,7 +27,6 @@ import { Timeline } from "../Timeline";
 
 type Panels = { panels?: RecordPanel<OrganizationDetail>[] };
 
-/** An organization's page, with any panels other areas add, such as its bills (R1). */
 export function Organization({ panels = [] }: Panels) {
   const id = recordId(useParams().id);
   if (id === null) return <MissingRecord word="organization" to="/organizations" section="Organizations" />;

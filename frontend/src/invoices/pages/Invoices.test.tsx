@@ -42,7 +42,6 @@ const ROWS: InvoiceRow[] = [
     organization: { id: 3, name: "Juniper Health" },
     bill_to: "Juniper Health\nAttn: Hannah Okafor",
   }),
-  // Issued after INV-0004 under a new prefix, so it sorts after it by number though "B" comes first.
   row(6, { number: "B-0005", issue_date: "2026-10-30" }),
 ];
 
@@ -134,7 +133,6 @@ describe("the Invoices table", () => {
   });
 
   it("sorts Number by when each was issued, not when its draft was started, on the same day too", async () => {
-    // Draft 11 was started first, but draft 12 was issued first. Then the prefix changed and 11 was issued.
     const sameDay = [
       row(11, { number: "B-0008", issue_date: "2026-11-02", issue_order: 8 }),
       row(12, { number: "INV-0007", issue_date: "2026-11-02", issue_order: 7 }),

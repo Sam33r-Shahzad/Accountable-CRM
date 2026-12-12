@@ -3,12 +3,10 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-// The books (J5 to J7, J13) and the Accounting pages (J15, J16), on the sample data.
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(resetToSampleData);
 
-// Every page has its report now. Profit and loss, Balance sheet and Aged balances have files of their own.
 const PAGES: { label: string; path: string; words: string | null }[] = [
   { label: "Profit and loss", path: "/accounting/profit-and-loss", words: null },
   { label: "Balance sheet", path: "/accounting/balance-sheet", words: null },
@@ -23,7 +21,6 @@ const PAGES: { label: string; path: string; words: string | null }[] = [
     words: "What customers owe and what the business owes, grouped by how late each amount is.",
   },
 ];
-// The Journal's page is covered here; the others have files of their own.
 const JOURNAL = PAGES.filter(({ label }) => label === "Journal");
 const PANEL = { light: "rgb(255, 255, 255)", dark: "rgb(11, 50, 64)" };
 const FOCUS = { light: "rgb(17, 138, 178)", dark: "rgb(76, 179, 214)" };
@@ -148,7 +145,6 @@ test("/accounting lands on Profit and loss, and an unknown address under it says
   await expect(topBarLinks(page)).toHaveCount(9);
 });
 
-// The books through the app
 
 type Balances = Record<string, bigint>;
 
@@ -159,7 +155,6 @@ async function balances(request: APIRequestContext): Promise<Balances> {
   return Object.fromEntries(accounts.map((account) => [account.key, BigInt(account.balance_cents)]));
 }
 
-/** Assets and expenses on one side, liabilities, equity and revenue on the other: the books balance. */
 async function expectBalanced(request: APIRequestContext) {
   const reply = await request.get("/api/books/balances");
   const { accounts } = (await reply.json()) as { accounts: { type: string; balance_cents: string }[] };

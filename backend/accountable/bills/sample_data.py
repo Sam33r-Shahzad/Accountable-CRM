@@ -25,7 +25,6 @@ from accountable.users import add_missing_teammates, teammate
 
 DUE_AFTER = timedelta(days=30)
 
-# name, website slug, industry, notes. None has contacts or deals.
 SUPPLIERS = [
     ("Kingsgate Properties", "kingsgate", "Real estate", "Our office landlord, at 48 Orchard Row."),
     ("Cloudline Hosting", "cloudline", "Software", "Hosting for our servers and backups, billed by use."),
@@ -45,10 +44,8 @@ SUPPLIERS = [
     ("Signalbox Marketing", "signalbox", "Marketing", "Online ads, and our stand at the trade show."),
 ]
 
-# The CRM's customers that also send us bills.
 CUSTOMERS = ["Saltmarsh Studio", "Ironwood Joinery", "Marlowe Insurance", "Stonebridge Accounting"]
 
-# Each supplier numbers its bills its own way, counting up from here.
 NUMBERING = {
     "Kingsgate Properties": ("KP-{}", 2601),
     "Cloudline Hosting": ("CLH-{:06d}", 4410),
@@ -62,11 +59,8 @@ NUMBERING = {
     "Stonebridge Accounting": ("SA-{}", 2210),
 }
 
-# Hosting rises with use, oldest month first.
 HOSTING = [38000, 38650, 39120, 39800, 40240, 41075, 41630, 42310, 43085, 43900, 44720, 46000]
-# A contractor's month of hours, oldest first.
 CONTRACTOR = [212500, 230000, 245000, 298750, 320000, 365000, 484500, 620000, 736250, 790000, 857500, 903750]
-# Days before the seeding day, amount and tax in cents, and where to. Most carry tax.
 TRIPS = [
     (5, 48000, 4260, "Train and hotel, visit to Lantern Hotels"),
     (18, 126500, 11227, "Flights and two nights, Kestrel Freight's depot"),
@@ -83,10 +77,7 @@ TRIPS = [
     (287, 54000, 0, "Train and hotel, Copperline Electric"),
     (330, 112000, 9940, "Flights, Greyfriars Property"),
 ]
-# The trips left overdue, which are due 12, 31, 74 and 100 days ago.
 OVERDUE_TRIP_DAYS = {42, 61, 104, 130}
-# Online ads, in 9 of the 12 months: one dated from the seeding day and left overdue, and the
-# rest on the 20th, with their months back.
 OVERDUE_ADS = (36, 195000)
 ADS = [(11, 150000), (10, 175000), (9, 210000), (8, 185000), (6, 240000), (5, 300000), (4, 265000), (3, 225000)]
 

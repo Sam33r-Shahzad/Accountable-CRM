@@ -28,7 +28,6 @@ import { Timeline } from "../Timeline";
 
 type Panels = { panels?: RecordPanel<DealDetail>[] };
 
-/** A deal's page, with any panels other areas add, such as its quotes (R3). */
 export function Deal({ panels = [] }: Panels) {
   const id = recordId(useParams().id);
   if (id === null) return <MissingRecord word="deal" to="/deals" section="Deals" />;

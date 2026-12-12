@@ -104,7 +104,6 @@ def edit_deal(
             final_close = current.close_date
         _check_close_date(stage, final_close, today)
 
-        # Links go first, so a deal won in this same edit reaches its new contact.
         given = {key: fields.pop(key) for key in ("probability", "close_date") if moving and key in fields}
         altered = who.alterations(fields, current)
         if altered:
@@ -125,7 +124,6 @@ def move_deal(
     with db.writing() as conn:
         _get(conn, deal_id)
         result = rules.change_stage(conn, deal_id, body.stage, today=today, now=now, user_id=user, to_top=False)
-        # A card dropped on itself stays put, unless it's changed column and isn't there yet.
         if result.changed or body.before_deal_id != deal_id:
             rules.place_deal(conn, deal_id, body.stage, body.before_deal_id, now=now, user_id=user)
         return schemas.MoveResult(

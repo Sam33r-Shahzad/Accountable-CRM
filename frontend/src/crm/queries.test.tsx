@@ -250,7 +250,6 @@ describe("a move still on its way when its session ends", () => {
     return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   }
 
-  /** The local copy, showing everyone whatever deals the test sets, and holding each move's reply until it's sent. */
   function standInBackend() {
     const backend = { deals: [] as Deal[], replyToMove: new Map<number, (reply: Reply) => void>() };
     vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
@@ -267,7 +266,6 @@ describe("a move still on its way when its session ends", () => {
     return backend;
   }
 
-  /** Each session's own cache, in the order the sessions began. */
   const caches = new Set<QueryClient>();
 
   function Board() {
@@ -292,7 +290,6 @@ describe("a move still on its way when its session ends", () => {
     return screen.getByTestId("deals").textContent;
   }
 
-  /** Alex wins a deal and signs out before the reply comes, and Dana signs in and sees her own deals. */
   async function changeHandsDuringAMove() {
     caches.clear();
     const backend = standInBackend();
@@ -313,10 +310,6 @@ describe("a move still on its way when its session ends", () => {
     return backend;
   }
 
-  /**
-   * Waits for the move's handlers to finish in Alex's cache, which marks the move done
-   * only after they've run, and then for anything they changed to show.
-   */
   async function settle() {
     const [alexs] = caches;
     await waitFor(() => expect(alexs.isMutating()).toBe(0));

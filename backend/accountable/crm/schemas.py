@@ -43,7 +43,7 @@ def _to_utc(value: datetime) -> datetime:
         return value
     try:
         return value.astimezone(UTC).replace(tzinfo=None)
-    except OverflowError as error:  # The very first or last day there is, moved past the calendar's end.
+    except OverflowError as error:
         raise ValueError(FIELD_MESSAGES["occurred_at"]) from error
 
 
@@ -52,7 +52,6 @@ Probability = Annotated[StrictInt, Field(ge=0, le=100)]
 IncomingTime = Annotated[datetime, AfterValidator(_to_utc)]
 
 
-# Organizations
 
 
 class OrganizationCreate(api.Request):
@@ -110,7 +109,6 @@ class OrganizationImpact(BaseModel):
     held_by: list[Holding]
 
 
-# Contacts
 
 
 class ContactCreate(api.Request):
@@ -155,7 +153,6 @@ class ContactImpact(BaseModel):
     activities: int
 
 
-# Deals
 
 
 class DealCreate(api.Request):
@@ -220,7 +217,6 @@ class DealImpact(BaseModel):
     held_by: list[Holding]
 
 
-# Activities and timelines
 
 
 class ActivityCreate(api.Request):
@@ -275,7 +271,6 @@ class Timeline(BaseModel):
     total: int
 
 
-# Dashboard
 
 
 class MonthFigures(BaseModel):

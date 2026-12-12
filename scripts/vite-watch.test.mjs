@@ -1,7 +1,3 @@
-// The tests' Vite servers run with ACCOUNTABLE_VITE_WATCH=off, so a file saved during
-// a run can't reload a page mid-test. Each server here serves a throwaway folder with
-// the app's own Vite config. One watches, so the check knows when a watcher would have
-// seen a change.
 
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,10 +10,8 @@ import { ROOT } from "./setup.mjs";
 
 const configFile = path.join(ROOT, "frontend", "vite.config.ts");
 const POLL_MS = 20;
-// A watcher that isn't ready yet misses a change, so the file changes again after this long.
 const REWRITE_MS = 300;
 const NOTICE_MS = 5_000;
-// Once the watching server has seen the change, long enough for any other watcher to have seen it.
 const SETTLE_MS = 200;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

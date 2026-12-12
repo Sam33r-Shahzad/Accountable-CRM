@@ -21,12 +21,8 @@ NOT_AN_IMAGE = "Choose a PNG or JPEG image"
 TOO_BIG = "Choose an image of 1 MB or less"
 TOO_MANY_PIXELS = "Choose an image no more than 2,000 pixels wide or tall"
 
-# Pillow's own guard against an image that unpacks into billions of pixels, set to the most a
-# logo can have, so nothing elsewhere can loosen it. A logo is the only image the app reads.
 Image.MAX_IMAGE_PIXELS = MAX_SIDE * MAX_SIDE
 
-# What Pillow calls each format it may find, and the type the logo is sent with. A camera's
-# JPEG with a second picture in it opens as MPO, and is a JPEG all the same.
 _MEDIA_TYPES = {"PNG": "image/png", "JPEG": "image/jpeg", "MPO": "image/jpeg"}
 
 

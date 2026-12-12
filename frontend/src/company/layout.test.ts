@@ -44,7 +44,6 @@ describe("the layout", () => {
     ["W", 1, ["W"]],
     ["", 100, [""]],
   ])("breaks %j in %ipt as layout.py does", (text, width, lines) => {
-    // JetBrains Mono at 10pt is 6pt a character, so 42pt holds seven and 41.9 six.
     expect(wrap(text, "mono", 10, width)).toEqual(lines);
   });
 

@@ -8,10 +8,6 @@ import { CATEGORIES, CategoryLabel, Swatch } from "../../components/charts/categ
 import type { Category, SpendingMonth } from "../queries";
 import { StackSegment, stackScale } from "../../components/charts/StackSegment";
 
-/**
- * A month as the chart draws it, in numbers, which are close enough for heights at any size,
- * with the month's exact sums kept for every figure shown.
- */
 type Column = { spent: SpendingMonth; label: string; total: number; current: boolean } & Record<Category, number>;
 
 function columnsOf(months: SpendingMonth[]): Column[] {
@@ -28,7 +24,6 @@ function columnsOf(months: SpendingMonth[]): Column[] {
   });
 }
 
-/** A sum from the backend's digits, to the cent. */
 function exact(cents: string) {
   return price(BigInt(cents));
 }
@@ -39,7 +34,6 @@ function monthName(column: Pick<Column, "label" | "current">) {
 
 type TipProps = { active?: boolean; payload?: { payload: Column }[] };
 
-/** The month pointed at: each category's total and the month's. */
 function Tip({ active, payload }: TipProps) {
   const column = payload?.[0]?.payload;
   if (!active || !column) return null;
@@ -63,7 +57,6 @@ function Tip({ active, payload }: TipProps) {
   );
 }
 
-/** Each month's spending by category, for anyone who can't see the chart. */
 function SpendingTable({ columns }: { columns: Column[] }) {
   return (
     <table className="sr-only">
@@ -94,7 +87,6 @@ function SpendingTable({ columns }: { columns: Column[] }) {
   );
 }
 
-/** The six categories in three columns of two, to sit beside the panel's heading. */
 export function Legend() {
   return (
     <ul
@@ -111,7 +103,6 @@ export function Legend() {
   );
 }
 
-/** One column a month, stacked from Software at the bottom to Other at the top (E23). */
 export function SpendingChart({ months }: { months: SpendingMonth[] }) {
   const { ref, size } = useSize();
   const columns = columnsOf(months);
@@ -182,7 +173,6 @@ export function SpendingChart({ months }: { months: SpendingMonth[] }) {
                 isAnimationActive={false}
                 shape={categoryShape(place)}
               >
-                {/* The top category's segment ends where the column does, even with nothing in it. */}
                 {place === CATEGORIES.length - 1 && <LabelList dataKey="total" content={soFarOver(last)} />}
               </Bar>
             ))}

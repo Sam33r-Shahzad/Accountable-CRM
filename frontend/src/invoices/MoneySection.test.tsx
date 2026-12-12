@@ -97,7 +97,6 @@ describe("invoices' side of the Money section", () => {
       payments: MONEY.payments.map((month, index) => (index === 11 ? { ...month, cents: past } : month)),
     });
     const owed = within(await screen.findByRole("region", { name: "Owed to us" }));
-    // Owed to us, Overdue, and How late's 1 to 30 days.
     expect(owed.getAllByText("$92,000,000,000,000.01")).toHaveLength(3);
     expect(owed.getByRole("link", { name: /Overdue/ }).textContent).toBe("Overdue$92,000,000,000,000.0147 invoices");
     const late = within(screen.getByRole("list", { name: "How late" })).getAllByRole("listitem")[1];

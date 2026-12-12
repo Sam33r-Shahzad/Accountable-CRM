@@ -29,8 +29,6 @@ organizations = Table(
     **TABLE_OPTIONS,
 )
 
-# Required links are enforced by the API, not here, because deletes have to be
-# able to blank them.
 contacts = Table(
     "contacts",
     metadata,
@@ -91,6 +89,4 @@ stage_changes = Table(
     **TABLE_OPTIONS,
 )
 
-# The CRM's records, which npm run seed and npm run empty count before they delete them (C4).
-# Stage changes go with their deals, so they aren't counted on their own.
 RECORDS = (organizations, contacts, deals, activities)

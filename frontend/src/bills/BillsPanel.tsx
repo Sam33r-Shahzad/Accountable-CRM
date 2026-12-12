@@ -11,7 +11,6 @@ import { BillForm } from "./BillForm";
 import { useOrganizationBills, type BillRow } from "./queries";
 import { BillStatusChip, billStatus } from "./status";
 
-/** Unpaid ones first, earliest due first, then paid ones, newest bill date first (E19). */
 export function panelOrder(bills: BillRow[]): BillRow[] {
   const unpaid = bills.filter((bill) => bill.paid_on === null);
   const paid = bills.filter((bill) => bill.paid_on !== null);
@@ -20,11 +19,9 @@ export function panelOrder(bills: BillRow[]): BillRow[] {
   return [...unpaid, ...paid];
 }
 
-/** Such as "$4,200.00 unpaid, $1,100.00 of it overdue", or nothing when every bill is paid. */
 export function unpaidLine(bills: BillRow[], today: string): string | null {
   const unpaid = bills.filter((bill) => bill.paid_on === null);
   if (unpaid.length === 0) return null;
-  // Each total fits a number exactly, but enough of them can pass 2^53 cents, so they're added as BigInts.
   const total = (some: BillRow[]) => some.reduce((sum, bill) => sum + BigInt(bill.total_cents), 0n);
   const overdue = unpaid.filter((bill) => billStatus(bill, today) === "overdue");
   const owed = `${price(total(unpaid))} unpaid`;
@@ -37,7 +34,6 @@ function BillLine({ bill, today }: { bill: BillRow; today: string }) {
       <Link to={`/bills/${bill.id}`} className="link num min-w-0 flex-1 truncate text-[13px] font-medium">
         {bill.bill_number}
       </Link>
-      {/* As wide as the longest date, such as Sep 30, 2026, so each row's date starts at the same place. */}
       <span className="num w-[88px] flex-none text-[12px] whitespace-nowrap text-muted">
         {formatDate(bill.due_date)}
       </span>
@@ -49,7 +45,6 @@ function BillLine({ bill, today }: { bill: BillRow; today: string }) {
   );
 }
 
-/** An organization's bills, from the bills area's own route, on the organization's page (E19, R7). */
 export function BillsPanel({ record }: { record: OrganizationDetail }) {
   const bills = useOrganizationBills(record.id);
   const today = useToday();
@@ -69,7 +64,6 @@ export function BillsPanel({ record }: { record: OrganizationDetail }) {
       <LoadFailed keeping={bills.data !== undefined} error={bills.error} onRetry={() => bills.refetch()} />
       {bills.data?.length === 0 && <p className="py-1 text-muted">No bills from this organization.</p>}
       {bills.data && bills.data.length > 0 && (
-        // About 8 bills show before it scrolls.
         <ul className="-mr-2 max-h-[296px] overflow-y-auto pr-2 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]">
           {panelOrder(bills.data).map((bill) => (
             <BillLine key={bill.id} bill={bill} today={today} />

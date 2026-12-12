@@ -144,7 +144,6 @@
   ].map(([label, value, context]) =>
     `<a class="figure" href="#pipeline"><span class="label">${label}</span><span class="value">${value}</span><span class="context">${context}</span></a>`).join("");
 
-  /* Lays out one stage's deals as blocks whose areas match their values. */
   function squarify(items, x, y, w, h) {
     const total = items.reduce((a, d) => a + d.value, 0);
     const scale = (w * h) / total;
@@ -206,7 +205,6 @@
     });
   }
 
-  /* The funnel, turned on its side: each stage's height shows the value that reached it. */
   function drawFunnel(w, h) {
     const top = 46;
     const bottom = 30;

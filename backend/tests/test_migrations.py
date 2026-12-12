@@ -217,7 +217,6 @@ def built_tables() -> dict[str, str]:
         return {row.name: row.sql for row in rows}
 
 
-# Users keep the id Supabase gave them, so only the numbered tables need this.
 NUMBERED = sorted(set(db.metadata.tables) - {"users"})
 
 
@@ -352,13 +351,13 @@ def test_the_delete_rules_still_work_after_an_upgrade(older_database):
 
     with db.writing() as conn:
         conn.execute(delete(organizations))
-    assert everything()["contacts"][0][5] is None  # organization_id
-    assert everything()["deals"][0][2] is None  # organization_id
+    assert everything()["contacts"][0][5] is None
+    assert everything()["deals"][0][2] is None
 
     with db.writing() as conn:
         conn.execute(delete(contacts))
     after = everything()
-    assert after["deals"][0][3] is None  # main_contact_id
+    assert after["deals"][0][3] is None
     assert [row[4] for row in after["activities"]] == ["On the deal"]
 
     with db.writing() as conn:
@@ -389,7 +388,6 @@ def test_an_upgrade_that_stops_partway_changes_nothing(older_database, monkeypat
     assert not [name for name in inspect(db.engine()).get_table_names() if name.startswith("_alembic")]
     assert "AUTOINCREMENT" not in built_tables()["organizations"]
 
-    # Nothing is left in the way of the next start.
     db.dispose()
     db.prepare_database(nothing)
     assert everything() == before
@@ -445,7 +443,6 @@ def test_an_upgrade_to_sign_in_that_stops_partway_changes_nothing(database_from_
     assert everything() == before
 
 
-# B13: what a database that already existed starts with, and the clearing steps put back.
 BLANK_SETTINGS = {
     "id": 1,
     "company_name": None,
@@ -622,7 +619,6 @@ def test_the_migrations_see_every_areas_tables():
     """A table is in the metadata only once its module is imported. Without its import, autogenerate would drop it."""
     env = (db.MIGRATIONS / "env.py").read_text()
     areas = sorted(path.parent.name for path in db.MIGRATIONS.parent.glob("*/tables.py"))
-    # The check is looking in the right place.
     assert {"bills", "company", "crm", "products", "quotes"} <= set(areas)
     for area in areas:
         assert f"from accountable.{area} import tables" in env, area
@@ -894,7 +890,6 @@ def test_on_postgres_the_opening_balance_is_64_bit_and_kept_whole(postgres_sql):
     ) in postgres_sql
 
 
-# The books (0012)
 
 
 def at_0011_with_records(path, *, count: int = 1, opening: int | None = 4_000_000) -> None:
@@ -1168,7 +1163,6 @@ def test_on_postgres_the_books_tables_get_row_level_security_and_64_bit_cents_an
     assert "CREATE UNIQUE INDEX ix_journal_entries_reverses_id ON journal_entries (reverses_id)" in postgres_sql
 
 
-# The journal's wording (0014)
 
 _old_entries = table(
     "journal_entries",
@@ -1197,7 +1191,6 @@ def at_0012_with_records(path, *, extra: bool = False) -> None:
     at_0011_with_records(path)
     db._upgrade(path, "0012")
     if extra:
-        # Entries the migration at 0012 never posted: a bill that has since been deleted, and a change to a real one.
         with db.writing() as conn:
             for kind, source_id, event, link in (
                 ("bill", 99, "bill_added", "/bills/99"),
@@ -1230,7 +1223,6 @@ def database_at_0012(tmp_path, monkeypatch):
     db.dispose()
 
 
-# The quote an invoice was made from (0013)
 
 
 QUOTE = {
@@ -1274,7 +1266,6 @@ def test_0014_fills_in_each_kind_of_entry_in_the_wording(database_at_0012):
         organization = conn.scalar(select(organizations.c.name))
     found = wording()
     assert invoice_number
-    # Nothing in 0011's invoices has a number, so their entries carry none and the event's own words.
     assert ("invoice", 1, "invoice_issued", "Invoice issued", None) in found
     assert ("invoice", 3, "invoice_voided", "Invoice voided", None) in found
     assert ("payment", 1, "payment_recorded", "Payment received", None) in found
@@ -1297,7 +1288,6 @@ def test_0014_gives_an_entry_whose_record_has_gone_its_events_words_and_no_docum
     found = wording()
     assert ("bill", 99, "bill_added", "Bill added", None) in found
     assert ("bill", 99, "bill_deleted", "Bill deleted", None) in found
-    # A payment whose invoice-linked row exists, deleted: its document is the invoice's number, here none.
     assert ("payment", 1, "payment_deleted", "Payment deleted", None) in found
 
 

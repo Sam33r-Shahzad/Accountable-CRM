@@ -4,16 +4,10 @@ import { EmptyState } from "./EmptyState";
 type Props = {
   error: unknown;
   onRetry: () => void;
-  /** Directly on the page, not inside a panel. The button needs a panel to stand out from. */
   onPage?: boolean;
-  /** What's on screen came from an earlier read, and stays there. */
   keeping?: boolean;
 };
 
-/**
- * A read that failed, with a way to try again. A lost connection has its own
- * message across the top, which tries again by itself.
- */
 export function LoadFailed({ error, onRetry, onPage, keeping }: Props) {
   if (!error || (error instanceof ApiError && error.kind === "connection")) return null;
 

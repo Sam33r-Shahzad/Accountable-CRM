@@ -88,7 +88,6 @@ class Area:
         }
 
 
-# Every area, in the order the top bar's search shows its results. A later area joins the end.
 AREAS = [
     Area(
         routers=[meta.router, organizations.router, contacts.router, deals.router, activities.router, dashboard.router],
@@ -104,7 +103,6 @@ AREAS = [
         holds=quotes_tables.HOLDS,
         numbered=quotes_tables.NUMBERED,
     ),
-    # Money's route comes first, so /invoices/money is never read as an invoice's id.
     Area(
         routers=[money.router, invoices.router, payments.router, pdf.router],
         messages=invoices_schemas.FIELD_MESSAGES,
@@ -113,7 +111,6 @@ AREAS = [
         numbered=invoices_tables.NUMBERED,
         labels={"invoice": invoices_labels.labels},
     ),
-    # Bills aren't searched from the top bar (K1), and each one holds its supplier (D4).
     Area(
         routers=[bills.router],
         messages=bills_schemas.FIELD_MESSAGES,
@@ -121,11 +118,8 @@ AREAS = [
         cash=bills_cash.CASH,
         labels={"bill": bills_labels.labels, "bill_payment": bills_labels.labels},
     ),
-    # The cash flow keeps no records, and reads every area's money from the app.
     Area(routers=[cashflow.router], messages=cashflow_schemas.FIELD_MESSAGES),
-    # The books keep their own tables, post nothing from here, and give no holds, cash or search kinds.
     Area(routers=[books_router.router], messages=books_schemas.FIELD_MESSAGES),
-    # Aged balances keep no records and read the invoices and bills. They hold nothing, and give no search kinds or cash.
     Area(routers=[aging_router.router], messages=aging_schemas.FIELD_MESSAGES),
 ]
 
@@ -150,10 +144,6 @@ def make_app(
     app.state.numbered = [numbered for area in AREAS for numbered in area.numbered]
     app.state.labels = {kind: names for area in AREAS for kind, names in area.labels.items()}
 
-    # Each middleware added goes outside the ones before it, so a request meets these
-    # in the opposite order: the host, then the token, then the body's size, then its
-    # type. No cross-origin middleware is added, and tokens travel in a header, never a
-    # cookie, so another website in the same browser can't make a signed-in request.
     app.middleware("http")(_json_only)
     app.add_middleware(BodyLimit)
     app.add_middleware(auth.RequireSignIn, open_paths=_local_sign_in_paths() if shared is None else ())
@@ -193,10 +183,8 @@ def _signed_in_routes() -> APIRouter:
 def _lifespan(shared: settings.Shared | None) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
-        # Migrations, then on Postgres the row-level security check. Either failing stops the start.
         db.prepare_database(cli.fill_sample)
         if shared is None:
-            # A database from before sign-in has nobody to sign in as.
             with db.writing() as conn:
                 users.add_missing_teammates(conn)
         yield
@@ -220,8 +208,6 @@ class BuiltFrontend(StaticFiles):
                 raise
             response = await super().get_response("index.html", scope)
         if response.media_type == "text/html":
-            # Checked with the server each time, because a browser keeping an old page
-            # would ask for built files that the next deploy has replaced.
             response.headers["cache-control"] = "no-cache"
         return response
 
@@ -299,8 +285,6 @@ async def _invalid_field(request: Request, error: api.FieldError):
 
 
 async def _unexpected_error(request: Request, error: Exception):
-    # Always JSON, so the frontend can tell this from the proxy's empty reply
-    # when the backend isn't there at all.
     return JSONResponse({"detail": "Something went wrong."}, status_code=500)
 
 

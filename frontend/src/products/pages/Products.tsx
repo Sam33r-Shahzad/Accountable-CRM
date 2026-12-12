@@ -9,7 +9,6 @@ import { plural } from "../../lib/words";
 import { ProductForm } from "../ProductForm";
 import { useProducts, useSetActive, type ProductRow } from "../queries";
 
-/** Archived products stay out of the table until Show archived is ticked (G6, G7). */
 const ARCHIVED: HiddenRows<ProductRow> = {
   which: (row) => !row.active,
   param: "archived",

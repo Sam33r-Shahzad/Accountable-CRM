@@ -23,7 +23,6 @@ const SAMPLE_LINES = [
   { name: "Setup and configuration", description: null, quantity: 1, unit_price_cents: 240000 },
 ];
 
-/** A made-up invoice in the look the Company settings page has chosen, before it's saved (B19). */
 export function SampleInvoice({ look }: { look: SampleLook }) {
   const today = todayIso();
   const invoice = useMemo<DocumentValues>(() => {

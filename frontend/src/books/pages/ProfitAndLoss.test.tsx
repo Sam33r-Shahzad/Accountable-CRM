@@ -28,7 +28,6 @@ function statement() {
   return within(screen.getByRole("region", { name: "Statement" }));
 }
 
-/** Waits for the statement's panel, which is there once the read has arrived, then for the text in it. */
 async function findInStatement(text: string) {
   return within(await screen.findByRole("region", { name: "Statement" })).findByText(text);
 }

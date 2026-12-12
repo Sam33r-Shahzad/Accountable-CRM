@@ -40,7 +40,6 @@ function LegendItem({ swatch, children }: { swatch: ReactNode; children: string 
 
 type HeaderProps = { flow: CashFlow | undefined; withDeals: boolean; onDeals: (on: boolean) => void };
 
-/** The heading, then at the right the legend and the Likely deals switch (Y15). */
 function Header({ flow, withDeals, onDeals }: HeaderProps) {
   const balance = Boolean(flow?.opening);
   return (
@@ -57,7 +56,6 @@ function Header({ flow, withDeals, onDeals }: HeaderProps) {
             {balance && <LegendItem swatch={<LineSwatch dashed />}>Forecast</LegendItem>}
             {balance && withDeals && <LegendItem swatch={<Swatch fill={FILLS.band} />}>Likely deals</LegendItem>}
           </ul>
-          {/* No balance line, so nothing for the band to sit on. */}
           {balance && (
             <label className="flex cursor-pointer items-center gap-2">
               <input
@@ -80,7 +78,6 @@ function endName(flow: CashFlow) {
   return format(parseISO(`${flow.months[flow.months.length - 1].month}-01`), "MMMM");
 }
 
-/** Cash today and the forecast's end, or how to add the opening balance they count from (Y16, Y18). */
 function Figures({ flow, withDeals }: { flow: CashFlow; withDeals: boolean }) {
   if (!flow.opening || flow.cashToday === null || flow.forecastEnd === null) {
     return (
@@ -99,7 +96,6 @@ function Figures({ flow, withDeals }: { flow: CashFlow; withDeals: boolean }) {
     <div className="mt-2 grid min-h-[66px] grid-cols-[repeat(3,minmax(0,220px))] gap-6">
       <MoneyFigure label="Cash today" amount={price(flow.cashToday)} count="" />
       <MoneyFigure label={`End of ${endName(flow)}`} amount={price(flow.forecastEnd)} count="Expected" />
-      {/* Its place is kept while the switch is off, so nothing moves when it appears. */}
       <div>
         {withDeals && flow.forecastEndWithDeals !== null && (
           <MoneyFigure label="With likely deals" amount={price(flow.forecastEndWithDeals)} count="" />
@@ -122,7 +118,6 @@ function shown(cents: bigint | null) {
   return cents === null ? "None" : price(cents);
 }
 
-/** Every month's figures, for anyone who can't see the chart. */
 function MonthsTable({ flow, withDeals }: { flow: CashFlow; withDeals: boolean }) {
   return (
     <table className="sr-only">
@@ -160,11 +155,6 @@ function MonthsTable({ flow, withDeals }: { flow: CashFlow; withDeals: boolean }
   );
 }
 
-/**
- * The cash flow's row at the top of the Money section (Y1 to Y22). It reads its own route, so
- * a row that can't load says so and leaves the rest of the section showing (Y21). The switch
- * is the row's own, so it's off each time the dashboard opens (Y15).
- */
 export function CashFlowRow() {
   const flow = useCashFlow();
   const [withDeals, setWithDeals] = useState(false);

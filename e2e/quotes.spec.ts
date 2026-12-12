@@ -15,7 +15,6 @@ import {
   SIGNED_IN,
 } from "./helpers";
 
-// Quotes (Q5 to Q37), from the sample data, with any quote a test needs made through the API.
 
 test.beforeEach(resetToSampleData);
 
@@ -31,7 +30,6 @@ function preview(page: Page) {
   return page.getByRole("article", { name: "Preview" });
 }
 
-/** The preview's words, each drawn piece of text joined to the next by a space, as a PDF's text reads back. */
 async function previewText(page: Page) {
   return squashed((await preview(page).locator("text").allTextContents()).join(" "));
 }
@@ -40,17 +38,14 @@ function dialog(page: Page) {
   return page.getByRole("alertdialog");
 }
 
-/** A quote page's title, with its chip, its deal under it and its buttons. */
 function pageHeader(page: Page) {
   return page.getByRole("main").getByRole("heading", { level: 1 }).locator("xpath=../../..");
 }
 
-/** A deal page's title, with its chips and its Edit and Delete buttons. */
 function recordHeader(page: Page) {
   return page.getByRole("main").getByRole("heading", { level: 1 }).locator("xpath=..");
 }
 
-/** The figures' and amounts' text, with the spaces a page or PDF puts between words made single. */
 function squashed(text: string | null) {
   return (text ?? "").replace(/\s+/g, " ");
 }
@@ -60,7 +55,6 @@ async function lineOf(request: APIRequestContext, name: string, quantity = 1) {
   return { product_id: product.id, quantity, unit_price_cents: product.unit_price_cents };
 }
 
-/** A sent quote on a new deal in Proposal, for tests that need one of their own. */
 async function sentQuoteOnANewDeal(request: APIRequestContext, name: string) {
   const { deal, contact } = await addLinkedDeal(request, name, { stage: "proposal" });
   const quote = await sendQuote(request, (await addQuote(request, deal.id, [await lineOf(request, LICENSE, 3)])).id);
@@ -99,7 +93,6 @@ test("a quote with three lines adds up the same in the form, the preview, the ta
   await page.locator("#quote-line-1-price").fill("1,100");
   await page.locator("#quote-line-2-quantity").fill("3");
 
-  // 12 x $480.00 + 1 x $1,100.00 + 3 x $49.50 = $7,008.50, and 8.875% of that is $622.004375.
   const sums = ["Subtotal $7,008.50", "Sales tax (8.875%) $622.00", "Total $7,630.50"];
   await expect(page.locator("form#quote-form")).toContainText("$5,760.00");
   await expect(preview(page)).toContainText("$1,100.00");
@@ -116,7 +109,6 @@ test("a quote with three lines adds up the same in the form, the preview, the ta
 
   const pdf = await download(page, testInfo);
   for (const sum of sums) expect(pdf.text).toContain(sum);
-  // The line's description, taken from the product, sits between its name and its figures.
   expect(pdf.text).toContain(LICENSE);
   expect(pdf.text).toContain("12 $480.00 $5,760.00");
   expect(pdf.text).toContain("DRAFT");
@@ -158,7 +150,6 @@ test("accepting wins the deal at the quote's value, declines its other sent quot
 
   await page.goto(`/quotes/${chosen.id}`);
   await pageHeader(page).getByRole("button", { name: "Accept" }).click();
-  // 101 x $49.50 = $4,999.50, which makes the deal worth $5,000.
   await expect(dialog(page)).toContainText(
     `Lakeside renewal will move to Won with a value of $5,000, and ${other.number} will be marked declined. This can't be undone.`,
   );
@@ -265,7 +256,6 @@ test("the sample quotes fill the Quotes section, the deals and the organizations
   await expect(page.getByRole("region", { name: "Quotes" })).toContainText("Accepted");
   await expect(page.getByRole("region", { name: "Quotes" }).getByRole("link", { name: "New quote" })).toHaveCount(0);
 
-  // An organization with quotes on more than one of its deals, whose panel names each deal.
   const dealsQuoted = new Map<number, Set<string>>();
   for (const quote of quotes) {
     dealsQuoted.set(quote.organization_id, (dealsQuoted.get(quote.organization_id) ?? new Set()).add(quote.deal_name));
@@ -320,7 +310,6 @@ test("a quote's number is in JetBrains Mono in a panel, and in dark mode the pre
 
   await first.click();
   await expect(preview(page)).toBeVisible();
-  // The layout draws the page itself, white as the PDF's, whatever the mode.
   await expect(preview(page).locator("svg > rect").first()).toHaveAttribute("fill", "#FFFFFF");
   await expect(page.getByTestId("preview-scroll")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.getByTestId("preview-scroll")).toHaveCSS("scrollbar-color", "rgb(74, 107, 118) rgb(255, 255, 255)");

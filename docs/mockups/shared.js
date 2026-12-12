@@ -1,6 +1,3 @@
-/* Shared by all three mockups, so each one shows exactly the same figures.
-   "Today" is Oct 31, 2026. Everything here is fictional. Every total is worked out
-   from the deals below, using the rules in docs/spec.md. */
 
 (function () {
   const STAGES = [
@@ -13,7 +10,6 @@
   ];
   const OPEN = STAGES.slice(0, 4);
 
-  /* name, organization, main contact, value, close date, late? */
   const OPEN_DEALS = {
     New: [
       ["Annual support plan", "Harbor & Pine", "Sam Carter", 36000, "Dec 18, 2026"],
@@ -61,7 +57,6 @@
     ],
   };
 
-  /* Wins by month, newest last. Each value is one won deal. */
   const WINS = [
     ["Nov", 2025, [18000]],
     ["Dec", 2025, [14500]],
@@ -77,7 +72,6 @@
     ["Oct", 2026, [28500, 19000, 14000, 11000, 7000, 5000]],
   ];
 
-  /* value, close date, furthest stage reached before it was lost */
   const LOSSES = [
     [34000, "Oct 21, 2026", "Qualified"],
     [28000, "Oct 2, 2026", "Proposal"],
@@ -150,7 +144,6 @@
   const openBoard = board.slice(0, 4);
   const allOpen = openBoard.flatMap((c) => c.deals);
 
-  /* Value reaching each stage: rule H5 in docs/spec.md. */
   const rank = { New: 0, Qualified: 1, Proposal: 2, Negotiation: 3, Won: 4 };
   const everyDeal = [...allOpen, ...won, ...lost];
   const furthest = (d) => rank[d.stage === "Lost" ? d.reached : d.stage];
@@ -212,7 +205,6 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
   };
 
-  /* Line chart: rules under "Charts" in docs/spec.md. */
   function lineChart(w, h, o = {}) {
     const m = { top: 28, right: 18, bottom: 26, left: 48, ...o.margin };
     const fill = o.fill || "rgba(6, 214, 160, 0.34)";
@@ -255,7 +247,6 @@
     return out + "</svg>";
   }
 
-  /* Bar chart: rules under "Charts" in docs/spec.md. */
   function barChart(w, h, o = {}) {
     const m = { top: 28, right: 6, bottom: 26, left: 26, ...o.margin };
     const iw = w - m.left - m.right;
@@ -304,7 +295,6 @@
     ["Deals", "deals"], ["Pipeline", "pipeline"],
   ];
 
-  /* Only the two screens in this mockup link anywhere. */
   const navLinks = () => NAV.map(([label, key]) => {
     const live = key === "dashboard" || key === "pipeline";
     const attrs = live ? `href="#${key}"` : 'href="#" onclick="return false" title="Not part of this mockup"';
@@ -319,7 +309,6 @@
     if (el) el.innerHTML = draw(el.clientWidth, el.clientHeight);
   };
 
-  /* Switches between the two screens from the address, so each can be linked to. */
   function screens(afterShow) {
     const show = () => {
       const name = location.hash === "#pipeline" ? "pipeline" : "dashboard";

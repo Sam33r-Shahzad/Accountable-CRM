@@ -1,5 +1,3 @@
-# gitleaks' own rules, plus the one place a key is allowed: .env is gitignored,
-# and it's where this computer's own keys belong.
 [extend]
 useDefault = true
 

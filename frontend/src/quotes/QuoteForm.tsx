@@ -28,11 +28,6 @@ const DATE_MESSAGE = "Choose a valid-until date";
 const BEFORE_THE_QUOTE_DATE = "Choose a date on or after the quote's date";
 const PLAIN_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * A line as the form holds it. Its boxes are named as the API's fields are, so a save's error for
- * lines.2.quantity lands beside that line's Quantity. key stays with the line while it's on the
- * page, so a line added while a save was on its way can be told from one the save added.
- */
 export type LineValues = {
   key: string;
   line_id: number | null;
@@ -51,7 +46,6 @@ function newKey() {
   return `line-${lastKey}`;
 }
 
-/** What the boxes would add up to, with any box that isn't a number yet counting as nothing. */
 function typedLines(lines: LineValues[]) {
   return lines.map((line) => {
     const quantity = parseQuantity(line.quantity) ?? 0;
@@ -64,7 +58,6 @@ function typedLines(lines: LineValues[]) {
   });
 }
 
-/** The page's checks, the same as the backend's, which has the last word (Q13, Q14). */
 function schemaFor(quoteDate: string) {
   const line = z.object({
     key: z.string(),
@@ -89,7 +82,6 @@ function schemaFor(quoteDate: string) {
     });
 }
 
-/** The quote as the form holds it. The keys given go to its lines in turn, so they stay with the lines a save sent. */
 export function toForm(quote: { valid_until: string; lines: QuoteLine[] }, keys: string[] = []): QuoteValues {
   return {
     valid_until: quote.valid_until,
@@ -105,7 +97,6 @@ export function toForm(quote: { valid_until: string; lines: QuoteLine[] }, keys:
   };
 }
 
-/** A save's body: lines already on the quote by their ids, new ones by their products, and no amounts (Q15). */
 export function toRequest(values: QuoteValues): QuoteRequest {
   return {
     valid_until: values.valid_until,
@@ -122,12 +113,10 @@ export function toRequest(values: QuoteValues): QuoteRequest {
 
 type Saved = { valid_until: string; lines: QuoteLine[] };
 
-/** What a reply holds that the form shows, to tell a newer reply from the same one read again. */
 function contentOf(quote: Saved) {
   return JSON.stringify([quote.valid_until, quote.lines]);
 }
 
-/** The box being typed in, by its id, and where the caret is in it. */
 type Focus = { id: string; start: number | null; end: number | null };
 
 function focusNow(): Focus | null {
@@ -136,7 +125,6 @@ function focusNow(): Focus | null {
   return { id: focused.id, start: focused.selectionStart, end: focused.selectionEnd };
 }
 
-/** Gives the box its focus back, with the caret where it was, once the boxes are drawn again. */
 function refocus(focus: Focus | null) {
   if (!focus) return;
   setTimeout(() => {
@@ -148,20 +136,12 @@ function refocus(focus: Focus | null) {
   });
 }
 
-/**
- * Taking a reply redraws the lines' boxes, so the box being typed in gets its focus back. The boxes
- * are named by their places, which a save doesn't change.
- */
 function keepingFocus(take: () => void) {
   const focus = focusNow();
   take();
   refocus(focus);
 }
 
-/**
- * What was typed while a new draft's first save was on its way, which the saved draft's page takes
- * on, still to be saved (Q19). keys are the saved lines' keys, in the saved quote's order.
- */
 export type Carried = { keys: string[]; values: QuoteValues; focus: Focus | null };
 
 function keepTyped(form: UseFormReturn<QuoteValues>, values: QuoteValues) {
@@ -169,11 +149,6 @@ function keepTyped(form: UseFormReturn<QuoteValues>, values: QuoteValues) {
   form.setValue("lines", values.lines, { shouldDirty: true });
 }
 
-/**
- * The form for a draft. A newer reply, such as a teammate's save, fills it only while nothing has
- * been typed since it was filled or saved, as on the Company settings page (Q19, B10). takeSaved
- * fills it from the page's own save, and carried is what a new draft's page typed during its first.
- */
 export function useQuoteForm(quote: Saved, quoteDate: string, carried: Carried | null = null) {
   const schema = useMemo(() => schemaFor(quoteDate), [quoteDate]);
   const form = useForm<QuoteValues>({
@@ -197,15 +172,9 @@ export function useQuoteForm(quote: Saved, quoteDate: string, carried: Carried |
     refocus(carried.focus);
   }, [carried, form]);
 
-  /**
-   * After a save, the form takes the saved quote. Anything typed while the save was on its way
-   * stays, still to be saved, and a line the save added keeps its box with the id it now has.
-   * Returns what was kept, or null if nothing was typed meanwhile.
-   */
   const takeSaved = useCallback(
     (sent: QuoteValues, saved: Saved): Carried | null => {
       shown.current = contentOf(saved);
-      // A copy, because getValues() shares the lines with the form, which the reset below replaces.
       const typed = structuredClone(form.getValues());
       const keys = sent.lines.map((line) => line.key);
       const focus = focusNow();
@@ -226,7 +195,6 @@ export function useQuoteForm(quote: Saved, quoteDate: string, carried: Carried |
   return { form, takeSaved };
 }
 
-/** A new line from the price list, as Q11 has it: its name, description and price, and a quantity of 1. */
 function lineFrom(product: Product): LineValues {
   return {
     key: newKey(),
@@ -241,12 +209,10 @@ function lineFrom(product: Product): LineValues {
 
 type FormProps = {
   form: UseFormReturn<QuoteValues>;
-  /** The id the page's Save quote button names, so Enter in a one-line box saves too. */
   id: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 };
 
-/** A draft's form: its valid-until date and its lines (Q11 to Q14). */
 export function QuoteForm({ form, id, onSubmit }: FormProps) {
   const { register, control, formState } = form;
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
@@ -284,10 +250,6 @@ export function QuoteForm({ form, id, onSubmit }: FormProps) {
 
 type LineBoxesProps = { form: UseFormReturn<QuoteValues>; index: number; name: string; onRemove: () => void };
 
-/**
- * The line's name and its Remove button. The line's product has no box, so a refusal of it, such
- * as an archived product's, goes under its name (Q11, Q19).
- */
 function LineHeading({ form, index, name, onRemove }: LineBoxesProps) {
   const refused = form.formState.errors.lines?.[index]?.product_id?.message;
   return (
@@ -354,7 +316,6 @@ function LineBoxes({ form, index, name, onRemove }: LineBoxesProps) {
   );
 }
 
-/** The line's amount as typed, worked out as the backend will (B16). */
 function LineAmount({ control, index }: { control: Control<QuoteValues>; index: number }) {
   const [quantity, unitPrice] = useWatch({
     control,
@@ -369,7 +330,6 @@ function LineAmount({ control, index }: { control: Control<QuoteValues>; index: 
   );
 }
 
-/** A searchable list of the active products, each with its price, built as the record pickers are (Q11). */
 function AddProduct({ onAdd }: { onAdd: (product: Product) => void }) {
   const products = useProducts();
   const [open, setOpen] = useState(false);
@@ -443,7 +403,6 @@ type PreviewProps = {
   taxRate: string;
 };
 
-/** The quote as the customer will see it, as it's typed: the boxes' lines and the sums from company/tax.ts (Q15). */
 export function LivePreview({ control, ...quote }: PreviewProps) {
   const [lines, validUntil] = useWatch({ control, name: ["lines", "valid_until"] });
   const typed = typedLines(lines);

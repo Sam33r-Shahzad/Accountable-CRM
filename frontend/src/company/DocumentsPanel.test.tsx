@@ -6,7 +6,6 @@ import type { SampleLook } from "./documentPreview";
 import type { CompanySettings } from "./settings";
 import { SettingsPage } from "./SettingsPage";
 
-// jsdom loads no images, so the browser's reading of a picture's size is stood in for.
 vi.mock("../lib/files", async (original) => ({
   ...(await original<typeof import("../lib/files")>()),
   imageSize: async () => ({ width: 600, height: 200 }),
@@ -33,7 +32,6 @@ const SAVED: CompanySettings = {
 
 const WITH_LOGO: CompanySettings = { ...SAVED, logo: { media_type: "image/png", width: 300, height: 100 } };
 
-/** Says what it was given, as the invoices area's sample would draw it. */
 function Preview({ look }: { look: SampleLook }) {
   const logo = look.logo ? `logo ${look.logo.width}x${look.logo.height}` : "no logo";
   return <p data-testid="preview">{`${look.design} ${look.accent} ${logo} ${look.taxRate} ${look.invoicePrefix}`}</p>;
@@ -68,7 +66,6 @@ function file(name: string, bytes: number | string) {
   return new File([content], name, { type: name.endsWith(".png") ? "image/png" : "application/octet-stream" });
 }
 
-/** A file handed to the logo's picker, as when "All files" lets any be chosen. */
 async function choose(chosen: File) {
   fireEvent.change(screen.getByLabelText<HTMLInputElement>("Logo file"), { target: { files: [chosen] } });
 }

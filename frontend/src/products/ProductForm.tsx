@@ -10,14 +10,10 @@ import { showSaveError } from "../lib/saveErrors";
 import { useSaveProduct, type Product } from "./queries";
 
 const PRICE_MESSAGE = "Enter a price in dollars and cents, such as 49.50";
-// The backend's limit, which keeps a name's key inside what Postgres can index (G2).
 const MAX_NAME_LENGTH = 200;
 const NAME_TOO_LONG = `Keep the name to ${MAX_NAME_LENGTH} characters or fewer`;
 
-// The price box is called unit_price_cents, as the API's field is, so the API's
-// message for it lands beside the box. It holds what was typed, which becomes cents on sending.
 const schema = z.object({
-  // zod counts characters, as the backend does, where length would count some, such as emoji, as two.
   name: z.string().trim().min(1, "Enter a name").max(MAX_NAME_LENGTH, NAME_TOO_LONG),
   description: z.string().trim(),
   unit_price_cents: z.string().refine((text) => parsePrice(text) !== null, PRICE_MESSAGE),
@@ -33,7 +29,6 @@ function initialValues(record?: Product): Values {
   };
 }
 
-/** Adding and editing a product (G8). There's no Active box: Archive and Restore change that. */
 export function ProductForm({ record, onClose }: { record?: Product; onClose: () => void }) {
   const save = useSaveProduct(record?.id);
   const notify = useNotify();

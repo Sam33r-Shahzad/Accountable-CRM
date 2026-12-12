@@ -1,13 +1,3 @@
-// The factory's steps, run by .github/workflows/factory.yml, merging-agent.yml and review.yml.
-//
-//   node .github/factory/factory.mjs start            names the branch and starts the checklist
-//   node .github/factory/factory.mjs stage <name>     runs one stage with Claude Code and commits it
-//   node .github/factory/factory.mjs pull-request     pushes the branch and opens a draft pull request
-//   node .github/factory/factory.mjs merge            the merging agent: merges main into this branch
-//   node .github/factory/factory.mjs failed           marks the checklist where the run stopped
-//
-// Claude Code signs in with CLAUDE_CODE_OAUTH_TOKEN, so the runs use the subscription of whoever
-// made the token. GitHub calls use the workflow's own token (GH_TOKEN).
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -26,8 +16,6 @@ mkdirSync(logs, { recursive: true });
 
 const CHECKLIST = ["Plan", "Design", "Build", "Test", "Pull request", "Review", "Review fixes"];
 
-// The steps in order, and where each starts on the checklist, so a run can start again partway
-// (the workflow's "from" input). Steps before FROM are skipped.
 const ORDER = ["plan", "design", "build-plan", "build", "test", "pull-request", "review", "review-fix", "finish"];
 const AT = {
   plan: 0,
@@ -48,8 +36,6 @@ function skipped(step) {
   return true;
 }
 
-// Each stage: its prompt, the session it runs in, the commit it ends with, and the checklist
-// item it completes. A new session starts fresh; the others carry on from an earlier stage.
 const STAGES = {
   plan: {
     prompt: "1-plan.md",
@@ -161,8 +147,6 @@ function commitAll(message) {
   return staged;
 }
 
-// The books' checks may not change on any factory branch, once main has them.
-// The change that adds them (the books) is the one branch allowed to write them.
 function guardProtected() {
   if (!env.PROTECTED) return;
   const onMain = spawnSync("git", ["cat-file", "-e", `origin/${base}:${env.PROTECTED}`]).status === 0;
@@ -235,8 +219,6 @@ const [command, arg] = process.argv.slice(2);
 
 if (command === "start") {
   if (from !== "plan") {
-    // Starting again partway: carry on with the issue's checklist, and push from the start if
-    // the pull request already exists.
     const state = loadState();
     const mine = gh([
       "api",

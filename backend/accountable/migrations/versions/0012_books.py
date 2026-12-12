@@ -24,7 +24,6 @@ down_revision = "0011"
 branch_labels = None
 depends_on = None
 
-# Written out rather than imported, so this migration builds the same tables whatever the app later says.
 ACCOUNTS = (
     "cash",
     "receivable",
@@ -72,7 +71,6 @@ _settings = sa.table(
     sa.column("opening_balance_cents", sa.BigInteger),
     sa.column("opening_balance_on", sa.Date),
 )
-# Tables with a primary key, so the database's own ids can be read back in order after a bulk insert.
 _written = sa.MetaData()
 _entries = sa.Table(
     "journal_entries",
@@ -98,7 +96,6 @@ _lines = sa.Table(
     sa.Column("created_at", sa.DateTime),
 )
 
-# An entry to write: its values, and its lines as (account, debit, credit).
 Entry = tuple[dict[str, Any], list[tuple[str, int, int]]]
 
 
@@ -270,12 +267,10 @@ def _post_existing_records(conn: sa.Connection) -> None:
     now = datetime.now(UTC).replace(tzinfo=None)
     invoices, void_ids = _invoice_entries(conn)
     everything = [*invoices, *_payment_entries(conn), *_bill_entries(conn), *_opening_balance_entries(conn)]
-    # An event with no money in it, such as an opening balance of $0.00, posts no entry at all (J3).
     originals = [entry for entry in everything if entry[1]]
     if not originals:
         return
     _write(conn, originals, [None] * len(originals), now)
-    # A void invoice's reversal has the issue entry's lines with the sides swapped, dated the same.
     given = _ids(conn)
     reversals, reversed_ids = [], []
     for values, lines in originals:

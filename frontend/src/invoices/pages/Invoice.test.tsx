@@ -118,13 +118,8 @@ const PRODUCTS = [
   { id: 10, name: "Training day, on site", description: "Up to 12 people.", unit_price_cents: 125000, active: true },
 ];
 
-/**
- * The invoice as the stand-in backend has it. A write's reply becomes it, as the page reads
- * everything again after a write and would otherwise get the old one.
- */
 let current: InvoiceDetail;
 
-/** A write that leaves the invoice as given, and replies with it. */
 function leaves(next: InvoiceDetail, status = 200) {
   return () => {
     current = next;
@@ -392,7 +387,6 @@ describe("a draft's page", () => {
     const { router } = await draftPage(DRAFT, {
       "GET /invoices/7": () => {
         reads += 1;
-        // A teammate's save shows, so the test can tell the new read has arrived.
         return { body: reads === 1 ? DRAFT : { ...DRAFT, updated_at: "2026-11-06T00:00:30Z", updated_by: DANA } };
       },
     });
@@ -588,7 +582,6 @@ describe("an issued invoice's page", () => {
     expect(await within(panel).findByRole("article")).toBeTruthy();
     const payments = screen.getByRole("region", { name: "Payments" });
     expect(payments.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // A payment has its own button, and its entries are not read until it is opened.
     expect(calls.some((call) => call.path.includes("kind=payment"))).toBe(false);
   });
 

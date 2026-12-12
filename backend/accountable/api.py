@@ -18,10 +18,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializ
 from accountable import db
 
 MAX_VALUE = 1_000_000_000_000
-# Prices go up to the same $1 trillion, in whole cents (G3).
 MAX_CENTS = MAX_VALUE * 100
-# The largest id both databases can hold: Postgres's integer columns stop here,
-# well before SQLite's. A query given a bigger one crashes instead of finding nothing.
 MAX_ID = 2**31 - 1
 
 NAME_MESSAGE = "Enter a name"
@@ -102,7 +99,7 @@ def _website(value: str | None) -> str | None:
         value = f"https://{value}"
     try:
         parts = urlsplit(value)
-        port_is_fine = parts.port is None or parts.port >= 0  # Reading it is what checks it.
+        port_is_fine = parts.port is None or parts.port >= 0
     except ValueError as error:
         raise ValueError(WEBSITE_MESSAGE) from error
     if (
@@ -126,20 +123,14 @@ Email = Annotated[str | None, AfterValidator(_email)]
 Website = Annotated[str | None, AfterValidator(_website)]
 Id = Annotated[int, Field(ge=1, le=MAX_ID)]
 PathId = Annotated[int, Path(ge=1, le=MAX_ID)]
-# A record to narrow a list to, such as /api/invoices?deal_id=7, or None for every row.
 QueryId = Annotated[int | None, Query(ge=1, le=MAX_ID)]
 PageLimit = Annotated[int, Query(ge=1, le=500)]
 PageOffset = Annotated[int, Query(ge=0, le=MAX_ID)]
-# Asked for per request, so tests can fix them.
 Today = Annotated[date, Depends(db.local_today)]
 Now = Annotated[datetime, Depends(db.utc_now)]
 Dollars = Annotated[StrictInt, Field(ge=0, le=MAX_VALUE)]
-# Strict, so 49.5, "4950" and true are refused rather than rounded or read as numbers.
 Cents = Annotated[StrictInt, Field(ge=0, le=MAX_CENTS)]
 UtcTime = Annotated[datetime, PlainSerializer(_with_z, return_type=str)]
-# A sum of money in whole cents, sent as digits, with a minus sign below zero, such as "-425000".
-# Each amount a sum adds up fits a JavaScript number exactly, but the sum can pass 2**53 cents,
-# where it can't, so the browser reads it as a BigInt (E20, Y20).
 CentsSum = Annotated[int, PlainSerializer(str, return_type=str, when_used="json")]
 
 

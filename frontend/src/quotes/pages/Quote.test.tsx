@@ -48,7 +48,6 @@ const DRAFT: QuoteDetail = {
 
 const SENT: QuoteDetail = { ...DRAFT, status: "sent", sent_on: "2026-11-05" };
 
-/** How quotes look, which the preview takes from Company settings (Q31). */
 const SETTINGS: CompanySettings = {
   company_name: "Plainsong Systems",
   address: null,
@@ -116,7 +115,6 @@ function show(address: string, invoice?: InvoiceControls) {
   return client;
 }
 
-/** A backend holding this quote, whose saves and status changes change what the next read gets. */
 function backend(quote: QuoteDetail, routes: Record<string, unknown> = {}) {
   let held = quote;
   const calls = mockApi({
@@ -262,7 +260,6 @@ describe("saving a draft", () => {
     expect(await screen.findByText(words)).toBeTruthy();
     expect(quantityBox().value).toBe("20");
 
-    // Coming back to the window reads the quote again, now sent.
     await act(() => held.client.invalidateQueries());
     expect(await screen.findByRole("button", { name: "Show the sent quote" })).toBeTruthy();
     expect(quantityBox().value).toBe("20");
@@ -439,7 +436,6 @@ describe("Copy to new draft", () => {
 });
 
 describe("Download PDF", () => {
-  // Nothing else undoes a stubbed global, and the router needs the real URL.
   afterEach(() => {
     vi.unstubAllGlobals();
   });

@@ -1,5 +1,3 @@
-// The coding agent's Stop hook: runs npm run check:quick when the agent finishes a turn,
-// and sends any failure back to it to fix, once. See .claude/settings.json.
 
 import { readFileSync } from "node:fs";
 

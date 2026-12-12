@@ -1,4 +1,3 @@
-// The coding agent's PreToolUse hook: stops any edit to .env. See .claude/settings.json.
 
 import { readFileSync } from "node:fs";
 

@@ -28,12 +28,10 @@ Page = list[Item]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 KINDS = DESIGNS["kinds"]
 MARKS = {"paid": "PAID", "overdue": "OVERDUE", "void": "VOID", "draft": "DRAFT"}
-# A character no font has, such as one typed into a draft and not yet refused, is measured as "?".
 STAND_IN = "?"
 TOTALS_GAP = 12
 
 
-# Words and figures as quotes and invoices write them
 
 
 def money(cents: int) -> str:
@@ -56,7 +54,6 @@ def tax_text(label: str | None, rate: str) -> str:
     return f"{label or 'Tax'} ({rate}%)"
 
 
-# Measuring and breaking lines
 
 
 def units(text: str, font: str) -> int:
@@ -111,7 +108,6 @@ def baseline(line_top: float, line_height: float, size: float) -> float:
     return line_top + (line_height + 0.7 * size) / 2
 
 
-# Colors and items
 
 
 def color(name: str, document: dict[str, Any]) -> str:
@@ -139,7 +135,6 @@ def block_item(x: float, y: float, width: float, height: float, fill: str, radiu
     return {"kind": "block", "x": x, "y": y, "width": width, "height": height, "color": fill, "radius": radius}
 
 
-# The first page's blocks
 
 
 def field(name: str, document: dict[str, Any]) -> str | None:
@@ -259,7 +254,6 @@ def _first_page(design: dict[str, Any], document: dict[str, Any]) -> tuple[Page,
     return items, placed
 
 
-# The lines' table
 
 
 def _columns(table: dict[str, Any], lines: list[dict[str, Any]]) -> dict[str, float]:
@@ -365,7 +359,6 @@ def _row_items(
     return items
 
 
-# The totals
 
 
 def _totals_rows(document: dict[str, Any]) -> list[tuple[str, int, bool]]:
@@ -428,7 +421,6 @@ def _totals(design: dict[str, Any], document: dict[str, Any]) -> tuple[float, An
     return height, place
 
 
-# The pages
 
 
 class _Pages:

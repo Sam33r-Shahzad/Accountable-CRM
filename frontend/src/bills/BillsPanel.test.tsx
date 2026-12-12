@@ -36,7 +36,6 @@ function bill(id: number, number: string, dates: { bill: string; due: string; pa
   };
 }
 
-// Today is Oct 31, 2026.
 const NOVEMBER = bill(1, "KP-2611", { bill: "2026-11-01", due: "2026-12-01" }, 450000);
 const OVERDUE = bill(2, "KP-2610", { bill: "2026-09-15", due: "2026-10-15" }, 110000);
 const DUE_TODAY = bill(3, "KP-2609", { bill: "2026-10-01", due: "2026-10-31" }, 450000);
@@ -107,7 +106,6 @@ describe("an organization's bills", () => {
   });
 
   it("add up to the cent past what a JavaScript number holds", () => {
-    // 46 bills at the most an amount and its tax can each be, and one for a cent.
     const most = Array.from({ length: 46 }, (_, index) =>
       bill(10 + index, `KP-${index}`, { bill: "2026-10-01", due: "2026-12-01" }, 200_000_000_000_000),
     );

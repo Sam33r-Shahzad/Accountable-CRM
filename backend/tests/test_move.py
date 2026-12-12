@@ -26,7 +26,6 @@ def move(api, deal: int, stage: str, before: int | None = None):
 
 
 def make_column(make, stage: str, names: list[str]) -> dict[str, int]:
-    # Each new deal goes in at the top, so add them bottom first.
     return {name: make.deal(name, stage=stage) for name in reversed(names)}
 
 

@@ -6,7 +6,6 @@ import path from "node:path";
 import { expect, test } from "./fixtures";
 import { ROOT, SESSION_KEY, addActivity, addLinkedDeal, chooseTeammate, stack } from "./helpers";
 
-
 type Reply = { status: number; headers: http.IncomingHttpHeaders; body: Buffer };
 
 function send(port: number, target: string, headers: http.OutgoingHttpHeaders = {}, method = "GET", body?: string) {

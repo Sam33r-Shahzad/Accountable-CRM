@@ -149,8 +149,6 @@ def add_bill(body: schemas.BillCreate, user: CurrentUser, now: api.Now, today: a
         return _detail(_get(conn, new_id))
 
 
-
-
 def _figure(owing: Sequence[Row]) -> schemas.Figure:
     return schemas.Figure(total_cents=sum(bill.total_cents for bill in owing), count=len(owing))
 

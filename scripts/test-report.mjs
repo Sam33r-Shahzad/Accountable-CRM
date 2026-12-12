@@ -1,4 +1,3 @@
-
 const MOST_NAMES_SHOWN = 15;
 
 export const SLOW_UNIT_TEST_MS = 1000;

@@ -1,6 +1,5 @@
 import cases from "../../../shared/accent-cases.json";
 
-
 export const ACCENT_FORMAT_MESSAGE = cases.messages.format;
 export const ACCENT_LIGHT_MESSAGE = cases.messages.light;
 

@@ -116,8 +116,6 @@ def a_sent_quote(api, world: World) -> dict[str, Any]:
     return done(api, add(api, world.deal, new_line(world.license, 2, 48000)), "send")
 
 
-
-
 def test_a_new_draft_takes_the_next_number_todays_date_and_30_days(api, world):
     first = add(api, world.deal, new_line(world.license, 12, 48000))
     second = add(api, world.deal)
@@ -182,8 +180,6 @@ def test_asking_what_a_new_draft_starts_with_saves_nothing_and_takes_no_number(a
     api.get(f"/api/quotes/new/{world.deal}")
     assert api.get("/api/quotes").json() == []
     assert add(api, world.deal)["number"] == "QT-0001"
-
-
 
 
 def test_lines_take_the_products_name_and_their_amounts_are_worked_out(api, world):
@@ -311,8 +307,6 @@ def test_a_bad_valid_until_date_is_named_on_its_own(api, world):
     assert fields(reply) == {"valid_until": "Choose a valid-until date"}
 
 
-
-
 def test_the_quote_adds_up_with_tax_once_on_the_subtotal(api, world):
     quote = add(
         api,
@@ -378,8 +372,6 @@ def test_the_list_shows_each_quotes_tax_as_its_page_does(api, world):
     rows = {row["id"]: row for row in api.get("/api/quotes").json()}
     assert (rows[draft["id"]]["tax_cents"], rows[draft["id"]]["total_cents"]) == (5000, 105000)
     assert rows[sent["id"]]["tax_cents"] == api.get(f"/api/quotes/{sent['id']}").json()["tax_cents"] == 8520
-
-
 
 
 def test_sending_fixes_the_details_and_records_the_day(api, world):
@@ -476,8 +468,6 @@ def test_a_closed_deals_quotes_can_still_be_declined(api, world):
     api.post(f"/api/deals/{world.deal}/move", json={"stage": "lost", "before_deal_id": None})
     assert done(api, draft, "decline")["status"] == "declined"
     assert done(api, sent, "decline")["status"] == "declined"
-
-
 
 
 def test_accepting_wins_the_deal_by_the_stage_rules_with_the_quotes_value(api, world, make, deal_row, contact_row):
@@ -583,8 +573,6 @@ def test_the_database_refuses_a_second_accepted_quote_on_a_deal(api, world):
         conn.execute(insert(quotes).values(number="QT-0003", **row))
 
 
-
-
 def test_copying_makes_a_new_draft_with_the_same_lines_and_leaves_the_original(api, world):
     original = add(
         api, world.deal, new_line(world.license, 12, 47500, description="Discounted"), new_line(world.seat, 3, 4950)
@@ -617,8 +605,6 @@ def test_a_closed_deals_quotes_cant_be_copied(api, world):
     sent = a_sent_quote(api, world)
     done(api, sent, "accept")
     assert refusal(act(api, sent, "copy")) == (409, "This deal is closed, so it can't take a new quote.")
-
-
 
 
 def test_quotes_are_never_deleted(api, world):

@@ -134,8 +134,6 @@ def test_archived_products_were_last_changed_by_another_teammate(seeded):
             assert row.updated_at > row.created_at, row.name
 
 
-
-
 def test_six_suppliers_with_bills_and_no_deals_and_customers_that_send_bills_too(seeded):
     sends_bills = {row.organization_id for row in seeded["bills"]}
     has_deals = {row.organization_id for row in seeded["deals"]}
@@ -490,8 +488,6 @@ def test_the_sample_company_points_at_nothing_real():
     assert re.fullmatch(r"\(\d{3}\) 555-01\d\d", SAMPLE_COMPANY["phone"])
 
 
-
-
 def lines_by_quote(seeded) -> dict[int, list]:
     found: dict[int, list] = {}
     for row in sorted(seeded["quote_lines"], key=lambda line: line.position):
@@ -631,8 +627,6 @@ def test_a_quotes_lines_were_added_with_it(seeded):
     added = {quote.id: quote.created_at for quote in seeded["quotes"]}
     for line in seeded["quote_lines"]:
         assert line.created_at == line.updated_at == added[line.quote_id]
-
-
 
 
 def paid_on(seeded) -> dict[int, int]:
@@ -808,8 +802,6 @@ def test_the_sample_logo_passes_the_logo_check(seeded):
     assert (kept.media_type, kept.width, kept.height) == ("image/png", 600, 200)
 
 
-
-
 def lines_of(rows, owner: str) -> dict[int, list[tuple]]:
     """Each quote's or invoice's lines in order, as what they bill: product, name, description, quantity and price."""
     found: dict[int, list[tuple]] = {}
@@ -867,8 +859,6 @@ def test_the_dashboard_agrees_with_the_invoices_and_the_accepted_quotes(seeded):
     money_shown = seeded["money"]
     issued = sum(row.total_cents for row in seeded["invoices"] if row.status == "issued")
     assert money_shown.owed.cents + sum(month.cents for month in money_shown.payments) == issued
-
-
 
 
 def entries_of(seeded, kind: str) -> dict[int, list]:

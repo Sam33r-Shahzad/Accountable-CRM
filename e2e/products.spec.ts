@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addProduct, emptyDatabase } from "./helpers";
 
-
 test.beforeEach(emptyDatabase);
 
 const TAKEN = "A product with this name already exists";

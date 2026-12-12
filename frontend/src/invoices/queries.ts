@@ -97,7 +97,6 @@ function filterQuery(filter: InvoiceFilter) {
   return `?${name}=${value}`;
 }
 
-
 function sameKey(one: QueryKey, other: QueryKey) {
   return JSON.stringify(one) === JSON.stringify(other);
 }

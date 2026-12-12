@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addContact, addDeal, addOrganization, addProduct, emptyDatabase } from "./helpers";
 
-
 test.beforeEach(emptyDatabase);
 
 function searchBox(page: Page) {

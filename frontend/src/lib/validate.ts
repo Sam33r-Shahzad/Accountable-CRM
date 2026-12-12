@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 

@@ -94,8 +94,6 @@ def named(api):
     return api
 
 
-
-
 def test_a_database_nobody_has_saved_has_the_defaults_and_no_one_recorded(api):
     settings = saved(api.get(SETTINGS))
     assert settings.pop("updated_at").endswith("Z")
@@ -142,8 +140,6 @@ def test_the_shared_app_saves_them_for_whoever_signed_in(shared_api):
     assert saved(shared_api.get(SETTINGS)) == settings
 
 
-
-
 def test_while_no_name_is_saved_a_save_without_one_is_refused(api):
     assert error_fields(api.patch(SETTINGS, json={"tax_rate": "5"})) == {"company_name": "Enter the company name"}
     assert stored()["tax_rate"] == 0
@@ -160,8 +156,6 @@ def test_the_name_cant_be_cleared(named, name):
         "company_name": "Enter the company name"
     }
     assert stored()["company_name"] == "Plainsong Systems"
-
-
 
 
 @pytest.mark.parametrize("typed, thousandths, shown", CASES["tax_rates"]["accepted"])
@@ -242,7 +236,6 @@ def test_a_rate_with_more_than_three_places_is_refused_not_rounded(named):
 @pytest.mark.parametrize("thousandths, text", [(8875, "8.875"), (8500, "8.5"), (0, "0"), (100000, "100"), (1, "0.001")])
 def test_a_rate_is_written_out_with_no_trailing_zeros(thousandths, text):
     assert schemas.rate_text(thousandths) == text
-
 
 
 OPENING = {
@@ -360,8 +353,6 @@ def test_entering_an_opening_balance_records_who_did_and_saving_it_again_changes
     assert stored()["updated_by"] == DANA.id
 
 
-
-
 @pytest.mark.parametrize("days", [0, 365])
 def test_payment_terms_at_either_limit_are_saved(named, days):
     assert saved(named.patch(SETTINGS, json={"payment_terms_days": days}))["payment_terms_days"] == days
@@ -373,8 +364,6 @@ def test_payment_terms_past_the_limits_or_not_whole_days_are_refused(named, days
         "payment_terms_days": TERMS_MESSAGE
     }
     assert stored()["payment_terms_days"] == 30
-
-
 
 
 @pytest.mark.parametrize("field", ["quote_prefix", "invoice_prefix"])
@@ -452,8 +441,6 @@ def test_a_missing_name_and_a_clash_are_both_reported(api):
     }
 
 
-
-
 def test_spaces_at_the_ends_are_dropped_and_the_address_keeps_its_lines(named):
     settings = saved(
         named.patch(
@@ -501,8 +488,6 @@ def test_every_bad_field_gets_its_own_message(named):
     }
 
 
-
-
 def test_a_save_that_changes_nothing_leaves_who_and_when_alone(api, sign_in_as, local_app):
     saved(api.patch(SETTINGS, json=EVERY_FIELD))
     local_app.dependency_overrides[db.utc_now] = lambda: datetime(2026, 11, 2, 9, 30)
@@ -526,15 +511,12 @@ def test_who_saved_comes_from_the_token_never_the_body(api):
     assert stored()["id"] == 1
 
 
-
-
 @pytest.mark.parametrize("values", [{"id": 2}, {}], ids=["with an id", "without"])
 def test_a_second_row_cant_be_added(database, values):
     with pytest.raises(IntegrityError), db.writing() as conn:
         conn.execute(insert(company_settings).values(company_name="Another", **values))
     with db.reading() as conn:
         assert len(conn.execute(select(company_settings)).all()) == 1
-
 
 
 ACCENT_CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "accent-cases.json").read_text())

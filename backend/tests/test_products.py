@@ -60,8 +60,6 @@ def later_as(api, sign_in_as):
     return switch
 
 
-
-
 def test_an_add_gives_the_product_active_with_who_added_it(api):
     added = add(api, description="Per user, per year")
     assert added == {
@@ -165,8 +163,6 @@ def test_a_body_naming_someone_or_a_key_changes_nothing(api):
     assert add(api, "X")["name"] == "X"
 
 
-
-
 @pytest.mark.parametrize(
     ("held", "sent"),
     [
@@ -262,8 +258,6 @@ def test_the_database_refuses_a_rename_that_gets_past_the_check(api, make, witho
     assert error_fields(api.patch(f"{PRODUCTS}/{training}", json={"name": "pro LICENSE"})) == {"name": TAKEN}
     assert api.get(f"{PRODUCTS}/{training}").json()["name"] == "Training day"
     assert api.patch(f"{PRODUCTS}/{training}", json={"name": "Training days"}).status_code == 200
-
-
 
 
 @pytest.mark.parametrize("cents", [0, 1, MAX_CENTS])

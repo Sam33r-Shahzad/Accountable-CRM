@@ -1,4 +1,3 @@
-
 import path from "node:path";
 
 import { ROOT, localEnv, setup, start, stopIfTaken, waitUntilReady } from "./setup.mjs";

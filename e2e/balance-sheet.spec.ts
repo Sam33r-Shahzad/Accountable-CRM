@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-
 test.beforeEach(resetToSampleData);
 
 const ACCOUNTS = ["Cash", "Receivable", "Payable", "Tax payable", "Owner's equity", "Profit to date"] as const;

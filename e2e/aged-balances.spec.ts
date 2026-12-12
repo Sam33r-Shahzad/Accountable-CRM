@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { isoDay, resetToSampleData } from "./helpers";
 
-
 test.describe.configure({ mode: "serial" });
 test.beforeAll(resetToSampleData);
 

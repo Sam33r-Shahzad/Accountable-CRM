@@ -66,7 +66,6 @@ export function useSaveSettings() {
   });
 }
 
-
 export const COMPANY_NAME_MESSAGE = "Enter the company name";
 export const RATE_RANGE_MESSAGE = "Enter a rate from 0 to 100%";
 export const RATE_DECIMALS_MESSAGE = "Use at most three decimal places";

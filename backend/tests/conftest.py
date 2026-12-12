@@ -242,8 +242,6 @@ def sign_in_as(api) -> Callable[[str], TestClient]:
     return switch
 
 
-
-
 class StandInKeys(auth.SupabaseKeys):
     """The Supabase project's key set, served from memory rather than fetched, counting each fetch."""
 
@@ -360,8 +358,6 @@ def shared_api(database, shared_app, supabase) -> TestClient:
     return TestClient(shared_app, base_url=LOCAL, headers=bearer(supabase.token()))
 
 
-
-
 @dataclass
 class Copy:
     """One of the two ways to run, with what it should and shouldn't let in."""
@@ -443,8 +439,6 @@ def copy(request, database, supabase) -> Iterator[Copy]:
         yield local_copy(request.getfixturevalue("local_app"), supabase)
     else:
         yield shared_copy(request.getfixturevalue("shared_app"), supabase)
-
-
 
 
 @dataclass

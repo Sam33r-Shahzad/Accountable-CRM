@@ -1,4 +1,3 @@
-
 import { readFileSync } from "node:fs";
 
 import { readOnlyGuardReply } from "./agent-hooks.mjs";

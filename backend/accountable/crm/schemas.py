@@ -52,8 +52,6 @@ Probability = Annotated[StrictInt, Field(ge=0, le=100)]
 IncomingTime = Annotated[datetime, AfterValidator(_to_utc)]
 
 
-
-
 class OrganizationCreate(api.Request):
     name: api.Name
     website: api.Website = None
@@ -109,8 +107,6 @@ class OrganizationImpact(BaseModel):
     held_by: list[Holding]
 
 
-
-
 class ContactCreate(api.Request):
     name: api.Name
     organization_id: api.Id
@@ -151,8 +147,6 @@ class ContactDetail(Contact, Authorship):
 class ContactImpact(BaseModel):
     deals: int
     activities: int
-
-
 
 
 class DealCreate(api.Request):
@@ -217,8 +211,6 @@ class DealImpact(BaseModel):
     held_by: list[Holding]
 
 
-
-
 class ActivityCreate(api.Request):
     type: ActivityType = "note"
     contact_id: api.Id | None = None
@@ -269,8 +261,6 @@ class TimelineEntry(BaseModel):
 class Timeline(BaseModel):
     entries: list[TimelineEntry]
     total: int
-
-
 
 
 class MonthFigures(BaseModel):

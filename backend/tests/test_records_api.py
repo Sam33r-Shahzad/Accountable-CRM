@@ -36,8 +36,6 @@ def linked(make):
     return organization, contact
 
 
-
-
 def test_an_organization_needs_a_name(api):
     assert error_fields(api.post(ORGS, json={})) == {"name": "Enter a name"}
     assert error_fields(api.post(ORGS, json={"name": "   "})) == {"name": "Enter a name"}
@@ -92,8 +90,6 @@ def test_a_probability_given_on_a_new_deal_is_kept(api, linked):
     assert api.post(DEALS, json=new_deal(*linked, probability=33)).json()["probability"] == 33
 
 
-
-
 def test_a_set_link_cannot_be_cleared(api, linked):
     organization, contact = linked
     deal = api.post(DEALS, json=new_deal(organization, contact)).json()["id"]
@@ -122,8 +118,6 @@ def test_a_blank_link_can_stay_blank_while_editing_something_else(api, make):
     reply = api.patch(f"{DEALS}/{deal}", json={"name": "New name", "organization_id": None, "main_contact_id": None})
     assert reply.status_code == 200
     assert reply.json()["name"] == "New name"
-
-
 
 
 @pytest.mark.parametrize("email", ["sam", "sam@", "@example.com", "sam@example", "sam smith@example.com"])
@@ -200,8 +194,6 @@ def test_a_bad_stage_is_refused(api, linked):
     assert "stage" in error_fields(api.post(DEALS, json=new_deal(*linked, stage="maybe")))
 
 
-
-
 def test_a_future_close_date_is_refused_when_adding_a_won_deal(api, linked):
     fields = error_fields(api.post(DEALS, json=new_deal(*linked, stage="won", close_date="2026-11-01")))
     assert fields == {"close_date": "A won or lost deal can't have a close date in the future"}
@@ -233,8 +225,6 @@ def test_winning_a_deal_due_in_the_future_replaces_the_date(api, make):
 def test_an_open_deal_can_have_any_close_date(api, linked):
     assert api.post(DEALS, json=new_deal(*linked, close_date="2020-01-01")).status_code == 201
     assert api.post(DEALS, json=new_deal(*linked, close_date="2040-01-01")).status_code == 201
-
-
 
 
 def test_the_form_saves_what_it_showed(api, make):
@@ -277,8 +267,6 @@ def test_patch_only_touches_the_fields_sent(api, make):
     body = api.patch(f"{ORGS}/{organization}", json={"industry": "Energy"}).json()
     assert body["website"] == "https://example.com"
     assert body["industry"] == "Energy"
-
-
 
 
 def test_two_records_can_share_a_name(api, linked):
@@ -326,8 +314,6 @@ def test_editing_a_missing_record_is_404(api, path):
 
 def test_moving_a_missing_deal_is_404(api):
     assert api.post(f"{DEALS}/999/move", json={"stage": "won"}).status_code == 404
-
-
 
 
 def test_an_activity_needs_exactly_one_of_contact_and_deal(api, linked, make):
@@ -384,8 +370,6 @@ def test_a_follow_up_can_be_marked_done_and_undone(api, make):
 def test_a_follow_up_date_can_be_removed(api, make):
     activity = make.activity(deal_id=make.deal(), follow_up_date=TODAY)
     assert api.patch(f"{ACTIVITIES}/{activity}", json={"follow_up_date": None}).json()["follow_up_date"] is None
-
-
 
 
 def test_organization_list_counts(api, make):
@@ -463,8 +447,6 @@ def test_meta_lists_stages_statuses_and_types(api):
     assert [stage["probability"] for stage in body["stages"]] == [5, 20, 40, 70, 100, 0]
     assert body["statuses"] == ["lead", "qualified", "customer"]
     assert body["activity_types"] == ["note", "call", "email"]
-
-
 
 
 @pytest.mark.parametrize(

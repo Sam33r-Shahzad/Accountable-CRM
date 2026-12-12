@@ -3,7 +3,6 @@ import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-
 test.beforeEach(resetToSampleData);
 
 const CATEGORIES = ["software", "contractors", "travel", "office", "marketing", "other"];

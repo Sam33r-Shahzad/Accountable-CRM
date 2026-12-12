@@ -182,8 +182,6 @@ def recent(conn: Connection, now: datetime, limit: int) -> list[schemas.Timeline
     return [_entry(row) for row in conn.execute(_newest_first(merged.subquery(), limit, 0))]
 
 
-
-
 def _newest(key: str, *sources: Select) -> Subquery:
     """The newest time for each key across the sources, each selecting (key, at)."""
     entries = union_all(*sources).subquery()

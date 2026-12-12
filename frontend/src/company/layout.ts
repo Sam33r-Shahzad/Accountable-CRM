@@ -2,7 +2,6 @@ import designsJson from "../../../shared/document-designs.json";
 import fontsJson from "../../../shared/document-fonts.json";
 import type { CompanySettings } from "./settings";
 
-
 export type FontKey = "sans" | "sans_semibold" | "serif" | "mono" | "mono_medium";
 export type Kind = "invoice" | "quote";
 export type Design = "classic" | "banner" | "ledger";
@@ -144,7 +143,6 @@ const MARKS: Record<Mark, string> = { paid: "PAID", overdue: "OVERDUE", void: "V
 const STAND_IN = "?";
 const TOTALS_GAP = 12;
 
-
 function grouped(whole: number): string {
   return String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
@@ -166,7 +164,6 @@ export function day(iso: string): string {
 export function taxText(label: string | null, rate: string): string {
   return `${label || "Tax"} (${rate}%)`;
 }
-
 
 function units(text: string, font: FontKey): number {
   const widths = FONTS[font].widths;
@@ -230,7 +227,6 @@ function baseline(lineTop: number, lineHeight: number, size: number): number {
   return lineTop + (lineHeight + 0.7 * size) / 2;
 }
 
-
 function color(name: string, doc: DocumentValues): string {
   if (name === "accent") return doc.accent;
   if (name === "mark") return DESIGNS.colors[doc.mark ?? ""];
@@ -244,7 +240,6 @@ function textItem(text: string, x: number, y: number, style: Style, anchor: Anch
 function blockItem(x: number, y: number, width: number, height: number, fill: string, radius: number): BlockItem {
   return { kind: "block", x, y, width, height, color: fill, radius };
 }
-
 
 function amountDue(doc: DocumentValues): number {
   return doc.mark === "void" ? 0 : doc.total_cents - doc.paid_cents;
@@ -374,7 +369,6 @@ function firstPage(design: DesignSpec, doc: DocumentValues): [Page, Map<string, 
   return [items, placed];
 }
 
-
 type Line = DocumentValues["lines"][number];
 type Columns = { left: number; right: number; amount: number; unit: number; qty: number; description: number };
 
@@ -474,7 +468,6 @@ function rowItems(
   return items;
 }
 
-
 function totalsRows(doc: DocumentValues): [string, number, boolean][] {
   const rows: [string, number, boolean][] = [
     ["Subtotal", doc.subtotal_cents, false],
@@ -531,7 +524,6 @@ function totalsFor(design: DesignSpec, doc: DocumentValues): [number, (top: numb
 
   return [height, place];
 }
-
 
 class Pages {
   table: Table;

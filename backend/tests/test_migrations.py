@@ -890,8 +890,6 @@ def test_on_postgres_the_opening_balance_is_64_bit_and_kept_whole(postgres_sql):
     ) in postgres_sql
 
 
-
-
 def at_0011_with_records(path, *, count: int = 1, opening: int | None = 4_000_000) -> None:
     """A database at 0011 with `count` of each kind: an invoice issued with tax and one untaxed, a void one, a
     draft, payments, an unpaid bill and a paid one, and the opening balance."""
@@ -1163,7 +1161,6 @@ def test_on_postgres_the_books_tables_get_row_level_security_and_64_bit_cents_an
     assert "CREATE UNIQUE INDEX ix_journal_entries_reverses_id ON journal_entries (reverses_id)" in postgres_sql
 
 
-
 _old_entries = table(
     "journal_entries",
     column("entry_date", Date),
@@ -1221,8 +1218,6 @@ def database_at_0012(tmp_path, monkeypatch):
     at_0012_with_records(path, extra=True)
     yield path
     db.dispose()
-
-
 
 
 QUOTE = {

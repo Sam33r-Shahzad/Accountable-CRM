@@ -48,5 +48,6 @@ export function setTheme(theme: Theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
+    // Storage can be off, as in private browsing: the theme still applies, just not remembered.
   }
 }

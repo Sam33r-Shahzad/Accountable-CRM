@@ -56,8 +56,6 @@ def swapped(lines: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
     return sorted((account, credit, debit) for account, debit, credit in lines)
 
 
-
-
 @pytest.fixture
 def conn(database):
     with db.writing() as connection:
@@ -130,8 +128,6 @@ def test_an_entry_is_reversed_once_and_a_reversal_is_never_reversed(conn):
 
 def test_nothing_is_reversed_when_the_source_has_no_entry(conn):
     assert post.reverse(conn, source=post.bill_source(99), event="bill_deleted", user=None, now=NOW) is None
-
-
 
 
 def test_an_issued_invoices_three_lines(billing):
@@ -248,8 +244,6 @@ def test_an_overdrawn_opening_balance_swaps_the_sides(billing):
 def test_an_opening_balance_of_zero_posts_no_entry(billing):
     opening(billing, 0)
     assert journal() == []
-
-
 
 
 def test_voiding_an_invoice_reverses_its_issue_entry_on_the_issue_date(billing):
@@ -407,8 +401,6 @@ def test_clearing_the_opening_balance_reverses_it(billing):
     )
 
 
-
-
 def test_a_draft_a_deleted_draft_and_a_quote_post_nothing(billing, open_deal):
     draft = billing.draft()
     assert (
@@ -440,8 +432,6 @@ def test_a_settings_save_that_leaves_the_opening_balance_posts_nothing(billing):
         == 200
     )
     assert since(start) == []
-
-
 
 
 def count(table) -> int:
@@ -534,8 +524,6 @@ def test_twenty_payments_and_bills_at_once_keep_the_four_checks(billing):
     hold()
 
 
-
-
 def test_each_entry_is_put_down_to_the_signed_in_person_whatever_the_request_says(billing, sign_in_as):
     sign_in_as(DANA.id)
     add_bill(billing, created_by=ALEX.id, updated_by=ALEX.id)
@@ -557,7 +545,6 @@ def test_no_function_updates_or_deletes_a_journal_row_but_the_clearing_steps():
 @pytest.mark.parametrize("path", ["balances", "months", "entries"])
 def test_the_books_have_no_route_that_writes(api, method, path):
     assert getattr(api, method)(f"/api/books/{path}", **({} if method == "delete" else {"json": {}})).status_code == 405
-
 
 
 WORDS = [

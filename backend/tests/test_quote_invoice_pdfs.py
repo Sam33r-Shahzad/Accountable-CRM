@@ -65,8 +65,6 @@ def a_logo() -> str:
     return base64.b64encode(made.getvalue()).decode()
 
 
-
-
 def add_quote(billing, deal: int, lines: list[dict[str, Any]]) -> dict[str, Any]:
     return ok(billing.api.post("/api/quotes", json={"deal_id": deal, "lines": lines}))
 
@@ -189,8 +187,6 @@ def hundred_line_invoice(billing, make) -> bytes:
     return download(billing.api, f"/api/invoices/{invoice['id']}").content
 
 
-
-
 def test_a_sent_quote_and_the_draft_it_was(billing, open_deal):
     quote = three_line_quote(billing, open_deal)
     path = f"/api/quotes/{quote['id']}"
@@ -211,8 +207,6 @@ def test_a_quote_with_text_that_wraps_and_the_widest_figures(billing, make, open
 
 def test_a_quote_of_100_lines(billing, make, open_deal):
     assert read_back(hundred_line_quote(billing, make, open_deal)) == recorded("quote-100-lines")
-
-
 
 
 def test_one_invoice_in_each_design_as_the_settings_have_it_at_the_download(billing):
@@ -241,8 +235,6 @@ def test_an_invoice_with_text_that_wraps_and_the_widest_figures(billing, make):
 
 def test_an_invoice_of_100_lines(billing, make):
     assert read_back(hundred_line_invoice(billing, make)) == recorded("invoice-100-lines")
-
-
 
 
 def dictionary(value: Any) -> DictionaryObject:

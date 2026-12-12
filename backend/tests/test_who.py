@@ -64,8 +64,6 @@ def authorship(reply: dict) -> tuple:
     return reply["created_by"], reply["created_at"], reply["updated_by"], reply["updated_at"]
 
 
-
-
 def test_an_add_records_who_added_it_at_one_moment(api, records):
     for path, key in ((ORGS, "organization"), (CONTACTS, "contact"), (DEALS, "deal")):
         reply = api.get(f"{path}/{records[key]}").json()
@@ -78,8 +76,6 @@ def test_an_add_records_who_added_it_at_one_moment(api, records):
 def test_the_reply_to_an_add_says_who_added_it(api):
     reply = api.post(ORGS, json={"name": "Acme"}).json()
     assert authorship(reply) == (named(ALEX), NOW_TEXT, named(ALEX), NOW_TEXT)
-
-
 
 
 @pytest.mark.parametrize(
@@ -221,8 +217,6 @@ def test_blanked_links_keep_who_last_changed_them_and_when(records, as_):
     assert (deal.updated_by, deal.updated_at) == (deal_before.updated_by, deal_before.updated_at)
 
 
-
-
 NAMING_SOMEONE = {
     "created_by": ROBIN.id,
     "updated_by": ROBIN.id,
@@ -252,8 +246,6 @@ def test_a_body_naming_someone_on_a_move_changes_nothing(records, as_):
     body = {"stage": "qualified", "before_deal_id": None, **NAMING_SOMEONE}
     as_(DANA).post(f"{DEALS}/{records['deal']}/move", json=body)
     assert row(deals, records["deal"]).updated_by == DANA.id
-
-
 
 
 def test_someone_with_no_display_name_is_named_by_their_email(records, as_):

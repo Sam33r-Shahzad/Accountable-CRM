@@ -80,8 +80,6 @@ def the_deals_stage(quote: dict[str, Any], stage: str) -> None:
         conn.execute(update(deals).where(deals.c.id == quote["deal"]["id"]).values(stage=stage))
 
 
-
-
 def test_the_draft_has_the_quotes_lines_one_for_one_and_the_same_subtotal(billing, quote):
     invoice = made(billing, quote)
     assert invoice["status"] == "draft" and invoice["number"] is None
@@ -98,8 +96,6 @@ def test_a_product_repriced_or_archived_since_changes_nothing(billing, quote):
     invoice = made(billing, quote)
     assert as_written(invoice["lines"]) == as_written(quote["lines"])
     assert invoice["subtotal_cents"] == quote["subtotal_cents"]
-
-
 
 
 def test_the_bill_to_is_the_quotes_prepared_for(billing, quote):
@@ -128,8 +124,6 @@ def test_a_blank_contact_or_email_is_left_out(billing, make):
     assert made(billing, accepted)["bill_to"] == "Bare Ltd"
 
 
-
-
 def test_the_tax_is_the_settings_now_and_the_reply_carries_the_quotes(billing, quote):
     assert quote["tax_rate"] == "8.875"
     billing.api.patch("/api/settings", json={"tax_rate": "10"})
@@ -141,8 +135,6 @@ def test_the_tax_is_the_settings_now_and_the_reply_carries_the_quotes(billing, q
     again = billing.api.get(f"/api/invoices/{invoice['id']}").json()
     assert again["tax_rate"] == again["quote"]["tax_rate"] == "8.875"
     assert again["tax_cents"] == quote["tax_cents"]
-
-
 
 
 def test_a_second_request_is_refused_naming_a_draft(billing, quote):
@@ -182,8 +174,6 @@ def test_the_database_itself_refuses_a_second_invoice_from_a_quote(billing, quot
     assert invoice["quote"]["id"] == quote["id"]
 
 
-
-
 @pytest.mark.parametrize("ends", ["draft", "sent", "declined"])
 def test_a_quote_that_isnt_accepted_is_refused(billing, open_deal, ends):
     drafted = billing.api.post(
@@ -217,16 +207,12 @@ def test_a_refusal_makes_nothing(billing, open_deal):
     assert billing.api.get("/api/invoices").json() == []
 
 
-
-
 def test_the_quote_is_unchanged(billing, quote):
     before = billing.api.get(f"/api/quotes/{quote['id']}").json()
     made(billing, quote)
     assert billing.api.get(f"/api/quotes/{quote['id']}").json() == before
     with db.reading() as conn:
         assert conn.scalar(select(quotes.c.status).where(quotes.c.id == quote["id"])) == "accepted"
-
-
 
 
 def test_the_link_is_on_both_replies_and_in_the_list(billing, quote):
@@ -254,8 +240,6 @@ def test_deleting_the_draft_frees_the_quote_and_voiding_does_not(billing, quote)
     billing.api.post(f"/api/invoices/{second['id']}/issue", json={})
     billing.api.post(f"/api/invoices/{second['id']}/void", json={})
     assert create(billing, quote).status_code == 409
-
-
 
 
 def test_a_description_too_long_and_a_character_the_fonts_lack_are_copied_whole(billing, quote):

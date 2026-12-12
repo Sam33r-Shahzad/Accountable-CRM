@@ -17,7 +17,6 @@ import {
   startInvoice,
 } from "./helpers";
 
-
 test.beforeEach(emptyDatabase);
 
 const FAILED = { status: 500, contentType: "application/json", body: '{"detail":"Something went wrong."}' };

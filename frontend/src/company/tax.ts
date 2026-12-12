@@ -1,6 +1,5 @@
 import { MAX_CENTS } from "../lib/money";
 
-
 export const MAX_QUANTITY = 1_000_000;
 export const QUANTITY_MESSAGE = "Enter a whole number from 1 to 1,000,000";
 

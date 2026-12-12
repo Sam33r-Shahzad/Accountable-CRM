@@ -73,8 +73,6 @@ def descriptions(api, **params) -> list[str]:
     return [entry["description"] for entry in entries(api, **params)["entries"]]
 
 
-
-
 def test_the_entries_carry_their_description_and_document(books):
     top = entries(books)["entries"][0]
     assert (top["description"], top["document"]) == ("Bill B-3 from Northwind Software", "B-3")
@@ -131,8 +129,6 @@ def test_a_search_of_no_text_or_over_100_characters_is_refused(books, value):
     assert list(reply.json()["fields"]) == ["q"]
 
 
-
-
 def test_an_account_keeps_every_line_of_each_entry_that_touches_it(books):
     reply = entries(books, account="tax_payable")
     assert reply["total"] == 1
@@ -178,8 +174,6 @@ def test_everything_together_narrows_and_the_total_is_for_paging(books):
 )
 def test_a_bad_value_is_a_422(books, params):
     assert books.get(ENTRIES, params=params).status_code == 422
-
-
 
 
 def test_an_invoices_entries_are_its_issue_and_its_reversal_oldest_first(books):
@@ -246,8 +240,6 @@ def test_a_kind_and_a_source_id_come_together_and_are_valid(books, params, field
     reply = books.get(ENTRIES, params=params)
     assert reply.status_code == 422
     assert list(reply.json()["fields"]) == [field]
-
-
 
 
 def ledger(api, key: str, **params) -> dict:
@@ -395,8 +387,6 @@ def test_the_ledger_reads_with_the_same_queries_whatever_the_page(books):
     finally:
         event.remove(db.engine(), "before_cursor_execute", record)
     assert counts[0] == counts[1] == counts[2] <= 2
-
-
 
 
 @pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])

@@ -43,8 +43,6 @@ def ok(reply) -> Any:
     return reply.json()
 
 
-
-
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["why"])
 def test_a_quote_gives_each_shared_case_on_its_page_in_the_list_and_on_its_pdf(billing, open_deal, case):
     api = billing.api
@@ -108,8 +106,6 @@ def test_an_issued_invoice_gives_each_shared_case_on_its_page_in_the_list_and_on
     [row] = ok(api.get("/api/invoices"))
     assert (row["total_cents"], row["owed_cents"]) == (case["total"], case["total"])
     assert pdf_totals(api, path) == [dollars(cents) for cents in expected]
-
-
 
 
 def quote_figures(api, quote: dict[str, Any]) -> dict[str, Any]:
@@ -285,8 +281,6 @@ def test_a_void_invoice_keeps_its_figures_and_owes_nothing(billing):
         "owed": 0,
     }
     assert pdf_totals(billing.api, path) == ["$1,250.00", "$110.94", "$1,360.94"]
-
-
 
 
 def test_an_invoice_line_sent_with_only_its_product_takes_one_at_the_products_price(billing):

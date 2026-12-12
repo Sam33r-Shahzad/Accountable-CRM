@@ -134,8 +134,6 @@ def test_the_payable_check_fails_for_an_unpaid_bill_with_no_entry(make):
         payable_is_what_unpaid_bills_total(conn)
 
 
-
-
 def an_invoice_on(billing, tax_rate: str, *, on: date = TODAY) -> dict:
     assert billing.api.patch("/api/settings", json={"tax_rate": tax_rate}).status_code == 200
     hold()

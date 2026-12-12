@@ -60,8 +60,6 @@ def stored_people() -> list[tuple]:
         return [tuple(row) for row in conn.execute(select(users.c.id, users.c.name, users.c.email))]
 
 
-
-
 def test_the_sign_in_screen_lists_the_four_teammates(local_app):
     reply = TestClient(local_app, base_url=LOCAL, client=THIS_COMPUTER).get("/api/local/teammates")
     assert reply.status_code == 200
@@ -168,8 +166,6 @@ def test_the_local_sign_in_isnt_there_from_any_other_computer(reachable_from_ren
     elsewhere = TestClient(reachable_from_render, base_url=LOCAL, client=(there, 50000))
     assert elsewhere.get("/api/local/teammates").status_code == 404
     assert elsewhere.post("/api/local/sign-in", json={"user_id": ALEX.id}).status_code == 404
-
-
 
 
 @pytest.fixture

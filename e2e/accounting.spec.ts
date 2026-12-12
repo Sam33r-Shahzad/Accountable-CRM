@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addIssuedInvoice, isoDay, resetToSampleData } from "./helpers";
 
-
 test.describe.configure({ mode: "serial" });
 test.beforeAll(resetToSampleData);
 
@@ -144,7 +143,6 @@ test("/accounting lands on Profit and loss, and an unknown address under it says
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page no longer exists");
   await expect(topBarLinks(page)).toHaveCount(9);
 });
-
 
 type Balances = Record<string, bigint>;
 

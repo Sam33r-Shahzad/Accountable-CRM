@@ -32,8 +32,6 @@ STAND_IN = "?"
 TOTALS_GAP = 12
 
 
-
-
 def money(cents: int) -> str:
     """$1,250.00, from whole cents."""
     return f"${cents // 100:,}.{cents % 100:02d}"
@@ -52,8 +50,6 @@ def day(iso: str) -> str:
 def tax_text(label: str | None, rate: str) -> str:
     """Sales tax (8.875%)."""
     return f"{label or 'Tax'} ({rate}%)"
-
-
 
 
 def units(text: str, font: str) -> int:
@@ -108,8 +104,6 @@ def baseline(line_top: float, line_height: float, size: float) -> float:
     return line_top + (line_height + 0.7 * size) / 2
 
 
-
-
 def color(name: str, document: dict[str, Any]) -> str:
     if name == "accent":
         return document["accent"]
@@ -133,8 +127,6 @@ def text_item(text: str, x: float, y: float, style: dict[str, Any], anchor: str,
 
 def block_item(x: float, y: float, width: float, height: float, fill: str, radius: float) -> Item:
     return {"kind": "block", "x": x, "y": y, "width": width, "height": height, "color": fill, "radius": radius}
-
-
 
 
 def field(name: str, document: dict[str, Any]) -> str | None:
@@ -254,8 +246,6 @@ def _first_page(design: dict[str, Any], document: dict[str, Any]) -> tuple[Page,
     return items, placed
 
 
-
-
 def _columns(table: dict[str, Any], lines: list[dict[str, Any]]) -> dict[str, float]:
     """From the right: each figure's column as wide as its widest figure or its heading."""
     page = DESIGNS["page"]
@@ -359,8 +349,6 @@ def _row_items(
     return items
 
 
-
-
 def _totals_rows(document: dict[str, Any]) -> list[tuple[str, int, bool]]:
     """Each row's label, figure and whether it's the total. Once anything is paid, Paid and Balance due follow (V27)."""
     rows = [
@@ -419,8 +407,6 @@ def _totals(design: dict[str, Any], document: dict[str, Any]) -> tuple[float, An
         return items
 
     return height, place
-
-
 
 
 class _Pages:

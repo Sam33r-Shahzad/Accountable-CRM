@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { addBill, addOrganization, chooseInPicker, emptyDatabase, isoDay } from "./helpers";
 
-
 test.beforeEach(emptyDatabase);
 
 const TAKEN = "This supplier already has a bill with this number";

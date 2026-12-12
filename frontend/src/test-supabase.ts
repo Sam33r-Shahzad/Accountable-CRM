@@ -1,4 +1,3 @@
-
 type Saved = { access_token: string } | null;
 type Listener = (event: string, saved: Saved) => void;
 

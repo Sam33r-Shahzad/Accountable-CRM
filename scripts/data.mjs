@@ -1,4 +1,3 @@
-
 import { localEnv, runSync, setup } from "./setup.mjs";
 
 setup();

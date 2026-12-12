@@ -3,7 +3,6 @@ import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { API, addLinkedDeal, addProduct, addQuote, resetToSampleData, sendQuote } from "./helpers";
 
-
 test.beforeEach(resetToSampleData);
 
 type Line = {

@@ -15,7 +15,6 @@ import {
   SIGNED_IN,
 } from "./helpers";
 
-
 test.beforeEach(resetToSampleData);
 
 const LICENSE = "Standard license, per user per year";

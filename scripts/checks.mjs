@@ -1,4 +1,3 @@
-
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism, tmpdir, totalmem } from "node:os";
@@ -116,6 +115,7 @@ function run(layer, env, failuresOnly) {
     try {
       results = layer.read?.() ?? null;
     } catch {
+      // No readable results: the summary falls back to the exit code.
     }
     return { name: layer.name, code, ms: performance.now() - began, runsTests: Boolean(layer.read), results };
   });

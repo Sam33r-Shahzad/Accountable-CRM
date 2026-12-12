@@ -1,4 +1,3 @@
-
 import { readFileSync } from "node:fs";
 
 import { uvGuardReply } from "./agent-hooks.mjs";

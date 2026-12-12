@@ -78,8 +78,6 @@ def later_as(api, sign_in_as):
     return switch
 
 
-
-
 def test_an_add_gives_the_bill_with_its_supplier_its_total_and_who_added_it(api, supplier):
     added = add(api, supplier, due_date="2026-11-15", notes="Ten seats\nYearly")
     assert added == {
@@ -191,8 +189,6 @@ def test_a_missing_bill_is_a_404(api):
     assert api.delete(f"{BILLS}/999").status_code == 404
 
 
-
-
 def test_the_list_is_every_bill_by_due_date_then_id_with_its_supplier_and_total(api, make):
     northwind = make.organization("Northwind Software")
     kingsgate = make.organization("Kingsgate Properties")
@@ -233,8 +229,6 @@ def test_an_organizations_bills_are_its_own(api, make):
 @pytest.mark.parametrize("value", [0, -1, "abc", 2**31])
 def test_an_organization_that_cant_be_a_record_is_refused(api, value):
     assert api.get(BILLS, params={"organization_id": value}).status_code == 422
-
-
 
 
 @pytest.mark.parametrize(
@@ -325,8 +319,6 @@ def test_the_database_refuses_a_move_that_gets_past_the_check(api, make, without
     assert api.patch(f"{BILLS}/{moving}", json={"bill_number": "INV-0043"}).status_code == 200
 
 
-
-
 @pytest.mark.parametrize("cents", [0, 1, MAX_CENTS])
 def test_an_amount_and_a_tax_from_nothing_to_a_trillion_dollars_are_kept_to_the_cent(api, supplier, cents):
     bill = add(api, supplier, amount_cents=cents, tax_cents=cents)
@@ -352,8 +344,6 @@ def test_the_amount_is_required_and_cant_be_cleared(api, supplier):
     assert error_fields(api.patch(f"{BILLS}/{bill['id']}", json={"amount_cents": None})) == {
         "amount_cents": AMOUNT_MESSAGE
     }
-
-
 
 
 def test_the_categories_are_the_six_in_order():
@@ -385,8 +375,6 @@ def test_a_bill_needs_every_required_field(api):
     }
 
 
-
-
 def test_a_supplier_that_doesnt_exist_is_refused_not_a_crash(api, supplier):
     assert error_fields(api.post(BILLS, json=a_bill(999))) == {"organization_id": "Choose a supplier"}
     bill = add(api, supplier)
@@ -404,8 +392,6 @@ def test_a_supplier_can_be_changed_but_not_cleared(api, make, supplier):
     assert error_fields(api.patch(f"{BILLS}/{bill['id']}", json={"organization_id": None})) == {
         "organization_id": "Choose a supplier"
     }
-
-
 
 
 def test_a_due_date_before_the_bill_date_is_refused(api, supplier):
@@ -468,8 +454,6 @@ def test_every_problem_is_said_at_once(api):
         "due_date": "The due date can't be before the bill date",
         "paid_on": "The paid date can't be in the future",
     }
-
-
 
 
 def test_an_organization_with_bills_cant_be_deleted_until_they_are(api, supplier):

@@ -395,8 +395,6 @@ def test_the_reads_are_a_fixed_few_with_one_entry_and_with_many(api):
     assert reads() == one <= 4
 
 
-
-
 def entries_behind(api, figure: str, first: str, last: str, **params) -> dict:
     reply = api.get(ENTRIES, params={"figure": figure, "from": first, "to": last, **params})
     assert reply.status_code == 200, reply.text

@@ -1,4 +1,3 @@
-
 import { readFileSync } from "node:fs";
 
 import { playwrightFolderGuardReply } from "./agent-hooks.mjs";

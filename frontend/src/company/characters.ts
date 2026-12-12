@@ -1,6 +1,5 @@
 import fonts from "../../../shared/document-fonts.json";
 
-
 const SHOWN = new Set([...fonts.characters, "\n"]);
 
 export function unprintable(text: string | null | undefined): string[] {

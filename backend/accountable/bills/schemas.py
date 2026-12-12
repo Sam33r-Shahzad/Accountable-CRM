@@ -97,8 +97,6 @@ class BillDetail(BillRow, Authorship):
     pass
 
 
-
-
 class Figure(BaseModel):
     total_cents: api.CentsSum
     count: int

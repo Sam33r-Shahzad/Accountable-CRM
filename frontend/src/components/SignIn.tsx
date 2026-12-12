@@ -186,8 +186,7 @@ function TeammateButton({ teammate, disabled, onChoose }: TeammateProps) {
         {initials}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="font-semibold">{name}</span>
-        {" "}
+        <span className="font-semibold">{name}</span>{" "}
         {name !== email && <span className="text-[13px] leading-[18px] text-muted">{email}</span>}
       </span>
     </button>

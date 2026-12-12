@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
 
-
 export type Person = { id: string; name: string };
 
 export type Authorship = {

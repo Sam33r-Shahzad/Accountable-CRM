@@ -1,4 +1,3 @@
-
 import { runChecks } from "./checks.mjs";
 
 await runChecks({

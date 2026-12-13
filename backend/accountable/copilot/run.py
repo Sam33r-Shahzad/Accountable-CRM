@@ -116,7 +116,9 @@ def _inline(schema: Any, document: dict[str, Any]) -> Any:
 async def call(request: Request, method: str, path: str, *, params: Any = None, body: Any = None) -> Reply:
     """One request to the app's own route, as the person who made `request`."""
     client = (request.client.host, request.client.port) if request.client else ("127.0.0.1", 0)
-    transport = httpx.ASGITransport(app=request.app, client=client)
+    # A route that breaks has already sent the app's own 500 by the time the error comes back
+    # up, so that reply is kept and the tool shows Failed, rather than the whole chat failing (I14).
+    transport = httpx.ASGITransport(app=request.app, client=client, raise_app_exceptions=False)
     host = request.headers.get("host", "localhost")
     headers = {"Authorization": request.headers.get("Authorization", "")}
     async with httpx.AsyncClient(transport=transport, base_url=f"{request.url.scheme}://{host}") as inner:

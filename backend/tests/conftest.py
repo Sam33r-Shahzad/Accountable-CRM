@@ -579,11 +579,25 @@ def stand_in_openrouter(monkeypatch) -> StandInModel:
     return model
 
 
+@contextmanager
+def copilot_set_up(app: FastAPI) -> Generator[None]:
+    """The app's Copilot set up with a made-up key. The app's state is put back by hand,
+    because MonkeyPatch deletes a Starlette State attribute rather than restoring it."""
+    before = app.state.copilot
+    app.state.copilot = settings.Copilot(key="stand-in-key", model="openrouter/free")
+    yield
+    app.state.copilot = before
+
+
 @pytest.fixture
 def copilot_model(local_app, stand_in_openrouter) -> Iterator[StandInModel]:
-    """The local copy's Copilot, set up with a made-up key and talking to the stand-in. The app's state is
-    put back by hand, because MonkeyPatch deletes a Starlette State attribute rather than restoring it."""
-    before = local_app.state.copilot
-    local_app.state.copilot = settings.Copilot(key="stand-in-key", model="openrouter/free")
-    yield stand_in_openrouter
-    local_app.state.copilot = before
+    """The local copy's Copilot, talking to the stand-in."""
+    with copilot_set_up(local_app):
+        yield stand_in_openrouter
+
+
+@pytest.fixture
+def shared_copilot_model(shared_app, stand_in_openrouter) -> Iterator[StandInModel]:
+    """The shared app's Copilot, talking to the stand-in."""
+    with copilot_set_up(shared_app):
+        yield stand_in_openrouter

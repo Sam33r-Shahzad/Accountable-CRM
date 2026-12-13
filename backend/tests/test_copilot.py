@@ -2,14 +2,20 @@
 
 import asyncio
 import json
+import threading
 from typing import Any
 
 import httpx
 import pytest
-from accountable import users
+from accountable import db, users
 from accountable.copilot import run, tools
-from conftest import THIS_COMPUTER, local_token
+from accountable.crm import rules
+from accountable.crm.routers import deals
+from accountable.crm.tables import deals as deals_table
+from conftest import LOCAL, SUPABASE_PERSON, THIS_COMPUTER, bearer, local_token
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import update
 from starlette.requests import Request
 
 ALEX = users.TEAMMATES[0]
@@ -509,3 +515,114 @@ def test_winning_a_deal_through_the_copilot_posts_nothing_to_the_books(api, copi
     copilot_model.says("Done.")
     decided(api, card, True)
     assert api.get("/api/books/entries").json()["total"] == 0
+
+
+# --- A route that breaks, a page's save on its way, and the shared app ---
+
+
+def broken(*_args: Any, **_kwargs: Any) -> Any:
+    raise RuntimeError("the database went away")
+
+
+def test_a_read_whose_route_breaks_shows_failed_and_the_model_is_told(api, copilot_model, make, monkeypatch):
+    deal = make.deal("Northwind renewal")
+    monkeypatch.setattr(deals, "_detail", broken)
+    copilot_model.says([("read_deal", {"deal_id": deal})], "I couldn't read that deal.")
+    reply = ask(api)
+    assert reply.status_code == 200
+    assert chips(reply) == ["failed"]
+    assert reply.json()["messages"][1]["content"] == "Something went wrong."
+    assert copilot_model.requests[1]["messages"][-1]["content"] == "Something went wrong."
+
+
+def test_a_confirmed_change_whose_route_breaks_shows_failed_and_changes_nothing(
+    api, copilot_model, make, deal_row, monkeypatch
+):
+    deal = make.deal("Northwind renewal", stage="negotiation", probability=70)
+    first = move_card(api, copilot_model, deal)
+    monkeypatch.setattr(rules, "change_stage", broken)
+    copilot_model.says("That didn't go through.")
+    reply, _ = decided(api, first, True)
+    assert reply.status_code == 200
+    assert chips(reply) == ["failed"]
+    assert reply.json()["changed"] is False
+    assert reply.json()["messages"][-1]["content"] == "That didn't go through."
+    assert deal_row(deal).stage == "negotiation"
+
+
+def test_a_change_confirmed_while_a_pages_save_is_on_its_way_waits_for_it_then_both_finish(
+    api, copilot_model, make, deal_row
+):
+    deal = make.deal("Northwind renewal", stage="negotiation", probability=70)
+    first = move_card(api, copilot_model, deal)
+    copilot_model.says("Done.")
+    saving, saved = threading.Event(), threading.Event()
+    replies: list[Any] = []
+
+    def pages_save() -> None:
+        with db.writing() as conn:
+            conn.execute(update(deals_table).where(deals_table.c.id == deal).values(name="Northwind renewal 2027"))
+            saving.set()
+            saved.wait(10)
+
+    def confirm() -> None:
+        replies.append(decided(api, first, True)[0])
+
+    page = threading.Thread(target=pages_save, daemon=True)
+    page.start()
+    assert saving.wait(10)
+    copilot = threading.Thread(target=confirm, daemon=True)
+    copilot.start()
+    copilot.join(0.5)
+    assert copilot.is_alive(), "the Copilot's change went ahead while the page's save held the write lock"
+    saved.set()
+    page.join(10)
+    copilot.join(10)
+    assert not page.is_alive() and not copilot.is_alive(), "something is waiting on itself"
+    [reply] = replies
+    assert chips(reply) == ["done"]
+    row = deal_row(deal)
+    assert (row.name, row.stage, row.updated_by) == ("Northwind renewal 2027", "won", ALEX.id)
+
+
+def chat_client(app: FastAPI, token: str) -> TestClient:
+    """The shared app's Copilot asked from an address that isn't this computer, as the browser does through Render."""
+    return TestClient(app, base_url=LOCAL, headers=bearer(token), client=("203.0.113.5", 4000))
+
+
+def test_the_shared_apps_copilot_reads_and_confirms_a_change_as_the_supabase_person(
+    database, shared_app, supabase, shared_copilot_model, make, deal_row
+):
+    chat = chat_client(shared_app, supabase.token())
+    deal = make.deal("Northwind renewal", stage="negotiation", probability=70)
+    shared_copilot_model.says([("read_deal", {"deal_id": deal})], "It's in Negotiation.")
+    read = ask(chat)
+    assert chips(read) == ["done"]
+    assert json_of(read.json()["messages"][1])["name"] == "Northwind renewal"
+    first = move_card(chat, shared_copilot_model, deal)
+    assert first.json()["pending"]["summary"] == "Move Northwind renewal from Negotiation to Won"
+    shared_copilot_model.says("Done.")
+    reply, _ = decided(chat, first, True)
+    assert (chips(reply), reply.json()["changed"]) == (["done"], True)
+    row = deal_row(deal)
+    assert (row.stage, row.updated_by) == ("won", SUPABASE_PERSON["id"])
+
+
+def test_the_shared_apps_copilot_refuses_a_token_from_another_project(
+    database, shared_app, supabase, shared_copilot_model
+):
+    reply = ask(chat_client(shared_app, supabase.token(elsewhere=True)))
+    assert reply.status_code == 401
+    assert shared_copilot_model.requests == []
+
+
+def test_text_the_database_cant_store_is_refused_anywhere_in_the_conversation(api, copilot_model):
+    nul = "Which deals\x00 close?"
+    asked = {"role": "assistant", "content": "", "tool_calls": [{"id": "c", "name": "read_deal", "arguments": {}}]}
+    for conversation in [
+        [{"role": "user", "content": nul}],
+        [QUESTION, {"role": "assistant", "content": nul}, QUESTION],
+        [QUESTION, asked, {"role": "tool", "tool_call_id": "c", "chip": "done", "content": nul}, QUESTION],
+    ]:
+        assert ask(api, *conversation).status_code == 422
+    assert copilot_model.requests == []

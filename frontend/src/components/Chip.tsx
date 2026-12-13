@@ -10,6 +10,7 @@ const TONES = {
   quiet: "bg-page text-muted in-[tr:hover]:bg-panel",
   quietOnPage: "bg-panel text-muted",
   archived: "bg-archived text-ink",
+  bare: "text-muted",
 };
 
 export type ChipTone = keyof typeof TONES;

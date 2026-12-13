@@ -8,7 +8,9 @@ import { balancesReply } from "./books/test-balance";
 import { pageReply } from "./books/profit/test-profit";
 import { cashFlowReply, quietMonths } from "./cashflow/test-cash-flow";
 import { todayIso } from "./lib/dates";
+import { endSession } from "./lib/session";
 import { THEME_KEY } from "./lib/theme";
+import { SET_UP, answered, reply } from "./copilot/test-copilot";
 import { META, mockApi, startSignedIn, user, type Call } from "./test-utils";
 
 const SEARCH_BOX = "Search organizations, contacts, deals and products";
@@ -202,6 +204,8 @@ beforeEach(() => {
     "GET /cash-flow": NO_CASH_FLOW,
     "GET /invoices/money": NO_INVOICE_MONEY,
     "GET /bills/dashboard": NO_MONEY,
+    "GET /copilot": SET_UP,
+    "POST /copilot/chat": reply([answered("Two deals close this month.")]),
   });
 });
 
@@ -675,5 +679,50 @@ describe("the app, signed in", () => {
 
     expect((await heading()).textContent).toBe("Contacts");
     expect(window.location.pathname).toBe("/contacts");
+  });
+});
+
+describe("the Copilot", () => {
+  const copilotButton = () => screen.queryByRole("button", { name: /^(Open|Close) Copilot$/ });
+
+  it("has no button on the sign-in screen", async () => {
+    render(<App />);
+    await signInScreen();
+    expect(copilotButton()).toBeNull();
+    expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
+  });
+
+  it("has its button on a signed-in page, and keeps the sidebar and its conversation across pages", async () => {
+    startSignedIn();
+    visit("/");
+    render(<App />);
+    await heading();
+    await user().click(await screen.findByRole("button", { name: "Open Copilot" }));
+    await user().type(await screen.findByRole("textbox", { name: "Ask the Copilot" }), "Which deals close?{Enter}");
+    expect(await screen.findByText("Two deals close this month.")).toBeTruthy();
+
+    visit("/no/such/page");
+
+    expect((await heading()).textContent).not.toBe("Dashboard");
+    expect(screen.getByText("Two deals close this month.")).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Copilot" })).toBeTruthy();
+  });
+
+  it("ends the conversation when the session ends, so the next person starts with none", async () => {
+    startSignedIn();
+    visit("/");
+    render(<App />);
+    await heading();
+    await user().click(await screen.findByRole("button", { name: "Open Copilot" }));
+    await user().type(await screen.findByRole("textbox", { name: "Ask the Copilot" }), "Which deals close?{Enter}");
+    await screen.findByText("Two deals close this month.");
+
+    act(() => endSession("Your session has ended. Sign in again."));
+    await user().click(await signInScreen());
+    await heading();
+    await user().click(await screen.findByRole("button", { name: "Open Copilot" }));
+
+    expect(await screen.findByText(/^Ask about your deals/)).toBeTruthy();
+    expect(screen.queryByText("Two deals close this month.")).toBeNull();
   });
 });

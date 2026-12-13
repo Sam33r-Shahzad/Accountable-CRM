@@ -58,3 +58,35 @@ def _postgres_url(value: str) -> URL:
 
 def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+COPILOT_KEY = "OPENROUTER_API_KEY"
+COPILOT_MODEL = "OPENROUTER_MODEL"
+DEFAULT_MODEL = "openrouter/free"
+COPILOT_URL = "ACCOUNTABLE_OPENROUTER_URL"
+DEFAULT_URL = "https://openrouter.ai/api/v1"
+
+
+@dataclass(frozen=True)
+class Copilot:
+    """The Copilot's OpenRouter settings. The key is left out when printed, so it can't reach a log."""
+
+    key: str
+    model: str
+    url: str = DEFAULT_URL
+    """OpenRouter's API, or the end-to-end tests' stand-in when they set ACCOUNTABLE_OPENROUTER_URL."""
+
+    def __repr__(self) -> str:
+        return f"Copilot(model={self.model!r}, url={self.url!r})"
+
+
+def copilot() -> Copilot | None:
+    """The Copilot's settings, or None without a key. They never change which copy runs (C8, I19)."""
+    key = os.environ.get(COPILOT_KEY, "").strip()
+    if not key:
+        return None
+    return Copilot(
+        key=key,
+        model=os.environ.get(COPILOT_MODEL, "").strip() or DEFAULT_MODEL,
+        url=os.environ.get(COPILOT_URL, "").strip().rstrip("/") or DEFAULT_URL,
+    )

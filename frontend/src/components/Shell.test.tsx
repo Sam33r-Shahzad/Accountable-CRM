@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,14 +27,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function openAt(path: string) {
+function openAt(path: string, aside?: ReactNode) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: queryDefaults })}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route
             element={
-              <Shell sections={SECTIONS} search={<input aria-label="The search box" />} menuLinks={MENU_LINKS} />
+              <Shell
+                sections={SECTIONS}
+                search={<input aria-label="The search box" />}
+                menuLinks={MENU_LINKS}
+                aside={aside}
+              />
             }
           >
             <Route path="/" element={<p>The dashboard page</p>} />
@@ -149,5 +155,17 @@ describe("the top bar", () => {
 
     expect(screen.getByRole("main").textContent).toBe("The products page");
     expect(currentSections()).toEqual(["Products"]);
+  });
+});
+
+describe("the aside", () => {
+  it("is drawn after the top bar and outside it, before the page, so the bar's only button is still the menu", async () => {
+    openAt("/", <button type="button">Open Copilot</button>);
+    const bar = screen.getByRole("banner");
+    const menuButton = await within(bar).findByRole("button", { name: "Menu for Alex Rivera" });
+    const aside = screen.getByRole("button", { name: "Open Copilot" });
+    expect(bar.contains(aside)).toBe(false);
+    expect(within(bar).getAllByRole("button")).toEqual([menuButton]);
+    expect(inPageOrder({ main: screen.getByRole("main"), aside, bar })).toEqual(["bar", "aside", "main"]);
   });
 });

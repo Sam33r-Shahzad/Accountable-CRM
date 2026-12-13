@@ -30,7 +30,18 @@ def names(path: Path, area: str) -> bool:
 
 
 def test_the_areas_are_found():
-    assert AREAS == ["aging", "bills", "books", "cashflow", "company", "crm", "invoices", "products", "quotes"]
+    assert AREAS == [
+        "aging",
+        "bills",
+        "books",
+        "cashflow",
+        "company",
+        "copilot",
+        "crm",
+        "invoices",
+        "products",
+        "quotes",
+    ]
 
 
 def imported_areas(source: str) -> set[tuple[str, str]]:
@@ -193,6 +204,21 @@ def test_the_aged_balances_import_only_tables_of_crm_invoices_and_bills():
         if area != "aging"
     }
     assert found == {("crm", "tables"), ("invoices", "tables"), ("bills", "tables")}
+
+
+def test_the_copilot_imports_no_other_area():
+    """It reads and changes the other areas only through their routes, never their tables or rules (I9)."""
+    found = {
+        (area, module)
+        for path in sources()
+        if area_of(path) == "copilot"
+        for area, module in imported_areas(path.read_text())
+        if area != "copilot"
+    }
+    assert found == set()
+    assert later_area_may_import("crm", "tables", "copilot") is True, (
+        "the general rule allows it, so this test is the one that refuses it"
+    )
 
 
 def test_the_cash_flow_imports_no_area_but_company():

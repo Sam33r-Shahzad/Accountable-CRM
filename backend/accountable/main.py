@@ -37,6 +37,8 @@ from accountable.cashflow import schemas as cashflow_schemas
 from accountable.company import router as company_settings
 from accountable.company import schemas as company_schemas
 from accountable.company.documents import Numbered
+from accountable.copilot import router as copilot_router
+from accountable.copilot import schemas as copilot_schemas
 from accountable.crm import cash as crm_cash
 from accountable.crm import schemas as crm_schemas
 from accountable.crm import search as crm_search
@@ -121,6 +123,8 @@ AREAS = [
     Area(routers=[cashflow.router], messages=cashflow_schemas.FIELD_MESSAGES),
     Area(routers=[books_router.router], messages=books_schemas.FIELD_MESSAGES),
     Area(routers=[aging_router.router], messages=aging_schemas.FIELD_MESSAGES),
+    # The Copilot keeps nothing and holds nothing: its tools are the routes above, run as the person (I9).
+    Area(routers=[copilot_router.router], messages=copilot_schemas.FIELD_MESSAGES),
 ]
 
 
@@ -143,6 +147,7 @@ def make_app(
     app.state.cash = [area.cash for area in AREAS if area.cash is not None]
     app.state.numbered = [numbered for area in AREAS for numbered in area.numbered]
     app.state.labels = {kind: names for area in AREAS for kind, names in area.labels.items()}
+    app.state.copilot = settings.copilot()
 
     app.middleware("http")(_json_only)
     app.add_middleware(BodyLimit)

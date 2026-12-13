@@ -1233,3 +1233,29 @@ The books are now visible. Every invoice, payment and bill shows an Accounting p
 - The Journal's default order within one day is the newest posted first (J17: a reversal above the entry it cancels), not oldest as before. `test_books_reads.py` changed to match. The spec's `backend.md` entry for `/books/entries` now says so.
 - `GET /books/entries` also accepts `kind=bill_payment`, and each ledger line carries its `kind` and `event`, and the reply the date of the newest line, as the spec lists.
 - `test_every_route.py` treats the ledger's `{key}` as an account key (404 when unknown), not a record id.
+
+## Copilot: build
+
+The Copilot is built, following `docs/changes/copilot/plan.md`. A round button at the bottom right of every signed-in screen opens a sidebar where you ask about the records in plain English. Every tool it calls shows as a row with its chip. Reads run at once. CRM changes wait for Confirm on a card. Anything that moves money, posts to the books, changes quotes, invoices, bills, products or the settings, or deletes is blocked with words saying where to do it instead. `docs/specs/copilot.md` has the detail.
+
+### Turning it on
+
+- Put `OPENROUTER_API_KEY` in `.env`, or in the shell, and start the app with `npm run dev` or `npm start`. Without it the button is still there, and the sidebar says the Copilot isn't set up.
+- `OPENROUTER_MODEL` chooses the model. It defaults to `openrouter/free`, OpenRouter's router across its free models that take tools. Free models are rate limited and vary in how well they use tools. If answers are poor or often busy, name a paid model that supports tool calling, such as one from OpenRouter's tool-calling list.
+- On Render, set both in the dashboard. `render.yaml` lists them with `sync: false`.
+- What you ask, and the records the Copilot reads to answer it, are sent to OpenRouter and the model's provider. The sidebar says so under the question box. With a free model, the provider may keep or train on them, so pick a model whose terms suit the data.
+
+### What changed
+
+- **Backend.** A new area, `copilot/` (`tools.py`, `run.py`, `openrouter.py`, `router.py`, `prompt.py`, `schemas.py`), with `GET /api/copilot` and `POST /api/copilot/chat`. `settings.copilot()` reads the two settings, and `ACCOUNTABLE_OPENROUTER_URL`, which only the end-to-end tests set. `httpx` moved from the dev dependencies to the app's, at the same version. `GET /api/activities/{id}` is new, so a card for an activity can show its description.
+- **Frontend.** `frontend/src/copilot/`, handed to the shell as its new `aside`. The shared `Chip` gained a `bare` tone for Cancelled.
+- **Scripts.** `npm run dev` and `npm start` pass the two settings from `.env` to the backend, and nothing else from the file. Every test run leaves them out, and pytest refuses to start if `OPENROUTER_API_KEY` is set. Each Playwright worker gets a fifth port, for `scripts/copilot-model.mjs`, the stand-in model its backend talks to.
+- **Tests.** `test_copilot.py`, `test_openrouter.py`, new cases in `test_settings.py`, `test_layout.py` and `test_records_api.py`, the four test files in `frontend/src/copilot/`, new cases in `Shell.test.tsx`, `App.test.tsx`, `layout.test.ts`, `setup.test.mjs`, `start.test.mjs` and `test-plan.test.mjs`, and `e2e/copilot.spec.ts`, with the keyboard-order changes in `menu.spec.ts` and `quality.spec.ts`. Each new test was made to fail on a broken copy of the code first.
+
+### Where the build departed from the plan
+
+- `POST /copilot/chat` needed no entry in `test_every_route.py`'s `SAMPLE_BODIES`, which only feeds routes with an id in the path. The every-route checks cover it as they are.
+- Two more tests in `quality.spec.ts` (the Company settings and invoice draft forms, which tab on from the menu button) now expect the Copilot's button first. The plan named only the tests at lines 200 and 222.
+- `GET /api/activities/{id}` and the `read_activity` tool are new. Without them, the card for marking a follow-up done couldn't name the activity.
+- The sidebar stays mounted while closed, `inert` and hidden, so what's typed in its box stays. Escape closes it through a document listener that checks focus is inside it, because the accessibility rules don't allow a key handler on the `aside`.
+- In the backend tests, the Copilot's settings on `app.state` are set and put back by hand, because pytest's `monkeypatch` deletes a Starlette `State` attribute on undo rather than restoring it.

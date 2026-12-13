@@ -15,6 +15,7 @@ import { CashFlowRow } from "./cashflow/CashFlowRow";
 import { Bill } from "./bills/pages/Bill";
 import { Bills } from "./bills/pages/Bills";
 import { SettingsPage } from "./company/SettingsPage";
+import { Copilot } from "./copilot";
 import { Icon } from "./components/Icon";
 import { MissingRecord } from "./components/MissingRecord";
 import { MoneySection } from "./components/MoneySection";
@@ -100,7 +101,9 @@ const MENU_LINKS = [ACCOUNTING_LINKS];
 
 function AppShell() {
   useMeta();
-  return <Shell sections={SECTIONS} search={<Search groups={SEARCH_GROUPS} />} menuLinks={MENU_LINKS} />;
+  return (
+    <Shell sections={SECTIONS} search={<Search groups={SEARCH_GROUPS} />} menuLinks={MENU_LINKS} aside={<Copilot />} />
+  );
 }
 
 const router = createBrowserRouter([

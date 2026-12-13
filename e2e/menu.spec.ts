@@ -133,6 +133,11 @@ test("the menu button can be reached by Tab, shows a focus ring, and its menu wo
   await expect(menuButton(page)).toBeFocused();
   await expect(menuButton(page)).toHaveCSS("outline-color", FOCUS.light);
   await expect(menuButton(page)).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Open Copilot" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Open Copilot" })).toHaveCSS("outline-color", FOCUS.light);
+  await page.keyboard.press("Shift+Tab");
+  await expect(menuButton(page)).toBeFocused();
 
   await page.keyboard.press("Enter");
   await expect(menu(page).getByRole("menuitemradio", { name: "Light" })).toBeFocused();

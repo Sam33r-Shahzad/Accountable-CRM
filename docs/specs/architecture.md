@@ -79,8 +79,9 @@ scripts/
   test-runs.mjs                   lets the test runs on one computer share it: slots, the two turns to go and their queue, who's busy, and the speed tests' turn
   test-servers.mjs                starts one backend and one Vite server for each Playwright worker, each backend pointed
                                   at the stand-in model below
-  copilot-model.mjs               the end-to-end tests' stand-in for OpenRouter, on a local port, which plays back the
-                                  replies and tool calls each test scripts, Node built-ins only
+  copilot-model.mjs               the end-to-end tests' stand-in for OpenRouter, on the worker's fifth port, which
+                                  plays back the replies, tool calls and failures each test scripts, takes only the
+                                  made-up key, and says what the backend sent it, Node built-ins only
   test-report.mjs                 turns what each test runner wrote into the summary that ends npm test
   agent-check-on-stop.mjs         the coding agent's hook that runs npm run check:quick when it finishes a turn
   agent-guard-env.mjs             the coding agent's hook that stops any edit to .env
@@ -93,7 +94,8 @@ scripts/
 backend/accountable/
   main.py                         app, trusted hosts, the sign-in check, JSON-only check, startup, the list of areas
                                   with each one's routes, messages, search kinds, holds and cash, and the built
-                                  frontend in the shared app. It hands the Copilot the app, so its tools can run the
+                                  frontend in the shared app. It reads the Copilot's settings once, onto the app's
+                                  state, and the Copilot's routes take the app from the request, so its tools run the
                                   app's own routes
   settings.py                     which copy runs, from DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (C8),
                                   and the Copilot's OPENROUTER_API_KEY and OPENROUTER_MODEL, which don't change which
@@ -358,9 +360,9 @@ frontend/src/
     CashFlowChart.tsx             the bars, the balance line and the likely deals' band, with Recharts
     MonthDialog.tsx               what's expected in a month, with links to each invoice, bill and deal
     test-cash-flow.ts             the cash flow's tests' replies, for a today of Nov 5, 2026, and the chart's size
-  copilot/                        the Copilot sidebar, a later area that imports no other area, which App.tsx puts
-                                  inside the signed-in app so its conversation lasts across pages and ends with the
-                                  session (I2, I3)
+  copilot/                        the Copilot sidebar, a later area that imports no other area, which App.tsx hands
+                                  the shell, inside the signed-in app, so its conversation lasts across pages and ends
+                                  with the session (I2, I3)
     queries.ts                    its types, GET /copilot, and sending the conversation through lib/api.ts
     useConversation.ts            the conversation in memory, never in storage: the questions, the answers, each tool
                                   call and its chip, the card waiting, sending again on Try again, and New conversation
@@ -369,6 +371,8 @@ frontend/src/
                                   the line about OpenRouter
     ToolCall.tsx                  one tool call's row, its chip, and what it was asked and what came back when opened
     ConfirmCard.tsx               a change waiting to be confirmed: its fields now and after, Confirm and Cancel
+    index.tsx                     Copilot, the button and the sidebar together, which App.tsx hands the shell as its
+                                  aside, holding whether it's open and what's typed
     test-copilot.ts               the tests' replies, a tool call of each kind, and a conversation with a card waiting
 frontend/dist/                    the built frontend, from npm start and Render, git-ignored
 e2e/

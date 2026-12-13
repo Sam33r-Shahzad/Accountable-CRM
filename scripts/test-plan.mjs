@@ -8,12 +8,15 @@ export const MAX_RUNS = 16;
 
 export const TURNS = 2;
 
+// The made-up OpenRouter key each worker's backend gets, which only its stand-in model takes.
+export const STAND_IN_KEY = "stand-in-key";
+
 const WORKERS_PER_CORE = 0.6;
 const GB_PER_WORKER = 1;
 const GB_SET_ASIDE = 4;
 
 const FIRST_PORT = 20000;
-const PORTS_PER_WORKER = 4;
+const PORTS_PER_WORKER = 5;
 
 const FIRST_WORKER_PORT = FIRST_PORT + 1 + MAX_RUNS;
 const FIRST_TURN_PORT = FIRST_WORKER_PORT + MAX_RUNS * MAX_WORKERS * PORTS_PER_WORKER;
@@ -40,7 +43,7 @@ export function chooseWorkers({ cores, memoryGb, requested, otherRuns = 0 }) {
 
 function portsFor(slot, worker) {
   const first = FIRST_WORKER_PORT + (slot * MAX_WORKERS + worker) * PORTS_PER_WORKER;
-  return { webPort: first, apiPort: first + 1, copyWebPort: first + 2, copyApiPort: first + 3 };
+  return { webPort: first, apiPort: first + 1, copyWebPort: first + 2, copyApiPort: first + 3, modelPort: first + 4 };
 }
 
 export function stackFor({ slot, worker, database }) {

@@ -9,9 +9,15 @@ import { UserMenu, type MenuGroup } from "./UserMenu";
 
 export type Section = { to: string; label: string; icon: ReactNode };
 
-type Props = { sections: Section[]; search: ReactNode; menuLinks: MenuGroup[] };
+type Props = {
+  sections: Section[];
+  search: ReactNode;
+  menuLinks: MenuGroup[];
+  /** Drawn after the top bar, outside it, such as the Copilot's button and sidebar. */
+  aside?: ReactNode;
+};
 
-export function Shell({ sections, search, menuLinks }: Props) {
+export function Shell({ sections, search, menuLinks, aside }: Props) {
   const today = useToday();
   return (
     <div className="flex min-h-screen flex-col">
@@ -40,6 +46,7 @@ export function Shell({ sections, search, menuLinks }: Props) {
           <UserMenu groups={menuLinks} />
         </div>
       </header>
+      {aside}
       <ConnectionMessage />
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />

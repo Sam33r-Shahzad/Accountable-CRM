@@ -601,3 +601,14 @@ def test_a_deleted_records_id_is_never_used_again(api, make):
         first = api.post(route, json=body).json()["id"]
         assert api.delete(f"{route}/{first}").status_code == 204
         assert api.post(route, json=body).json()["id"] > first, route
+
+
+def test_an_activity_can_be_read_on_its_own(api, make):
+    activity = make.activity(deal_id=make.deal(), description="Call about the renewal", follow_up_date=TODAY)
+    body = api.get(f"{ACTIVITIES}/{activity}").json()
+    assert (body["description"], body["follow_up_date"], body["follow_up_done"]) == (
+        "Call about the renewal",
+        TODAY.isoformat(),
+        False,
+    )
+    assert api.get(f"{ACTIVITIES}/999").status_code == 404

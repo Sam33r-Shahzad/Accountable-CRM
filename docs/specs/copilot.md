@@ -27,7 +27,7 @@ The Copilot is a sidebar that can be opened beside any page once signed in. Peop
 
 | Kind | What happens | Tools |
 |---|---|---|
-| Read | Runs at once, with no question asked | Search; read organizations, contacts, deals and products, as a list or one record; a record's timeline; the dashboard; quotes, invoices and bills, as a list or one; the Money section's figures; the cash flow and a month's expected list; the books' balances, monthly totals, entries and an account's ledger; Profit and loss and the entries behind a figure; either view of Aged balances; the company settings |
+| Read | Runs at once, with no question asked | Search; read organizations, contacts, deals and products, as a list or one record; one activity; a record's timeline; the dashboard; quotes, invoices and bills, as a list or one; the Money section's figures; the cash flow and a month's expected list; the books' balances, monthly totals, entries and an account's ledger; Profit and loss and the entries behind a figure; either view of Aged balances; the company settings |
 | Confirm | Shows what will change and waits for the person to confirm or cancel | Move a deal to another stage; add or edit an organization, a contact or a deal; add or edit an activity, marking a follow-up done included |
 | Blocked | Refused by the backend whatever the model or the conversation asks, with words saying the Copilot isn't allowed to and where in the app the person can do it | Mark a bill paid or unpaid; add, edit or delete a bill; record or delete a payment; start, change, issue, void or delete an invoice; add, change, send, accept, decline or copy a quote; add, edit, archive or restore a product; change the company settings; delete any record |
 

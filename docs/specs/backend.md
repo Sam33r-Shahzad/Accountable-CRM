@@ -372,6 +372,7 @@ All routes are under `/api` and use JSON. Every route needs a valid token in the
 | `/deals`, `/deals/{id}` and so on | The same set of routes |
 | `POST /deals/{id}/move` | Body: `stage`, `before_deal_id` (null for the end of the column). Returns the deal and what else changed. |
 | `POST /activities` | Add, with `contact_id` or `deal_id` |
+| `GET /activities/{id}` | One activity, which the Copilot reads for a change's card |
 | `PATCH /activities/{id}` | Edit, including marking a follow-up done |
 | `DELETE /activities/{id}` | Delete |
 | `GET /dashboard` | Everything on the dashboard, in one reply |

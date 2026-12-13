@@ -12,6 +12,7 @@ import os
 import secrets
 import shutil
 import time
+import uuid
 from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -44,6 +46,12 @@ def _check_database_path() -> None:
         pytest.exit(
             f"Refusing to run with {', '.join(shared)} set: the tests must never reach the shared app's data. "
             "Run them with npm test, which leaves the shared app's settings out.",
+            returncode=2,
+        )
+    if os.environ.get("OPENROUTER_API_KEY", "").strip():
+        pytest.exit(
+            "Refusing to run with OPENROUTER_API_KEY set: the tests must never reach OpenRouter. "
+            "Run them with npm test, which leaves the Copilot's settings out.",
             returncode=2,
         )
     path = os.environ.get("ACCOUNTABLE_DB")
@@ -518,3 +526,64 @@ def billing(api, make) -> Billing:
 def open_deal(billing, make) -> int:
     """A deal in Proposal for Harbor & Pine, with Sam Carter as its main contact, which can take quotes."""
     return make.deal("Renewal", stage="proposal", organization_id=billing.organization, main_contact_id=billing.contact)
+
+
+class StandInModel:
+    """Stands in for OpenRouter, playing back what each test scripts and keeping each request it was sent."""
+
+    def __init__(self) -> None:
+        self.replies: list[Any] = []
+        self.requests: list[dict[str, Any]] = []
+        self.headers: list[httpx.Headers] = []
+        self.waits: list[float] = []
+
+    def says(self, *replies: Any) -> None:
+        """Each reply is a message, a list of (tool name, arguments) calls, an httpx.Response or an exception."""
+        self.replies.extend(replies)
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(json.loads(request.content))
+        self.headers.append(request.headers)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        if isinstance(reply, httpx.Response):
+            return reply
+        if isinstance(reply, str):
+            reply = {"role": "assistant", "content": reply}
+        elif isinstance(reply, list):
+            reply = {"role": "assistant", "content": None, "tool_calls": [tool_call(*call) for call in reply]}
+        return httpx.Response(200, json={"choices": [{"message": reply}]})
+
+
+def tool_call(name: str, arguments: dict[str, Any] | None = None, call_id: str | None = None) -> dict[str, Any]:
+    return {
+        "id": call_id or f"call_{name}_{uuid.uuid4().hex[:8]}",
+        "type": "function",
+        "function": {"name": name, "arguments": json.dumps(arguments or {})},
+    }
+
+
+@pytest.fixture
+def stand_in_openrouter(monkeypatch) -> StandInModel:
+    """OpenRouter stood in for, with no waiting between tries."""
+    from accountable.copilot import openrouter
+
+    model = StandInModel()
+
+    async def no_wait(seconds: float) -> None:
+        model.waits.append(seconds)
+
+    monkeypatch.setattr(openrouter, "transport", httpx.MockTransport(model.handle))
+    monkeypatch.setattr(openrouter, "sleep", no_wait)
+    return model
+
+
+@pytest.fixture
+def copilot_model(local_app, stand_in_openrouter) -> Iterator[StandInModel]:
+    """The local copy's Copilot, set up with a made-up key and talking to the stand-in. The app's state is
+    put back by hand, because MonkeyPatch deletes a Starlette State attribute rather than restoring it."""
+    before = local_app.state.copilot
+    local_app.state.copilot = settings.Copilot(key="stand-in-key", model="openrouter/free")
+    yield stand_in_openrouter
+    local_app.state.copilot = before

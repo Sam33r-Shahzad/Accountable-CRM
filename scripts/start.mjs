@@ -1,9 +1,21 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 
-import { ROOT, SHARED_SETTINGS, localEnv, runSync, setup, start, stop, stopIfTaken, waitUntilReady } from "./setup.mjs";
+import {
+  ROOT,
+  SHARED_SETTINGS,
+  copilotSettings,
+  envFileText,
+  localEnv,
+  runSync,
+  setup,
+  start,
+  stop,
+  stopIfTaken,
+  waitUntilReady,
+} from "./setup.mjs";
 
 export const PORT = 8000;
 
@@ -31,6 +43,11 @@ export function buildEnv(settings, shell = process.env) {
   };
 }
 
+// The backend's environment: the shell, the three settings, and the Copilot's two from the shell or .env (C10).
+export function backendEnv(settings, shell = process.env, fileText = "") {
+  return { ...shell, ...settings, ...copilotSettings(shell, fileText) };
+}
+
 export function backendCommand(host, port) {
   return [
     "run",
@@ -47,8 +64,7 @@ export function backendCommand(host, port) {
 }
 
 function settingsOrStop() {
-  const envFile = path.join(ROOT, ".env");
-  const { settings, missing } = readSettings(process.env, existsSync(envFile) ? readFileSync(envFile, "utf8") : "");
+  const { settings, missing } = readSettings(process.env, envFileText());
   if (missing.length > 0) stop(missingMessage(missing));
   return settings;
 }
@@ -69,7 +85,9 @@ async function main() {
   build(settings);
 
   console.log("Starting the shared app. The first start against an empty database also adds the sample data.");
-  const server = start("uv", backendCommand("127.0.0.1", PORT), { env: { ...process.env, ...settings } });
+  const server = start("uv", backendCommand("127.0.0.1", PORT), {
+    env: backendEnv(settings, process.env, envFileText()),
+  });
   let running = true;
   server.on("exit", (code) => {
     running = false;

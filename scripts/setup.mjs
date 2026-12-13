@@ -1,8 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const MIN_NODE_MAJOR = 24;
@@ -11,8 +12,16 @@ export const LOCKFILE_MARGIN_MS = 2000;
 
 export const SHARED_SETTINGS = ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"];
 
+// The Copilot's settings (I19). Only npm run dev and npm start pass them on, never the test commands (C9).
+export const COPILOT_SETTINGS = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL"];
+
+// Set only by the end-to-end tests, to point the backend at their stand-in model.
+export const COPILOT_TEST_URL = "ACCOUNTABLE_OPENROUTER_URL";
+
 const LEFT_OUT_LOCALLY = new Set([
   ...SHARED_SETTINGS,
+  ...COPILOT_SETTINGS,
+  COPILOT_TEST_URL,
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_PUBLISHABLE_KEY",
   "UV_ENV_FILE",
@@ -45,6 +54,23 @@ export function afterFailedInstall(hasNodeModules) {
 
 export function localEnv(env = process.env) {
   return Object.fromEntries(Object.entries(env).filter(([name]) => !LEFT_OUT_LOCALLY.has(name.toUpperCase())));
+}
+
+// The text of .env, or nothing without one. Only npm start and npm run dev read it.
+export function envFileText(root = ROOT) {
+  const file = path.join(root, ".env");
+  return existsSync(file) ? readFileSync(file, "utf8") : "";
+}
+
+// The Copilot's two settings, from the shell first and then from .env, and nothing else from the file.
+export function copilotSettings(shell = process.env, fileText = "") {
+  const fromFile = parseEnv(fileText);
+  const settings = {};
+  for (const name of COPILOT_SETTINGS) {
+    const value = [shell[name], fromFile[name]].find((candidate) => candidate?.trim());
+    if (value) settings[name] = value.trim();
+  }
+  return settings;
 }
 
 export function isReady(reply) {

@@ -222,7 +222,7 @@ async function tabThrough(page: Page, presses: number) {
 test("every control can be reached by Tab and shows a focus ring", async ({ page }) => {
   await page.goto("/organizations");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  const table = await tabThrough(page, 24);
+  const table = await tabThrough(page, 25);
   for (const name of [
     "A Dashboard",
     "A Deals",
@@ -230,6 +230,7 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
     "A Bills",
     "INPUT Search organizations, contacts, deals and products",
     `BUTTON Menu for ${SIGNED_IN.name}`,
+    "BUTTON Open Copilot",
     "BUTTON Add organization",
     "INPUT Search organizations",
     "BUTTON Name",
@@ -241,19 +242,19 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
 
   await page.goto("/");
   await expect(page.getByTestId("follow-up").first()).toBeVisible();
-  const dashboard = await tabThrough(page, 22);
+  const dashboard = await tabThrough(page, 23);
   expect([...dashboard].some((name) => name.startsWith("INPUT Mark "))).toBe(true);
   expect([...dashboard]).toContain("A Open the pipeline");
 
   await page.goto("/pipeline");
   await expect(page.locator("[data-deal]").first()).toBeVisible();
-  const board = await tabThrough(page, 16);
+  const board = await tabThrough(page, 17);
   expect([...board].some((name) => name.startsWith("BUTTON Add deal to "))).toBe(true);
   expect([...board].some((name) => name.startsWith("A $"))).toBe(true);
 
   await page.goto("/products");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  const products = await tabThrough(page, 21);
+  const products = await tabThrough(page, 22);
   for (const name of ["BUTTON Add product", "INPUT Search products", "INPUT Show archived (2)", "BUTTON Unit price"]) {
     expect([...products], name).toContain(name);
   }
@@ -261,7 +262,7 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
 
   await page.goto("/bills");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  const bills = await tabThrough(page, 28);
+  const bills = await tabThrough(page, 29);
   for (const name of ["BUTTON Add bill", "INPUT Search bills", "BUTTON Total"]) {
     expect([...bills], name).toContain(name);
   }
@@ -369,8 +370,9 @@ test("the Company settings form can be tabbed through in order, with a focus rin
     .getByRole("banner")
     .getByRole("button", { name: `Menu for ${SIGNED_IN.name}` })
     .focus();
-  const reached = [...(await tabThrough(page, 15))];
+  const reached = [...(await tabThrough(page, 16))];
   expect(reached).toEqual([
+    "BUTTON Open Copilot",
     "BUTTON Save settings",
     "INPUT Company name",
     "TEXTAREA Address",
@@ -400,8 +402,9 @@ test("a draft's form can be tabbed through in order, with a focus ring on each b
     .getByRole("banner")
     .getByRole("button", { name: `Menu for ${SIGNED_IN.name}` })
     .focus();
-  const reached = [...(await tabThrough(page, 9))];
+  const reached = [...(await tabThrough(page, 10))];
   expect(reached).toEqual([
+    "BUTTON Open Copilot",
     "BUTTON Delete draft",
     "BUTTON Save draft",
     "BUTTON Issue invoice",

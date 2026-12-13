@@ -33,6 +33,13 @@ def add_activity(body: schemas.ActivityCreate, user: CurrentUser, now: api.Now) 
         return schemas.Activity(**_get(conn, new_id)._mapping)
 
 
+@router.get("/{activity_id}")
+def get_activity(activity_id: api.PathId) -> schemas.Activity:
+    """One activity, which the Copilot reads to show a change's card (I15)."""
+    with db.reading() as conn:
+        return schemas.Activity(**_get(conn, activity_id)._mapping)
+
+
 @router.patch("/{activity_id}")
 def edit_activity(
     activity_id: api.PathId, body: schemas.ActivityUpdate, user: CurrentUser, now: api.Now

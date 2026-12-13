@@ -2,11 +2,12 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 import { ROOT, isReady, localEnv, runSync, start } from "./setup.mjs";
-import { READY, stackFor } from "./test-plan.mjs";
+import { READY, STAND_IN_KEY, stackFor } from "./test-plan.mjs";
 
 const WAIT_MS = 60_000;
 
 const vite = path.join(ROOT, "node_modules", "vite", "bin", "vite.js");
+const model = path.join(ROOT, "scripts", "copilot-model.mjs");
 const workers = Number(process.env.ACCOUNTABLE_TEST_WORKERS);
 const slot = Number(process.env.ACCOUNTABLE_TEST_SLOT);
 const servers = [];
@@ -29,6 +30,9 @@ for (let index = 0; index < workers; index += 1) {
     ACCOUNTABLE_DB: stack.database,
     ACCOUNTABLE_WEB_PORT: String(stack.webPort),
     ACCOUNTABLE_API_PORT: String(stack.apiPort),
+    // The Copilot talks to this worker's stand-in model, never to OpenRouter.
+    OPENROUTER_API_KEY: STAND_IN_KEY,
+    ACCOUNTABLE_OPENROUTER_URL: `http://127.0.0.1:${stack.modelPort}`,
   };
   const apiPort = String(stack.apiPort);
   const backend = [
@@ -44,6 +48,10 @@ for (let index = 0; index < workers; index += 1) {
     "warning",
   ];
   servers.push(
+    {
+      url: `http://127.0.0.1:${stack.modelPort}/health`,
+      child: start(process.execPath, [model, String(stack.modelPort)], { env: localEnv() }),
+    },
     { url: `http://127.0.0.1:${apiPort}/api/meta`, child: start("uv", backend, { env }) },
     {
       url: `http://127.0.0.1:${stack.webPort}/`,

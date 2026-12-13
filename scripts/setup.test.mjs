@@ -1,10 +1,18 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  COPILOT_SETTINGS,
+  COPILOT_TEST_URL,
   LOCKFILE_MARGIN_MS,
   SHARED_SETTINGS,
   afterFailedInstall,
   commandFor,
+  copilotSettings,
+  envFileText,
   isReady,
   localEnv,
   needsInstall,
@@ -144,5 +152,47 @@ describe("localEnv", () => {
     const given = { ...shared };
     localEnv(given);
     expect(given).toEqual(shared);
+  });
+
+  it("leaves out the Copilot's key, its model and the tests' stand-in address, so no test reaches OpenRouter", () => {
+    const copilot = { OPENROUTER_API_KEY: "stand-in-key", OPENROUTER_MODEL: "some/model", [COPILOT_TEST_URL]: "x" };
+    expect(localEnv({ ...copilot, PATH: "/usr/bin" })).toEqual({ PATH: "/usr/bin" });
+    expect(localEnv({ openrouter_api_key: "stand-in-key" })).toEqual({});
+  });
+});
+
+describe("copilotSettings", () => {
+  const file = "OPENROUTER_API_KEY=from-file\nOPENROUTER_MODEL=file/model\nDATABASE_URL=postgresql://x\nOTHER=y";
+
+  it("takes the two settings from .env and nothing else from it", () => {
+    expect(copilotSettings({}, file)).toEqual({ OPENROUTER_API_KEY: "from-file", OPENROUTER_MODEL: "file/model" });
+  });
+
+  it("takes the shell's first, setting by setting", () => {
+    expect(copilotSettings({ OPENROUTER_API_KEY: " from-shell ", PATH: "/usr/bin" }, file)).toEqual({
+      OPENROUTER_API_KEY: "from-shell",
+      OPENROUTER_MODEL: "file/model",
+    });
+  });
+
+  it("gives nothing when neither has them, or they're blank", () => {
+    expect(copilotSettings({}, "")).toEqual({});
+    expect(copilotSettings({ OPENROUTER_API_KEY: " " }, "OPENROUTER_MODEL=")).toEqual({});
+  });
+
+  it("names only the Copilot's two settings", () => {
+    expect(COPILOT_SETTINGS).toEqual(["OPENROUTER_API_KEY", "OPENROUTER_MODEL"]);
+  });
+});
+
+describe("envFileText", () => {
+  let folder;
+  afterEach(() => folder && rmSync(folder, { recursive: true, force: true }));
+
+  it("reads the file in the folder given, and gives nothing without one", () => {
+    folder = mkdtempSync(path.join(tmpdir(), "accountable-env-"));
+    expect(envFileText(folder)).toBe("");
+    writeFileSync(path.join(folder, ".env"), "OPENROUTER_API_KEY=x\n");
+    expect(envFileText(folder)).toBe("OPENROUTER_API_KEY=x\n");
   });
 });

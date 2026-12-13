@@ -64,7 +64,7 @@ function appCode() {
 
 describe("the layout rules", () => {
   it("find every area", () => {
-    expect(AREAS).toEqual(["aging", "bills", "books", "cashflow", "crm", "invoices", "products", "quotes"]);
+    expect(AREAS).toEqual(["aging", "bills", "books", "cashflow", "copilot", "crm", "invoices", "products", "quotes"]);
   });
 
   it("read where each import leads", () => {
@@ -145,6 +145,20 @@ describe("quotes and invoices", () => {
   it("meet in App.tsx, which hands the quote page the invoice controls", () => {
     expect(imported("App.tsx")).toContain("invoices/QuoteInvoice.tsx");
     expect(readFileSync(path.join(SOURCE, "App.tsx"), "utf8")).toContain("<Quote invoice=");
+  });
+});
+
+describe("the Copilot", () => {
+  it("imports no other area, and only App.tsx names it, so it learns of the records only through the backend", () => {
+    const own = appCode().filter((file) => areaOf(file) === "copilot");
+    expect(own).toContain("copilot/CopilotPanel.tsx");
+    const importing = own.flatMap((file) => imported(file));
+    expect(importing).toContain("components/Chip.tsx");
+    expect(importing.filter((target) => ![undefined, "copilot"].includes(areaOf(target)))).toEqual([]);
+    const naming = appCode()
+      .filter((file) => areaOf(file) !== "copilot")
+      .filter((file) => imported(file).some((target) => areaOf(target) === "copilot"));
+    expect(naming).toEqual(["App.tsx"]);
   });
 });
 

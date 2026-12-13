@@ -413,3 +413,19 @@ export async function addIssuedInvoice(request: APIRequestContext, name: string,
   const invoice = await issueInvoice(request, draft.id, { lines: [{ product_id: product.id }] });
   return { ...linked, product, invoice };
 }
+
+/** What this worker's stand-in model does next: an answer, tool calls, or a failure such as a 429. */
+export type ModelStep = string | { calls: [string, Record<string, unknown>][] } | { status: number };
+
+const MODEL_URL = `http://127.0.0.1:${stack.modelPort}`;
+
+/** Scripts this worker's stand-in for OpenRouter, so the test says what the model will do, in order. */
+export async function scriptModel(...steps: ModelStep[]) {
+  const reply = await fetch(`${MODEL_URL}/script`, { method: "POST", body: JSON.stringify({ steps }) });
+  if (!reply.ok) throw new Error(`Scripting the stand-in model failed: ${reply.status}`);
+}
+
+/** What the backend sent the stand-in model since the last script. */
+export async function modelRequests(): Promise<{ messages: { role: string; content: string | null }[] }[]> {
+  return (await fetch(`${MODEL_URL}/requests`)).json();
+}

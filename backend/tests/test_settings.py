@@ -88,3 +88,52 @@ def test_an_address_that_isnt_postgres_stops_without_repeating_it(environment, a
         settings.load()
     assert "DATABASE_URL" in str(stopped.value)
     assert "secret-password" not in str(stopped.value)
+
+
+@pytest.fixture
+def copilot_environment(environment, monkeypatch):
+    for name in (settings.COPILOT_KEY, settings.COPILOT_MODEL, settings.COPILOT_URL):
+        monkeypatch.delenv(name, raising=False)
+    return environment
+
+
+def test_without_a_key_the_copilot_isnt_set_up(copilot_environment):
+    copilot_environment(OPENROUTER_MODEL="some/model")
+    assert settings.copilot() is None
+
+
+def test_a_blank_key_counts_as_none(copilot_environment):
+    copilot_environment(OPENROUTER_API_KEY="   ")
+    assert settings.copilot() is None
+
+
+def test_a_key_without_a_model_uses_the_free_router(copilot_environment):
+    copilot_environment(OPENROUTER_API_KEY=" stand-in-key ", OPENROUTER_MODEL=" ")
+    assert settings.copilot() == settings.Copilot(key="stand-in-key", model="openrouter/free")
+
+
+def test_a_key_with_a_model_uses_that_model(copilot_environment):
+    copilot_environment(OPENROUTER_API_KEY="stand-in-key", OPENROUTER_MODEL=" anthropic/claude-sonnet ")
+    assert settings.copilot() == settings.Copilot(key="stand-in-key", model="anthropic/claude-sonnet")
+
+
+def test_the_key_never_shows_when_printed(copilot_environment):
+    copilot_environment(OPENROUTER_API_KEY="stand-in-key")
+    assert "stand-in-key" not in repr(settings.copilot())
+
+
+@pytest.mark.parametrize("shared", [False, True], ids=["local copy", "shared app"])
+def test_the_copilots_settings_dont_change_which_copy_runs(copilot_environment, shared):
+    copilot_environment(OPENROUTER_API_KEY="stand-in-key", **(ALL_THREE if shared else {}))
+    assert (settings.load() is not None) is shared
+
+
+def test_the_copilot_talks_to_openrouter_unless_the_tests_point_it_elsewhere(copilot_environment, monkeypatch):
+    monkeypatch.delenv(settings.COPILOT_URL, raising=False)
+    copilot_environment(OPENROUTER_API_KEY="stand-in-key")
+    assert settings.copilot() == settings.Copilot(key="stand-in-key", model="openrouter/free")
+    assert settings.Copilot(key="k", model="m").url == "https://openrouter.ai/api/v1"
+    copilot_environment(ACCOUNTABLE_OPENROUTER_URL="http://127.0.0.1:9000/v1/")
+    assert settings.copilot() == settings.Copilot(
+        key="stand-in-key", model="openrouter/free", url="http://127.0.0.1:9000/v1"
+    )

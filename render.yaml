@@ -27,7 +27,6 @@ services:
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
-      # The Copilot (I19). Leave the key empty to keep it off, and the model empty for openrouter/free.
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL

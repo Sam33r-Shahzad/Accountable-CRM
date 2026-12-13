@@ -1,7 +1,5 @@
 # Accountable
 
-SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
-
 ## Where to find things
 
 Read `docs/spec.md` first. It summarizes the whole product as it stands today, holds the terms and quality rules every area shares, and indexes the area files in `docs/specs/`, which hold the detail. Then read only the area files the current change touches.

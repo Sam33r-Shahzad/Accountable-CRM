@@ -36,13 +36,15 @@ export function useConversation() {
     const started = conversation.current;
     try {
       const reply = await chat.mutateAsync(sent);
+      // A change has been made even if New conversation was pressed meanwhile, so the page still reads it (I18).
+      const readAgain = reply.changed
+        ? client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== STATUS_KEY[0] })
+        : undefined;
       if (started !== conversation.current) return;
       setMessages([...sent.messages, ...reply.messages]);
       setPending(reply.pending);
       chat.reset();
-      if (reply.changed) {
-        await client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== STATUS_KEY[0] });
-      }
+      await readAgain;
     } catch {
       // The mutation keeps the failure, which the sidebar shows with Try again.
     } finally {

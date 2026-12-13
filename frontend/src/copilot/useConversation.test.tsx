@@ -161,4 +161,21 @@ describe("the conversation", () => {
     await waitFor(() => expect(result.current.messages).toHaveLength(4));
     expect(result.current.messages[0]).toEqual({ role: "user", content: "Something new" });
   });
+
+  it("still reads everything again when a confirmed change's reply comes after New conversation", async () => {
+    chatAnswers(CONFIRM_REPLY, CONFIRMED_REPLY);
+    const { result, client } = start();
+    act(() => void result.current.ask("Move it to Negotiation."));
+    await waitFor(() => expect(result.current.pending).not.toBeNull());
+    const readAgain = vi.spyOn(client, "invalidateQueries");
+    const release = holdSaves();
+    act(() => result.current.decide(true));
+    await waitFor(() => expect(result.current.working).toBe(true));
+
+    act(() => result.current.startOver());
+    release();
+
+    await waitFor(() => expect(readAgain).toHaveBeenCalledOnce());
+    expect(result.current.messages).toEqual([]);
+  });
 });

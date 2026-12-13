@@ -1254,8 +1254,15 @@ The Copilot is built, following `docs/changes/copilot/plan.md`. A round button a
 
 ### Where the build departed from the plan
 
-- `POST /copilot/chat` needed no entry in `test_every_route.py`'s `SAMPLE_BODIES`, which only feeds routes with an id in the path. The every-route checks cover it as they are.
+- `POST /copilot/chat` needed no entry in `test_every_route.py`'s `SAMPLE_BODIES`, which only feeds routes with an id in the path. The every-route checks don't reach its nested messages, so `test_copilot.py` checks a NUL in each kind of message itself.
 - Two more tests in `quality.spec.ts` (the Company settings and invoice draft forms, which tab on from the menu button) now expect the Copilot's button first. The plan named only the tests at lines 200 and 222.
 - `GET /api/activities/{id}` and the `read_activity` tool are new. Without them, the card for marking a follow-up done couldn't name the activity.
 - The sidebar stays mounted while closed, `inert` and hidden, so what's typed in its box stays. Escape closes it through a document listener that checks focus is inside it, because the accessibility rules don't allow a key handler on the `aside`.
 - In the backend tests, the Copilot's settings on `app.state` are set and put back by hand, because pytest's `monkeypatch` deletes a Starlette `State` attribute on undo rather than restoring it.
+
+## Copilot: review fixes
+
+- A tool whose route breaks now shows Failed with "Something went wrong.", and the model is told, instead of the whole chat failing with a 500. `copilot/run.py` keeps the app's own 500 reply (`raise_app_exceptions=False`). A confirmed change whose route breaks changes nothing.
+- A change confirmed just before New conversation still makes the page read everything again (`useConversation.ts`).
+- New tests: the two above; a change confirmed while a page's save holds the write lock, which waits and then finishes; the shared app's chat with a Supabase token, reading and confirming as that person, and refusing a token from another project; a NUL anywhere in the conversation. The shared app's Copilot comes from a new `shared_copilot_model` fixture.
+- Still open from the review: if the model fails after a confirmed change has run, the reply is lost, and Try again makes the change a second time (a duplicate for the add tools).

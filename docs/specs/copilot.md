@@ -37,14 +37,14 @@ The Copilot is a sidebar that can be opened beside any page once signed in. Peop
 ### Seeing what it did
 
 - **I13.** Every tool the Copilot calls shows in the conversation, in the order it was called, between the question and the answer: the tool's plain name, such as "Read deals" or "Move deal stage", and a chip for how it ended: Done, Waiting for you, Cancelled, Blocked or Failed. Opening a tool's row shows what it was asked and what came back, as formatted JSON in JetBrains Mono, cut at 2,000 characters on screen. Where a tool names one record, its row links to that record's page.
-- **I14.** A tool that fails, such as a deal that no longer exists or a change the rules refuse, shows Failed with the route's own words, and the model is told the same words, so it can say what went wrong.
+- **I14.** A tool that fails, such as a deal that no longer exists or a change the rules refuse, shows Failed with the route's own words, and the model is told the same words, so it can say what went wrong. A route that breaks shows Failed with the app's own "Something went wrong.", and the Copilot carries on.
 
 ### Confirming a change
 
 - **I15.** When the Copilot asks to make a change, the conversation shows a card in its place: what will change in words, such as "Move Northwind renewal from Proposal to Negotiation", then each field that will change, with its value now and its value after, and Confirm and Cancel. Nothing changes until Confirm is pressed.
 - **I16.** Confirm makes the change through its route as the signed-in person, and the card shows Done, or Failed with the route's words. Cancel changes nothing, the card shows Cancelled, and the model is told the person said no. Either way the Copilot then carries on with its answer.
 - **I17.** While a card is waiting, Send is off and the question box says "Confirm or cancel the change first." New conversation cancels it. A card is answered once: pressing Confirm twice, or Confirm on a card from a conversation that has since been cleared, makes one change at most.
-- **I18.** After a confirmed change, everything is read again, as after any save ([Frontend](frontend.md#frontend)), so the page beside the sidebar shows the change at once. A deal moved through the Copilot ends up as one moved on the Pipeline: the same stage, place at the top of its new column, probability, close date and contact status, by the stage rules (S1).
+- **I18.** After a confirmed change, everything is read again, even if New conversation was pressed while it was on its way, as after any save ([Frontend](frontend.md#frontend)), so the page beside the sidebar shows the change at once. A deal moved through the Copilot ends up as one moved on the Pipeline: the same stage, place at the top of its new column, probability, close date and contact status, by the stage rules (S1).
 
 ### When it can't answer
 
